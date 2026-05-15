@@ -1,7 +1,7 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef } from "react";
 import {
   X, Loader2, CheckCircle2, DollarSign, Clock, Copy, Check,
-  Mic, MicOff, Upload, AlertTriangle, ChevronLeft
+  Mic, MicOff, Upload, AlertTriangle, ChevronLeft, Shield
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -11,15 +11,13 @@ const CLASSIFICATION_CONFIG = {
   out_of_scope: { label: "Out of scope", cls: "bg-red-500/15 text-red-400 border-red-500/20" },
   needs_review: { label: "Needs review", cls: "bg-amber-500/15 text-amber-400 border-amber-500/20" },
   in_scope: { label: "In scope", cls: "bg-emerald-500/15 text-emerald-400 border-emerald-500/20" },
-  minor_revision: { label: "Minor revision", cls: "bg-blue-500/15 text-blue-400 border-blue-500/20" },
 };
 
 export default function QuickLogModal({ onClose }) {
-  const [step, setStep] = useState("input"); // input | analyzing | result | saved
+  const [step, setStep] = useState("input");
   const [method, setMethod] = useState("manual");
   const [projectId, setProjectId] = useState("");
   const [text, setText] = useState("");
-  const [dateReceived, setDateReceived] = useState(new Date().toISOString().slice(0, 16));
   const [result, setResult] = useState(null);
   const [saving, setSaving] = useState(null);
   const [copied, setCopied] = useState(false);
@@ -36,17 +34,13 @@ export default function QuickLogModal({ onClose }) {
   const [screenshotError, setScreenshotError] = useState("");
   const fileInputRef = useRef(null);
 
-  const { data: user } = useQuery({
-    queryKey: ["me"],
-    queryFn: () => base44.auth.me(),
-  });
-
+  const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
   const { data: projects } = useQuery({
     queryKey: ["active-projects"],
     queryFn: () => base44.entities.Project.filter({ status: "active" }),
   });
 
-  const forwardingAddress = user?.id ? `log+${user.id}@scopeguard.app` : "log@scopeguard.app";
+  const forwardingAddress = user?.id ? `log@terminus.app/${user.id}` : "log@terminus.app/[user_id]";
 
   const handleCopy = () => {
     navigator.clipboard.writeText(forwardingAddress);
@@ -70,16 +64,11 @@ export default function QuickLogModal({ onClose }) {
         const { file_url } = await base44.integrations.Core.UploadFile({ file });
         const res = await base44.functions.invoke("transcribeAudio", { audio_url: file_url });
         const transcript = res.data?.transcript || "";
-        if (!transcript) {
-          setVoiceError("We couldn't understand. Try again or type it out.");
-        } else {
-          setText(transcript);
-        }
-      } catch (err) {
+        if (!transcript) { setVoiceError("We couldn't understand. Try again or type it out."); }
+        else { setText(transcript); }
+      } catch (_) {
         setVoiceError("We couldn't understand. Try again or type it out.");
-      } finally {
-        setTranscribing(false);
-      }
+      } finally { setTranscribing(false); }
     };
     mediaRecorderRef.current = mr;
     mr.start();
@@ -102,24 +91,18 @@ export default function QuickLogModal({ onClose }) {
       const { file_url } = await base44.integrations.Core.UploadFile({ file });
       const res = await base44.functions.invoke("extractScreenshot", { image_url: file_url });
       const extracted = res.data?.extracted_text || "";
-      if (!extracted) {
-        setScreenshotError("Couldn't extract text from the screenshot. Try a clearer image or type it out.");
-      } else {
-        setText(extracted);
-      }
-    } catch (err) {
+      if (!extracted) { setScreenshotError("Couldn't extract text. Try a clearer image or type it out."); }
+      else { setText(extracted); }
+    } catch (_) {
       setScreenshotError("Failed to process screenshot. Try again.");
-    } finally {
-      setUploading(false);
-    }
+    } finally { setUploading(false); }
   };
 
-  // --- AI classify + save raw immediately ---
+  // --- Analyze ---
   const handleAnalyze = async () => {
     if (!text.trim()) return;
     setStep("analyzing");
 
-    // Save raw immediately so we never lose it
     let savedId = null;
     try {
       const saved = await base44.entities.Request.create({
@@ -140,7 +123,6 @@ export default function QuickLogModal({ onClose }) {
       });
       const classification = res.data;
 
-      // Update with AI result
       if (savedId) {
         await base44.entities.Request.update(savedId, {
           ai_classification: classification.classification,
@@ -148,21 +130,16 @@ export default function QuickLogModal({ onClose }) {
           ai_reasoning: classification.reasoning,
           estimated_hours: classification.estimated_hours || 0,
           estimated_value: classification.estimated_value || 0,
+          was_in_snapshot: classification.was_in_snapshot || "not_in_snapshot",
+          scope_snapshot_id: classification.scope_snapshot_id || undefined,
+          snapshot_reference: classification.snapshot_reference || undefined,
         });
       }
 
       setResult({ ...classification, id: savedId });
       setStep("result");
-    } catch (err) {
-      // AI failed — already saved as needs_review
-      setResult({
-        id: savedId,
-        classification: "needs_review",
-        confidence: 0.5,
-        reasoning: "We couldn't auto-classify this — your call.",
-        estimated_hours: 0,
-        estimated_value: 0,
-      });
+    } catch (_) {
+      setResult({ id: savedId, classification: "needs_review", confidence: 0.5, reasoning: "We couldn't auto-classify this — your call.", estimated_hours: 0, estimated_value: 0, was_in_snapshot: "not_in_snapshot" });
       setStep("result");
     }
   };
@@ -171,23 +148,17 @@ export default function QuickLogModal({ onClose }) {
     setSaving(decision);
     try {
       if (result?.id) {
-        await base44.entities.Request.update(result.id, {
-          user_decision: decision,
-          decided_at: new Date().toISOString(),
-        });
+        await base44.entities.Request.update(result.id, { user_decision: decision, decided_at: new Date().toISOString() });
       }
       setStep("saved");
       setTimeout(() => onClose(), 1200);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setSaving(null);
-    }
+    } catch (_) {}
+    finally { setSaving(null); }
   };
 
   const cfg = result ? (CLASSIFICATION_CONFIG[result.classification] || CLASSIFICATION_CONFIG.needs_review) : null;
   const canAnalyze = text.trim().length > 0;
-
+  const isProtected = result?.was_in_snapshot === "in_not_included";
   const inputCls = "w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-primary/50 placeholder-white/20";
 
   return (
@@ -230,57 +201,32 @@ export default function QuickLogModal({ onClose }) {
                 <div className="absolute inset-0 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
               </div>
               <p className="text-white font-semibold">Classifying with AI…</p>
-              <p className="text-white/30 text-sm text-center max-w-xs">Checking against your project scope and deliverables.</p>
+              <p className="text-white/30 text-sm text-center max-w-xs">Checking against your scope snapshot and project deliverables.</p>
             </div>
           )}
 
           {/* INPUT */}
           {step === "input" && (
             <div className="space-y-4">
-              {/* Method tabs */}
               <LogMethodTabs active={method} onChange={(m) => { setMethod(m); setText(""); setVoiceError(""); setScreenshotError(""); }} />
 
-              {/* Project selector */}
               <div>
                 <label className="text-white/40 text-xs font-medium mb-1.5 block">Project (optional)</label>
-                <select
-                  value={projectId}
-                  onChange={e => setProjectId(e.target.value)}
-                  className={inputCls}
-                >
+                <select value={projectId} onChange={e => setProjectId(e.target.value)} className={inputCls}>
                   <option value="">No project selected</option>
-                  {(projects || []).map(p => (
-                    <option key={p.id} value={p.id}>{p.name}</option>
-                  ))}
+                  {(projects || []).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>
 
-              {/* METHOD: Manual */}
               {method === "manual" && (
-                <div className="space-y-3">
-                  <div>
-                    <label className="text-white/40 text-xs font-medium mb-1.5 block">What did the client ask for?</label>
-                    <textarea
-                      value={text}
-                      onChange={e => setText(e.target.value)}
-                      placeholder="Paste the client's exact message or describe the request…"
-                      rows={5}
-                      className={`${inputCls} resize-none`}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-white/40 text-xs font-medium mb-1.5 block">Date received</label>
-                    <input
-                      type="datetime-local"
-                      value={dateReceived}
-                      onChange={e => setDateReceived(e.target.value)}
-                      className={inputCls}
-                    />
-                  </div>
+                <div>
+                  <label className="text-white/40 text-xs font-medium mb-1.5 block">What did the client ask for?</label>
+                  <textarea value={text} onChange={e => setText(e.target.value)}
+                    placeholder="Paste the client's exact message or describe the request…"
+                    rows={5} className={`${inputCls} resize-none`} />
                 </div>
               )}
 
-              {/* METHOD: Email forward */}
               {method === "email_forward" && (
                 <div className="space-y-3">
                   <div className="bg-slate-800/60 border border-white/5 rounded-xl p-4 space-y-3">
@@ -294,43 +240,23 @@ export default function QuickLogModal({ onClose }) {
                     <div className="space-y-1.5 text-white/40 text-xs">
                       <p>1. Forward any client email to this address</p>
                       <p>2. We'll match it to your project automatically</p>
-                      <p>3. AI classification runs instantly</p>
+                      <p>3. AI classification runs instantly against your scope snapshot</p>
                     </div>
                   </div>
                   <p className="text-white/30 text-xs text-center">Or paste the email content below to classify it now:</p>
-                  <textarea
-                    value={text}
-                    onChange={e => setText(e.target.value)}
-                    placeholder="Paste the email body here…"
-                    rows={4}
-                    className={`${inputCls} resize-none`}
-                  />
+                  <textarea value={text} onChange={e => setText(e.target.value)}
+                    placeholder="Paste the email body here…" rows={4} className={`${inputCls} resize-none`} />
                 </div>
               )}
 
-              {/* METHOD: Voice */}
               {method === "voice_note" && (
                 <div className="space-y-3">
                   <div className="flex flex-col items-center gap-4 py-4">
-                    <button
-                      onMouseDown={startRecording}
-                      onMouseUp={stopRecording}
-                      onTouchStart={startRecording}
-                      onTouchEnd={stopRecording}
+                    <button onMouseDown={startRecording} onMouseUp={stopRecording}
+                      onTouchStart={startRecording} onTouchEnd={stopRecording}
                       disabled={transcribing}
-                      className={`w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all ${
-                        recording
-                          ? "border-red-500 bg-red-500/20 scale-110 animate-pulse"
-                          : "border-white/20 bg-white/5 hover:border-primary/50 hover:bg-primary/10"
-                      } disabled:opacity-40`}
-                    >
-                      {transcribing ? (
-                        <Loader2 className="w-8 h-8 text-white/60 animate-spin" />
-                      ) : recording ? (
-                        <MicOff className="w-8 h-8 text-red-400" />
-                      ) : (
-                        <Mic className="w-8 h-8 text-white/60" />
-                      )}
+                      className={`w-20 h-20 rounded-full border-4 flex items-center justify-center transition-all ${recording ? "border-red-500 bg-red-500/20 scale-110 animate-pulse" : "border-white/20 bg-white/5 hover:border-primary/50 hover:bg-primary/10"} disabled:opacity-40`}>
+                      {transcribing ? <Loader2 className="w-8 h-8 text-white/60 animate-spin" /> : recording ? <MicOff className="w-8 h-8 text-red-400" /> : <Mic className="w-8 h-8 text-white/60" />}
                     </button>
                     <p className="text-white/40 text-sm text-center">
                       {transcribing ? "Transcribing…" : recording ? "Recording — release to stop" : "Hold to record"}
@@ -345,45 +271,26 @@ export default function QuickLogModal({ onClose }) {
                   {text && (
                     <div className="space-y-1.5">
                       <p className="text-white/40 text-xs font-medium">Transcribed text — edit if needed</p>
-                      <textarea
-                        value={text}
-                        onChange={e => setText(e.target.value)}
-                        rows={4}
-                        className={`${inputCls} resize-none`}
-                      />
+                      <textarea value={text} onChange={e => setText(e.target.value)} rows={4} className={`${inputCls} resize-none`} />
                     </div>
                   )}
                 </div>
               )}
 
-              {/* METHOD: Screenshot */}
               {method === "screenshot" && (
                 <div className="space-y-3">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={e => handleScreenshot(e.target.files[0])}
-                  />
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
-                    className="w-full border-2 border-dashed border-white/15 hover:border-primary/40 rounded-xl p-8 flex flex-col items-center gap-3 transition-all disabled:opacity-40"
-                  >
+                  <input ref={fileInputRef} type="file" accept="image/*" className="hidden"
+                    onChange={e => handleScreenshot(e.target.files[0])} />
+                  <button onClick={() => fileInputRef.current?.click()} disabled={uploading}
+                    className="w-full border-2 border-dashed border-white/15 hover:border-primary/40 rounded-xl p-8 flex flex-col items-center gap-3 transition-all disabled:opacity-40">
                     {uploading ? (
-                      <>
-                        <Loader2 className="w-8 h-8 text-primary animate-spin" />
-                        <p className="text-white/50 text-sm">Extracting text from screenshot…</p>
-                      </>
+                      <><Loader2 className="w-8 h-8 text-primary animate-spin" /><p className="text-white/50 text-sm">Extracting text…</p></>
                     ) : (
-                      <>
-                        <Upload className="w-8 h-8 text-white/20" />
+                      <><Upload className="w-8 h-8 text-white/20" />
                         <div className="text-center">
                           <p className="text-white/50 text-sm font-medium">Upload screenshot</p>
                           <p className="text-white/25 text-xs mt-1">Slack, iMessage, email — any conversation</p>
-                        </div>
-                      </>
+                        </div></>
                     )}
                   </button>
                   {screenshotError && (
@@ -395,41 +302,38 @@ export default function QuickLogModal({ onClose }) {
                   {text && (
                     <div className="space-y-1.5">
                       <p className="text-white/40 text-xs font-medium">Extracted text — edit if needed</p>
-                      <textarea
-                        value={text}
-                        onChange={e => setText(e.target.value)}
-                        rows={4}
-                        className={`${inputCls} resize-none`}
-                      />
+                      <textarea value={text} onChange={e => setText(e.target.value)} rows={4} className={`${inputCls} resize-none`} />
                     </div>
                   )}
                 </div>
               )}
 
-              {/* Analyze button */}
-              <button
-                onClick={handleAnalyze}
-                disabled={!canAnalyze}
-                className="w-full bg-primary hover:bg-primary/90 disabled:opacity-30 text-white font-bold rounded-xl py-3.5 text-sm transition-all"
-              >
-                Analyze with AI →
+              <button onClick={handleAnalyze} disabled={!canAnalyze}
+                className="w-full bg-primary hover:bg-primary/90 disabled:opacity-30 text-white font-bold rounded-xl py-3.5 text-sm transition-all">
+                Analyze Request →
               </button>
             </div>
           )}
 
           {/* RESULT */}
-          {step === "result" && result && (
+          {step === "result" && result && cfg && (
             <div className="space-y-4">
-              {/* Classification badge */}
               <div className={`rounded-xl border p-4 space-y-2 ${cfg.cls}`}>
                 <div className="flex items-center justify-between">
-                  <span className={`text-sm font-bold`}>{cfg.label}</span>
+                  <span className="text-sm font-bold">{cfg.label}</span>
                   <span className="text-xs opacity-60">{Math.round((result.confidence || 0) * 100)}% confident</span>
                 </div>
                 <p className="text-sm leading-relaxed opacity-80">{result.reasoning}</p>
               </div>
 
-              {/* Estimates */}
+              {/* Protected badge */}
+              {isProtected && (
+                <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-3 flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                  <p className="text-emerald-400 text-sm font-semibold">🛡️ Protected by your scope snapshot — you can charge with confidence.</p>
+                </div>
+              )}
+
               {(result.estimated_hours > 0 || result.estimated_value > 0) && (
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-slate-800 rounded-xl p-3 flex items-center gap-2">
@@ -449,7 +353,6 @@ export default function QuickLogModal({ onClose }) {
                 </div>
               )}
 
-              {/* Original request */}
               <div className="bg-slate-800/60 rounded-xl p-3 border border-white/5">
                 <p className="text-white/30 text-xs mb-1.5 font-medium">Your request</p>
                 <p className="text-white/60 text-sm leading-relaxed line-clamp-3">{text}</p>
@@ -461,33 +364,21 @@ export default function QuickLogModal({ onClose }) {
         {/* Result action buttons */}
         {step === "result" && result && (
           <div className="p-4 border-t border-white/5 grid grid-cols-2 gap-2 flex-shrink-0">
-            <button
-              onClick={() => handleDecision("approved_in_scope")}
-              disabled={!!saving}
-              className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/20 text-emerald-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5"
-            >
-              {saving === "approved_in_scope" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "✓"} Approve in-scope
+            <button onClick={() => handleDecision("approved")} disabled={!!saving}
+              className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/20 text-emerald-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
+              {saving === "approved" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "✓"} This is in-scope
             </button>
-            <button
-              onClick={() => handleDecision("billed_extra")}
-              disabled={!!saving}
-              className="py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/20 text-amber-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5"
-            >
-              {saving === "billed_extra" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "$"} Bill as extra
+            <button onClick={() => handleDecision("billed")} disabled={!!saving}
+              className="py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/20 text-amber-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
+              {saving === "billed" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "$"} Bill as extra work
             </button>
-            <button
-              onClick={() => handleDecision("rejected")}
-              disabled={!!saving}
-              className="py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/40 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5"
-            >
-              {saving === "rejected" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "✕"} Reject
+            <button onClick={() => handleDecision("rejected")} disabled={!!saving}
+              className="py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/40 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
+              {saving === "rejected" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "✕"} Reject / ignore
             </button>
-            <button
-              onClick={() => handleDecision("pending")}
-              disabled={!!saving}
-              className="py-2.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/20 text-blue-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5"
-            >
-              {saving === "pending" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "?"} Think about it
+            <button onClick={() => handleDecision("pending")} disabled={!!saving}
+              className="py-2.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/20 text-blue-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
+              {saving === "pending" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "?"} I need to review
             </button>
           </div>
         )}

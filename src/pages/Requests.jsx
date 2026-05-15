@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Search, Download, TrendingUp, AlertTriangle, DollarSign, CheckCircle2 } from "lucide-react";
+import { Search, Download, TrendingUp, AlertTriangle, DollarSign, CheckCircle2, Shield } from "lucide-react";
 import { format, startOfMonth, endOfMonth, subDays } from "date-fns";
 import RequestDetail from "@/components/requests/RequestDetail";
 import QuickLogModal from "@/components/requests/QuickLogModal";
@@ -16,7 +16,9 @@ const CLASSIFICATION_CONFIG = {
 };
 
 const DECISION_CONFIG = {
+  approved: { label: "In-scope", cls: "bg-emerald-500/10 text-emerald-400" },
   approved_in_scope: { label: "In-scope", cls: "bg-emerald-500/10 text-emerald-400" },
+  billed: { label: "Billed", cls: "bg-amber-500/10 text-amber-400" },
   billed_extra: { label: "Billed", cls: "bg-amber-500/10 text-amber-400" },
   rejected: { label: "Rejected", cls: "bg-white/5 text-white/30" },
   pending: { label: "Pending", cls: "bg-blue-500/10 text-blue-400" },
@@ -295,8 +297,12 @@ export default function Requests() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-white/70 text-sm line-clamp-2 md:line-clamp-1">{req.raw_text}</p>
-                    {/* Mobile: show project + date inline */}
+                    <div className="flex items-center gap-1.5">
+                      {req.was_in_snapshot === "in_not_included" && (
+                        <Shield className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" title="Protected by scope snapshot" />
+                      )}
+                      <p className="text-white/70 text-sm line-clamp-2 md:line-clamp-1">{req.raw_text}</p>
+                    </div>
                     <div className="flex items-center gap-2 mt-0.5 md:hidden">
                       {project && <span className="text-primary/50 text-[10px]">{project.name}</span>}
                       {req.created_date && <span className="text-white/20 text-[10px]">{format(new Date(req.created_date), "MMM d")}</span>}
