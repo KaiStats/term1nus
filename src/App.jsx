@@ -19,6 +19,7 @@ import ChangeOrders from './pages/ChangeOrders';
 import Invoices from './pages/Invoices';
 import Settings from './pages/Settings';
 import Billing from './pages/Billing';
+import Analytics from './pages/Analytics';
 
 // Layout
 import AppLayout from './components/layout/AppLayout';
@@ -60,6 +61,7 @@ const AuthenticatedApp = () => {
         <Route path="/change-orders" element={<ChangeOrders />} />
         <Route path="/invoices" element={<Invoices />} />
         <Route path="/settings" element={<Settings />} />
+        <Route path="/settings/analytics" element={<Analytics />} />
         <Route path="/billing" element={<Billing />} />
       </Route>
 

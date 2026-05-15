@@ -12,8 +12,7 @@
     },
     "onboarding_complete": {
       "type": "boolean",
-      "default": false,
-      "description": "Whether the user has completed the onboarding wizard"
+      "default": false
     },
     "profession": {
       "type": "string",
@@ -24,32 +23,64 @@
         "consultant",
         "marketer",
         "other"
-      ],
-      "description": "User's profession"
+      ]
     },
     "hourly_rate": {
-      "type": "number",
-      "description": "User's hourly billing rate"
+      "type": "number"
     },
     "currency": {
       "type": "string",
-      "default": "USD",
-      "description": "User's preferred currency"
+      "default": "USD"
+    },
+    "business_name": {
+      "type": "string",
+      "description": "Business name for invoices"
+    },
+    "business_address": {
+      "type": "string",
+      "description": "Business address for invoices"
+    },
+    "plan_tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "pro",
+        "agency"
+      ],
+      "default": "free"
+    },
+    "total_creep_recovered": {
+      "type": "number",
+      "default": 0
+    },
+    "monthly_creep_recovered": {
+      "type": "number",
+      "default": 0
+    },
+    "invoice_count": {
+      "type": "number",
+      "default": 0
     },
     "notif_push": {
       "type": "boolean",
-      "default": true,
-      "description": "Instant push notifications enabled"
+      "default": true
     },
     "notif_daily": {
       "type": "boolean",
-      "default": true,
-      "description": "Daily summary email enabled"
+      "default": true
     },
     "notif_weekly": {
       "type": "boolean",
-      "default": true,
-      "description": "Weekly recap email enabled"
+      "default": true
+    },
+    "notif_sound": {
+      "type": "boolean",
+      "default": true
+    },
+    "reminders_enabled": {
+      "type": "boolean",
+      "default": true
     }
-  }
+  },
+  "required": []
 }
