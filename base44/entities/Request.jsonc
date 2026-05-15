@@ -35,7 +35,11 @@
     "ai_confidence": {
       "type": "number",
       "default": 0,
-      "description": "AI confidence score 0-100"
+      "description": "AI confidence score 0-1"
+    },
+    "ai_reasoning": {
+      "type": "string",
+      "description": "AI explanation for the classification"
     },
     "estimated_hours": {
       "type": "number",
