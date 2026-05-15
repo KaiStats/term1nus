@@ -9,17 +9,28 @@ Deno.serve(async (req) => {
     const { change_order_id, generate_invoice } = await req.json();
     if (!change_order_id) return Response.json({ error: 'change_order_id required' }, { status: 400 });
 
+    // Validate change order exists before approving
+    let cos;
+    try {
+      cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
+    } catch (err) {
+      return Response.json({ error: 'Failed to fetch change order', detail: err.message }, { status: 500 });
+    }
+    
+    const co = cos[0];
+    if (!co) return Response.json({ error: 'Change order not found', change_order_id }, { status: 404 });
+
     // Approve the change order
-    await base44.entities.ChangeOrder.update(change_order_id, {
-      status: 'approved',
-      approved_at: new Date().toISOString(),
-    });
+    try {
+      await base44.entities.ChangeOrder.update(change_order_id, {
+        status: 'approved',
+        approved_at: new Date().toISOString(),
+      });
+    } catch (err) {
+      return Response.json({ error: 'Failed to approve change order', detail: err.message }, { status: 500 });
+    }
 
     if (!generate_invoice) return Response.json({ success: true });
-
-    const cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
-    const co = cos[0];
-    if (!co) return Response.json({ error: 'Not found' }, { status: 404 });
 
     // Generate invoice number: count existing invoices for this user
     const allInvoices = await base44.entities.Invoice.list();

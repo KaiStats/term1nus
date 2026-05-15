@@ -10,9 +10,15 @@ Deno.serve(async (req) => {
     const { change_order_id } = await req.json();
     if (!change_order_id) return Response.json({ error: 'change_order_id required' }, { status: 400 });
 
-    const cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
+    let cos;
+    try {
+      cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
+    } catch (err) {
+      return Response.json({ error: 'Failed to fetch change order', detail: err.message }, { status: 500 });
+    }
+    
     const co = cos[0];
-    if (!co) return Response.json({ error: 'Change order not found' }, { status: 404 });
+    if (!co) return Response.json({ error: 'Change order not found', change_order_id }, { status: 404 });
 
     let project = null, client = null, linkedSnapshot = null, triggeringRequest = null;
 

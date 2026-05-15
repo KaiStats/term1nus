@@ -9,23 +9,35 @@ Deno.serve(async (req) => {
     const { change_order_id } = await req.json();
     if (!change_order_id) return Response.json({ error: 'change_order_id required' }, { status: 400 });
 
-    const cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
+    // Validate change order exists
+    let cos;
+    try {
+      cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
+    } catch (err) {
+      return Response.json({ error: 'Failed to fetch change order', detail: err.message }, { status: 500 });
+    }
+    
     const co = cos[0];
-    if (!co) return Response.json({ error: 'Not found' }, { status: 404 });
+    if (!co) return Response.json({ error: 'Change order not found', change_order_id }, { status: 404 });
 
+    // Resolve client email
     let clientEmail = null, clientName = 'Client';
-    if (co.project_id) {
-      const projs = await base44.entities.Project.filter({ id: co.project_id });
-      const project = projs[0];
-      if (project?.client_id) {
-        const clients = await base44.entities.Client.filter({ id: project.client_id });
-        const client = clients[0];
-        clientEmail = client?.email;
-        clientName = client?.name || 'Client';
+    try {
+      if (co.project_id) {
+        const projs = await base44.entities.Project.filter({ id: co.project_id });
+        const project = projs[0];
+        if (project?.client_id) {
+          const clients = await base44.entities.Client.filter({ id: project.client_id });
+          const client = clients[0];
+          clientEmail = client?.email;
+          clientName = client?.name || 'Client';
+        }
       }
+    } catch (err) {
+      return Response.json({ error: 'Failed to resolve client information', detail: err.message }, { status: 500 });
     }
 
-    if (!clientEmail) return Response.json({ error: 'No client email found' }, { status: 400 });
+    if (!clientEmail) return Response.json({ error: 'No client email found for this change order', change_order_id }, { status: 400 });
 
     // Send the main email
     await base44.integrations.Core.SendEmail({
