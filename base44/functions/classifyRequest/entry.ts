@@ -46,7 +46,7 @@ ${notIncludedItems.length > 0 ? notIncludedItems.map(i => `  - ${typeof i === 's
       }
     }
 
-    const prompt = `You are an expert scope analyst for freelancers. Given a client request and the project's scope snapshot, classify the request.
+    const prompt = `You are an expert scope analyst for freelancers. Given a client request and the project's scope snapshot, classify the request with MAXIMUM precision.
 
 ${projectContext ? `PROJECT CONTEXT:\n${projectContext}\n` : ""}
 ${snapshotContext ? `\n${snapshotContext}\n` : "No scope snapshot exists for this project.\n"}
@@ -55,12 +55,37 @@ FREELANCER'S HOURLY RATE: $${hourlyRate}/hr
 CLIENT REQUEST:
 "${raw_text}"
 
-Classify the request as EXACTLY one of:
-- in_scope: clearly in the 'IS INCLUDED' section of the scope snapshot
-- out_of_scope: clearly in the 'NOT INCLUDED' section OR clearly outside the project scope
-- needs_review: ambiguous — the freelancer should decide
+CLASSIFICATION RULES (in priority order):
+1. EXACT MATCH with 'NOT INCLUDED' section → out_of_scope (confidence: 0.98-1.0)
+   - Direct keyword match (e.g., client says "dark mode" and snapshot says "dark mode not included")
+   - Semantic equivalence (e.g., client says "change the interface colors" and snapshot says "color theming excluded")
+   - Superset match (e.g., client asks for "redesign" and snapshot excludes "design changes")
 
-CRITICAL RULE: If the request matches something in the 'NOT INCLUDED' section of the scope snapshot, you MUST classify it as out_of_scope with confidence >= 0.95, and set was_in_snapshot to "in_not_included".
+2. EXACT MATCH with 'IS INCLUDED' section → in_scope (confidence: 0.95-1.0)
+   - Clear alignment with included deliverables
+
+3. CLEARLY OUTSIDE PROJECT SCOPE → out_of_scope (confidence: 0.90-0.97)
+   - Unrelated to project domain entirely
+   - Would require different skills/tools
+   - Contradicts project objectives
+
+4. AMBIGUOUS/UNCLEAR → needs_review (confidence: 0.50-0.85)
+   - Could reasonably fit either way
+   - Depends on interpretation
+   - Requires freelancer judgment
+
+CONFIDENCE LEVELS:
+- 0.98-1.0: Unambiguous match with snapshot (either included or excluded)
+- 0.90-0.97: Clear classification but minor interpretation needed
+- 0.80-0.89: Strong evidence but some ambiguity remains
+- 0.50-0.79: Genuine ambiguity — needs_review
+- Below 0.50: Not applicable
+
+CRITICAL RULES:
+- If request matches 'NOT INCLUDED', MUST be out_of_scope with confidence >= 0.95
+- If request matches 'IS INCLUDED', MUST be in_scope with confidence >= 0.95
+- ONLY use needs_review if truly ambiguous
+- Confidence MUST reflect certainty (not default to 0.5)
 
 For out_of_scope and needs_review, estimate:
 - estimated_hours: realistic hours needed (0.5 to 40)
