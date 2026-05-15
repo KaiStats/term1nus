@@ -6,6 +6,10 @@
       "type": "string",
       "description": "ID of the project this request belongs to"
     },
+    "scope_snapshot_id": {
+      "type": "string",
+      "description": "ID of the scope snapshot this request was checked against"
+    },
     "raw_text": {
       "type": "string",
       "description": "The raw text of the client request"
@@ -26,8 +30,7 @@
       "enum": [
         "in_scope",
         "out_of_scope",
-        "needs_review",
-        "minor_revision"
+        "needs_review"
       ],
       "default": "needs_review",
       "description": "AI-determined classification of the request"
@@ -41,6 +44,16 @@
       "type": "string",
       "description": "AI explanation for the classification"
     },
+    "was_in_snapshot": {
+      "type": "string",
+      "enum": [
+        "in_included",
+        "in_not_included",
+        "not_in_snapshot"
+      ],
+      "default": "not_in_snapshot",
+      "description": "Whether this request appeared in the scope snapshot"
+    },
     "estimated_hours": {
       "type": "number",
       "description": "Estimated hours to fulfill this request"
@@ -52,8 +65,8 @@
     "user_decision": {
       "type": "string",
       "enum": [
-        "approved_in_scope",
-        "billed_extra",
+        "approved",
+        "billed",
         "rejected",
         "pending"
       ],

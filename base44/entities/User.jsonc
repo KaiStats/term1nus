@@ -10,10 +10,6 @@
       ],
       "default": "user"
     },
-    "onboarding_complete": {
-      "type": "boolean",
-      "default": false
-    },
     "profession": {
       "type": "string",
       "enum": [
@@ -23,64 +19,47 @@
         "consultant",
         "marketer",
         "other"
-      ]
+      ],
+      "description": "The freelancer's profession"
     },
     "hourly_rate": {
-      "type": "number"
+      "type": "number",
+      "default": 75,
+      "description": "Default hourly rate"
     },
     "currency": {
       "type": "string",
-      "default": "USD"
-    },
-    "business_name": {
-      "type": "string",
-      "description": "Business name for invoices"
-    },
-    "business_address": {
-      "type": "string",
-      "description": "Business address for invoices"
+      "default": "USD",
+      "description": "Preferred currency"
     },
     "plan_tier": {
       "type": "string",
       "enum": [
         "free",
-        "pro",
-        "agency"
+        "pro"
       ],
-      "default": "free"
+      "default": "free",
+      "description": "Subscription plan tier"
     },
-    "total_creep_recovered": {
+    "onboarding_complete": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the user has completed onboarding"
+    },
+    "total_scope_snapshots": {
       "type": "number",
-      "default": 0
+      "default": 0,
+      "description": "Total scope snapshots created"
     },
-    "monthly_creep_recovered": {
+    "total_change_orders": {
       "type": "number",
-      "default": 0
+      "default": 0,
+      "description": "Total change orders created"
     },
-    "invoice_count": {
+    "total_recovered": {
       "type": "number",
-      "default": 0
-    },
-    "notif_push": {
-      "type": "boolean",
-      "default": true
-    },
-    "notif_daily": {
-      "type": "boolean",
-      "default": true
-    },
-    "notif_weekly": {
-      "type": "boolean",
-      "default": true
-    },
-    "notif_sound": {
-      "type": "boolean",
-      "default": true
-    },
-    "reminders_enabled": {
-      "type": "boolean",
-      "default": true
+      "default": 0,
+      "description": "Total amount recovered via change orders"
     }
-  },
-  "required": []
+  }
 }

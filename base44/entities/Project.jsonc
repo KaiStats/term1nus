@@ -22,9 +22,16 @@
       "type": "number",
       "description": "Total contract value in the user's currency"
     },
-    "contract_hours": {
-      "type": "number",
-      "description": "Estimated total hours for the project"
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "completed",
+        "paused",
+        "cancelled"
+      ],
+      "default": "active",
+      "description": "Current project status"
     },
     "start_date": {
       "type": "string",
@@ -35,37 +42,10 @@
       "type": "string",
       "format": "date",
       "description": "Project end date"
-    },
-    "status": {
-      "type": "string",
-      "enum": [
-        "active",
-        "paused",
-        "completed",
-        "cancelled"
-      ],
-      "default": "active",
-      "description": "Current project status"
-    },
-    "creep_count": {
-      "type": "number",
-      "default": 0,
-      "description": "Number of scope creep instances detected"
-    },
-    "creep_value_total": {
-      "type": "number",
-      "default": 0,
-      "description": "Total value of scope creep on this project"
-    },
-    "creep_value_recovered": {
-      "type": "number",
-      "default": 0,
-      "description": "Value of scope creep that has been recovered via change orders"
     }
   },
   "required": [
     "name",
-    "contract_amount",
-    "start_date"
+    "contract_amount"
   ]
 }

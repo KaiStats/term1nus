@@ -1,0 +1,61 @@
+{
+  "name": "ScopeSnapshot",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the project this snapshot belongs to"
+    },
+    "title": {
+      "type": "string",
+      "description": "Title of the scope snapshot"
+    },
+    "is_included_items": {
+      "type": "string",
+      "description": "JSON array of items included in scope"
+    },
+    "is_not_included_items": {
+      "type": "string",
+      "description": "JSON array of items NOT included in scope"
+    },
+    "profession_template": {
+      "type": "string",
+      "description": "Profession template used (designer, developer, writer, etc.)"
+    },
+    "pdf_url": {
+      "type": "string",
+      "description": "URL to the generated PDF"
+    },
+    "client_acknowledged": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the client has acknowledged the snapshot"
+    },
+    "client_acknowledged_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the client acknowledged the snapshot"
+    },
+    "client_signature_requested": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether a client signature has been requested"
+    },
+    "client_signed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the client has signed the snapshot"
+    },
+    "client_signed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the client signed the snapshot"
+    }
+  },
+  "required": [
+    "project_id",
+    "title",
+    "is_included_items",
+    "is_not_included_items"
+  ]
+}

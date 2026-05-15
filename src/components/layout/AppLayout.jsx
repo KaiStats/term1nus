@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation, Outlet } from "react-router-dom";
-import { Shield, LayoutDashboard, FolderOpen, Bell, FileText, Receipt, Settings, ChevronDown, LogOut, User, Menu, X, Plus } from "lucide-react";
+import { Shield, LayoutDashboard, FolderOpen, Bell, FileText, Receipt, Settings, ChevronDown, LogOut, User, Menu, X, Plus, Camera } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import QuickLogModal from "@/components/requests/QuickLogModal";
@@ -8,6 +8,7 @@ import QuickLogModal from "@/components/requests/QuickLogModal";
 const NAV_ITEMS = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
   { label: "Projects", icon: FolderOpen, path: "/projects" },
+  { label: "Scope Snapshots", icon: Camera, path: "/scope-snapshots" },
   { label: "Requests", icon: Bell, path: "/requests" },
   { label: "Change Orders", icon: FileText, path: "/change-orders" },
   { label: "Invoices", icon: Receipt, path: "/invoices" },

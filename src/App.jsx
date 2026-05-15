@@ -13,6 +13,8 @@ import Landing from './pages/Landing';
 import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
 import Projects from './pages/Projects.jsx';
+import ScopeSnapshots from './pages/ScopeSnapshots.jsx';
+import ScopeSnapshotDetail from './pages/ScopeSnapshotDetail.jsx';
 import ProjectDetail from './pages/ProjectDetail';
 import Requests from './pages/Requests';
 import ChangeOrders from './pages/ChangeOrders';
@@ -57,6 +59,8 @@ const AuthenticatedApp = () => {
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/projects/detail" element={<ProjectDetail />} />
+        <Route path="/scope-snapshots" element={<ScopeSnapshots />} />
+        <Route path="/scope-snapshots/detail" element={<ScopeSnapshotDetail />} />
         <Route path="/requests" element={<Requests />} />
         <Route path="/change-orders" element={<ChangeOrders />} />
         <Route path="/invoices" element={<Invoices />} />

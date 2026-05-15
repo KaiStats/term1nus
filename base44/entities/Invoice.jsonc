@@ -2,13 +2,13 @@
   "name": "Invoice",
   "type": "object",
   "properties": {
+    "change_order_id": {
+      "type": "string",
+      "description": "ID of the associated change order"
+    },
     "project_id": {
       "type": "string",
       "description": "ID of the project this invoice belongs to"
-    },
-    "change_order_id": {
-      "type": "string",
-      "description": "ID of the associated change order (nullable)"
     },
     "invoice_number": {
       "type": "string",
