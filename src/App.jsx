@@ -14,7 +14,7 @@ import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
 import Projects from './pages/Projects';
 import ProjectDetail from './pages/ProjectDetail';
-import Requests from './pages/Requests.jsx';
+import Requests from './pages/Requests';
 import ChangeOrders from './pages/ChangeOrders';
 import Invoices from './pages/Invoices';
 import Settings from './pages/Settings';

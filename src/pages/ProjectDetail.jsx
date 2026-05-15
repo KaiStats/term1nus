@@ -5,6 +5,7 @@ import { ArrowLeft, Pencil, Check, X, FileText, AlertTriangle, Receipt, File } f
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import CreepHistoryChart from "@/components/projects/CreepHistoryChart";
+import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
 
 const urlParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
 const PROJECT_ID = urlParams?.get("id");
@@ -46,6 +47,8 @@ export default function ProjectDetail() {
   const [editingName, setEditingName] = useState(false);
   const [nameVal, setNameVal] = useState("");
   const [reqFilter, setReqFilter] = useState("all");
+  const [wizardOpen, setWizardOpen] = useState(false);
+  const [wizardRequestIds, setWizardRequestIds] = useState([]);
 
   const qc = useQueryClient();
 
@@ -176,7 +179,7 @@ export default function ProjectDetail() {
             </div>
           </div>
 
-          <button className="bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2 transition-all flex-shrink-0">
+          <button onClick={() => { setWizardRequestIds([]); setWizardOpen(true); }} className="bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2 transition-all flex-shrink-0">
             <FileText className="w-4 h-4" />
             Send change order
           </button>
@@ -334,6 +337,15 @@ export default function ProjectDetail() {
             ))
           )}
         </div>
+      )}
+
+      {wizardOpen && (
+        <ChangeOrderWizard
+          projectId={PROJECT_ID}
+          requestIds={wizardRequestIds}
+          onClose={() => setWizardOpen(false)}
+          onCreated={() => { setWizardOpen(false); qc.invalidateQueries({ queryKey: ["change-orders", PROJECT_ID] }); }}
+        />
       )}
 
       {activeTab === "Files" && (
