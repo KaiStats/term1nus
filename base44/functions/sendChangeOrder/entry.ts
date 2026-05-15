@@ -33,7 +33,7 @@ Deno.serve(async (req) => {
       to: clientEmail,
       subject: co.email_subject || `Change Order: ${co.title}`,
       body: co.email_body || `Hi ${clientName},\n\nPlease review the attached change order.\n\nTotal: $${co.additional_amount}\n\nBest,\n${user.full_name || 'Your Freelancer'}`,
-      from_name: user.full_name || 'ScopeGuard',
+      from_name: user.full_name || 'Terminus',
     });
 
     // Update status

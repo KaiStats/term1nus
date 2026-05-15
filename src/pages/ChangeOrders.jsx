@@ -153,7 +153,7 @@ export default function ChangeOrders() {
 
       {selectedCO && (
         <ChangeOrderDetail
-          changeOrder={selectedCO}
+          co={selectedCO}
           project={projectMap[selectedCO.project_id]}
           onClose={() => setSelectedCO(null)}
           onUpdated={() => { setSelectedCO(null); qc.invalidateQueries({ queryKey: ["all-change-orders"] }); }}

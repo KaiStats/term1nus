@@ -12,7 +12,7 @@ import Landing from './pages/Landing';
 // Auth pages
 import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
-import Projects from './pages/Projects';
+import Projects from './pages/Projects.jsx';
 import ProjectDetail from './pages/ProjectDetail';
 import Requests from './pages/Requests';
 import ChangeOrders from './pages/ChangeOrders';

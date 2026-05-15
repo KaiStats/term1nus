@@ -447,7 +447,7 @@ export default function ChangeOrderWizard({ projectId, requestIds = [], onClose,
                       >
                         <Send className="w-5 h-5 text-primary flex-shrink-0" />
                         <div>
-                          <p className="text-white font-semibold text-sm">Send via ScopeGuard</p>
+                          <p className="text-white font-semibold text-sm">Send via Terminus</p>
                           <p className="text-white/30 text-xs">Delivered instantly, with open tracking</p>
                         </div>
                         {sending && <Loader2 className="w-4 h-4 text-primary animate-spin ml-auto" />}
