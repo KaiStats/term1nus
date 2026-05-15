@@ -1,0 +1,68 @@
+{
+  "name": "ChangeOrder",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the project this change order belongs to"
+    },
+    "request_id": {
+      "type": "string",
+      "description": "ID of the triggering request (nullable for grouped changes)"
+    },
+    "title": {
+      "type": "string",
+      "description": "Change order title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the change"
+    },
+    "additional_hours": {
+      "type": "number",
+      "description": "Additional hours required"
+    },
+    "additional_amount": {
+      "type": "number",
+      "description": "Additional cost for this change"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "sent",
+        "approved",
+        "rejected",
+        "expired"
+      ],
+      "default": "draft",
+      "description": "Current status of the change order"
+    },
+    "sent_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the change order was sent to the client"
+    },
+    "approved_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the client approved the change order"
+    },
+    "pdf_url": {
+      "type": "string",
+      "description": "URL to the generated PDF"
+    },
+    "email_subject": {
+      "type": "string",
+      "description": "Subject line for the change order email"
+    },
+    "email_body": {
+      "type": "string",
+      "description": "Body content for the change order email"
+    }
+  },
+  "required": [
+    "title",
+    "additional_amount"
+  ]
+}

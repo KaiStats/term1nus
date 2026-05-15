@@ -1,0 +1,71 @@
+{
+  "name": "Project",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "ID of the freelancer who owns this project"
+    },
+    "client_id": {
+      "type": "string",
+      "description": "ID of the client for this project"
+    },
+    "name": {
+      "type": "string",
+      "description": "Project name"
+    },
+    "description": {
+      "type": "string",
+      "description": "Project description and scope summary"
+    },
+    "contract_amount": {
+      "type": "number",
+      "description": "Total contract value in the user's currency"
+    },
+    "contract_hours": {
+      "type": "number",
+      "description": "Estimated total hours for the project"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Project start date"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Project end date"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "paused",
+        "completed",
+        "cancelled"
+      ],
+      "default": "active",
+      "description": "Current project status"
+    },
+    "creep_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Number of scope creep instances detected"
+    },
+    "creep_value_total": {
+      "type": "number",
+      "default": 0,
+      "description": "Total value of scope creep on this project"
+    },
+    "creep_value_recovered": {
+      "type": "number",
+      "default": 0,
+      "description": "Value of scope creep that has been recovered via change orders"
+    }
+  },
+  "required": [
+    "name",
+    "contract_amount",
+    "start_date"
+  ]
+}

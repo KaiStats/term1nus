@@ -1,0 +1,66 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "user"
+      ],
+      "default": "user"
+    },
+    "avatar_url": {
+      "type": "string",
+      "description": "URL to the user's avatar image"
+    },
+    "profession": {
+      "type": "string",
+      "enum": [
+        "designer",
+        "developer",
+        "writer",
+        "consultant",
+        "marketer",
+        "other"
+      ],
+      "description": "The user's profession"
+    },
+    "hourly_rate": {
+      "type": "number",
+      "default": 75,
+      "description": "Default hourly rate for billing"
+    },
+    "currency": {
+      "type": "string",
+      "default": "USD",
+      "description": "Preferred currency code"
+    },
+    "plan_tier": {
+      "type": "string",
+      "enum": [
+        "free",
+        "pro",
+        "agency"
+      ],
+      "default": "free",
+      "description": "ScopeGuard subscription tier"
+    },
+    "onboarding_complete": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the user has completed onboarding"
+    },
+    "monthly_creep_recovered": {
+      "type": "number",
+      "default": 0,
+      "description": "Revenue recovered from scope creep this month"
+    },
+    "total_creep_recovered": {
+      "type": "number",
+      "default": 0,
+      "description": "Total revenue recovered from scope creep all-time"
+    }
+  },
+  "required": []
+}

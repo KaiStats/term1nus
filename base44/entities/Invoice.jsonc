@@ -1,0 +1,52 @@
+{
+  "name": "Invoice",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the project this invoice belongs to"
+    },
+    "change_order_id": {
+      "type": "string",
+      "description": "ID of the associated change order (nullable)"
+    },
+    "invoice_number": {
+      "type": "string",
+      "description": "Unique invoice number per user"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Invoice amount"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "sent",
+        "paid",
+        "overdue",
+        "cancelled"
+      ],
+      "default": "draft",
+      "description": "Current status of the invoice"
+    },
+    "due_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Payment due date"
+    },
+    "paid_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the invoice was paid"
+    },
+    "pdf_url": {
+      "type": "string",
+      "description": "URL to the generated invoice PDF"
+    }
+  },
+  "required": [
+    "invoice_number",
+    "amount"
+  ]
+}

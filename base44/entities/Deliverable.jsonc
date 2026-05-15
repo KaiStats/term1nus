@@ -1,0 +1,35 @@
+{
+  "name": "Deliverable",
+  "type": "object",
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "description": "ID of the project this deliverable belongs to"
+    },
+    "name": {
+      "type": "string",
+      "description": "Deliverable name"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed description of the deliverable"
+    },
+    "estimated_hours": {
+      "type": "number",
+      "description": "Estimated hours to complete this deliverable"
+    },
+    "is_completed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the deliverable has been completed"
+    },
+    "completed_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Date the deliverable was completed"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}

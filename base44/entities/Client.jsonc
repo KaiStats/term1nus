@@ -1,0 +1,54 @@
+{
+  "name": "Client",
+  "type": "object",
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "description": "ID of the freelancer who owns this client"
+    },
+    "name": {
+      "type": "string",
+      "description": "Client contact name"
+    },
+    "company": {
+      "type": "string",
+      "description": "Client company name"
+    },
+    "email": {
+      "type": "string",
+      "description": "Client email address"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Client phone number"
+    },
+    "timezone": {
+      "type": "string",
+      "description": "Client timezone"
+    },
+    "payment_terms": {
+      "type": "string",
+      "default": "net_30",
+      "description": "Payment terms for this client"
+    },
+    "total_projects": {
+      "type": "number",
+      "default": 0,
+      "description": "Total number of projects with this client"
+    },
+    "total_creep_count": {
+      "type": "number",
+      "default": 0,
+      "description": "Total scope creep instances from this client"
+    },
+    "total_creep_value": {
+      "type": "number",
+      "default": 0,
+      "description": "Total dollar value of scope creep from this client"
+    }
+  },
+  "required": [
+    "name",
+    "email"
+  ]
+}
