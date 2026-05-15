@@ -17,15 +17,15 @@ export default function Hero() {
         </div>
 
         <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight mb-5">
-          Stop letting scope creep{" "}
+          The boundary is here.{" "}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-            eat your profits.
+            Your scope. Protected.
           </span>
         </h1>
 
         <p className="text-lg text-white/70 max-w-lg mx-auto mb-8 leading-relaxed">
-          ScopeGuard catches every "just one more thing" from your clients and turns it into
-          billable change orders — automatically.
+          Terminus watches every client request, flags anything out of scope, and generates
+          professional change orders — instantly.
         </p>
 
         <Link

@@ -3,16 +3,16 @@ import { ChevronDown } from "lucide-react";
 
 const faqs = [
   {
-    q: "How does ScopeGuard know what's scope creep?",
-    a: "When you create a project, you define your deliverables and scope. Our AI compares every incoming client request against that baseline and flags anything that goes beyond what was agreed.",
+    q: "How does Terminus know what's scope creep?",
+    a: "When you create a project, you define your deliverables and scope. Terminus AI compares every incoming client request against that baseline and flags anything that goes beyond what was agreed.",
   },
   {
     q: "Will this make my clients angry?",
-    a: "Most clients actually respect freelancers who are organized and professional. ScopeGuard generates polished, business-like change orders — not aggressive demands. Most freelancers report improved client relationships.",
+    a: "Most clients actually respect freelancers who are organized and professional. Terminus generates polished, business-like change orders — not aggressive demands. Most freelancers report improved client relationships.",
   },
   {
     q: "What if my client refuses to pay the change order?",
-    a: "That's your call, and ScopeGuard doesn't force anything. But having a documented, time-stamped record of out-of-scope requests gives you a professional paper trail that makes difficult conversations much easier.",
+    a: "That's your call, and Terminus doesn't force anything. But having a documented, time-stamped record of out-of-scope requests gives you a professional paper trail that makes difficult conversations much easier.",
   },
   {
     q: "Can I cancel anytime?",

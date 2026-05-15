@@ -10,7 +10,7 @@ export default function Footer() {
           <div className="w-7 h-7 rounded-lg bg-primary/20 flex items-center justify-center">
             <Shield className="w-4 h-4 text-primary" />
           </div>
-          <span className="text-white font-bold text-lg">ScopeGuard</span>
+          <span className="text-white font-bold text-lg tracking-tight">Terminus</span>
         </div>
 
         <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-white/40">
@@ -18,11 +18,11 @@ export default function Footer() {
           <Link to="/login" className="hover:text-white/70 transition-colors">Sign in</Link>
           <a href="#" className="hover:text-white/70 transition-colors">Terms</a>
           <a href="#" className="hover:text-white/70 transition-colors">Privacy</a>
-          <a href="mailto:hello@scopeguard.app" className="hover:text-white/70 transition-colors">Contact</a>
+          <a href="mailto:hello@terminus.app" className="hover:text-white/70 transition-colors">Contact</a>
           <a href="https://twitter.com" target="_blank" rel="noreferrer" className="hover:text-white/70 transition-colors">Twitter</a>
         </nav>
 
-        <p className="text-white/20 text-xs">© {new Date().getFullYear()} ScopeGuard. All rights reserved.</p>
+        <p className="text-white/20 text-xs">© {new Date().getFullYear()} Terminus. All rights reserved.</p>
       </div>
     </footer>
   );

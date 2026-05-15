@@ -6,7 +6,7 @@ const steps = [
     icon: FileText,
     number: "01",
     title: "Define your project scope in 60 seconds",
-    desc: "Enter your deliverables, timeline, and contract amount. ScopeGuard builds a scope baseline instantly.",
+    desc: "Enter your deliverables, timeline, and contract amount. Terminus builds a scope baseline instantly.",
   },
   {
     icon: Mail,
@@ -17,8 +17,8 @@ const steps = [
   {
     icon: Zap,
     number: "03",
-    title: "ScopeGuard flags out-of-scope work instantly",
-    desc: "AI compares every request against your defined scope and flags anything that falls outside it.",
+    title: "Terminus flags out-of-scope work instantly",
+    desc: "Terminus AI compares every request against your defined scope and flags anything that falls outside it.",
   },
   {
     icon: Send,
