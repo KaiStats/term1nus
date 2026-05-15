@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
 import { Plus, FolderOpen } from "lucide-react";
 import NewProjectModal from "@/components/projects/NewProjectModal";
+import UpgradeModal from "@/components/common/UpgradeModal";
 
 const STATUS_STYLES = {
   active: "bg-emerald-500/15 text-emerald-400",
@@ -14,6 +15,9 @@ const STATUS_STYLES = {
 
 export default function Projects() {
   const [newProjectOpen, setNewProjectOpen] = useState(false);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+
+  const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
 
   const { data: projects, isLoading, refetch } = useQuery({
     queryKey: ["all-projects"],
@@ -27,6 +31,15 @@ export default function Projects() {
 
   const clientMap = Object.fromEntries((clients || []).map(c => [c.id, c]));
 
+  const isPro = user?.plan_tier === "pro" || user?.plan_tier === "agency";
+  const activeProjects = (projects || []).filter(p => p.status === "active").length;
+  const atFreeLimit = !isPro && activeProjects >= 1;
+
+  const handleNewProject = () => {
+    if (atFreeLimit) { setUpgradeModalOpen(true); return; }
+    setNewProjectOpen(true);
+  };
+
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-5xl mx-auto">
       <div className="flex items-center justify-between">
@@ -35,7 +48,7 @@ export default function Projects() {
           <p className="text-white/40 text-sm mt-1">{(projects || []).length} total</p>
         </div>
         <button
-          onClick={() => setNewProjectOpen(true)}
+          onClick={handleNewProject}
           className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-sm font-semibold transition-colors"
         >
           <Plus className="w-4 h-4" />
@@ -57,7 +70,7 @@ export default function Projects() {
           <p className="text-white font-semibold">No projects yet</p>
           <p className="text-white/40 text-sm">Create your first project to get started.</p>
           <button
-            onClick={() => setNewProjectOpen(true)}
+            onClick={handleNewProject}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary text-sm font-semibold transition-all"
           >
             + New Project
@@ -93,6 +106,7 @@ export default function Projects() {
       )}
 
       {newProjectOpen && <NewProjectModal onClose={() => { setNewProjectOpen(false); refetch(); }} />}
+      {upgradeModalOpen && <UpgradeModal onClose={() => setUpgradeModalOpen(false)} reason="Upgrade to Pro to protect unlimited projects with Scope Snapshots." />}
     </div>
   );
 }

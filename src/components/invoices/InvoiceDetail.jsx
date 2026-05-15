@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { X, Download, Send, CheckCircle2, XCircle, Bell, Loader2, ExternalLink } from "lucide-react";
+import { X, Download, Send, CheckCircle2, XCircle, Bell, Loader2, CreditCard, Lock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -12,9 +12,13 @@ const STATUS_BADGE = {
   cancelled: "bg-white/5 text-white/30 border-white/10",
 };
 
+const TAX_RATE = 0; // 0% tax by default; can be configurable
+
 export default function InvoiceDetail({ invoice, project, client, onClose, onUpdated }) {
   const [loading, setLoading] = useState(null);
   const qc = useQueryClient();
+
+  const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
 
   const { data: changeOrder } = useQuery({
     queryKey: ["change-order", invoice.change_order_id],
@@ -25,6 +29,13 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
   const items = (() => {
     try { return JSON.parse(changeOrder?.items_json || "[]"); } catch { return []; }
   })();
+
+  const subtotal = invoice.amount || 0;
+  const taxAmount = Math.round(subtotal * TAX_RATE * 100) / 100;
+  const total = subtotal + taxAmount;
+
+  const isStripeConnected = user?.stripe_connected || false;
+  const isPro = user?.plan_tier === "pro" || user?.plan_tier === "agency";
 
   const handleAction = async (action) => {
     setLoading(action);
@@ -37,10 +48,10 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
           status: "paid",
           paid_date: new Date().toISOString().split("T")[0],
         });
-        const user = await base44.auth.me();
+        const me = await base44.auth.me();
         await base44.auth.updateMe({
-          total_creep_recovered: (user.total_creep_recovered || 0) + (invoice.amount || 0),
-          monthly_creep_recovered: (user.monthly_creep_recovered || 0) + (invoice.amount || 0),
+          total_creep_recovered: (me.total_creep_recovered || 0) + (invoice.amount || 0),
+          total_recovered: (me.total_recovered || 0) + (invoice.amount || 0),
         });
       } else if (action === "cancel") {
         await base44.entities.Invoice.update(invoice.id, { status: "cancelled" });
@@ -54,16 +65,12 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
     }
   };
 
-  const btn = (action, label, icon, cls) => (
-    <button
-      onClick={() => handleAction(action)}
-      disabled={!!loading}
-      className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 ${cls}`}
-    >
-      {loading === action ? <Loader2 className="w-4 h-4 animate-spin" /> : icon}
-      {label}
-    </button>
-  );
+  const handlePayNow = () => {
+    if (!isStripeConnected) return;
+    // Would open Stripe payment link
+    const paymentLink = invoice.stripe_payment_link || `https://pay.stripe.com/placeholder/${invoice.id}`;
+    window.open(paymentLink, "_blank");
+  };
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">
@@ -88,7 +95,7 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
           {/* Client + Project */}
           <div className="grid grid-cols-2 gap-4">
             <div className="bg-slate-800/60 rounded-xl p-4">
-              <p className="text-white/30 text-xs font-medium mb-1">Bill to</p>
+              <p className="text-white/30 text-xs font-medium mb-1.5">Bill to</p>
               {client ? (
                 <>
                   <p className="text-white font-semibold text-sm">{client.name}</p>
@@ -98,13 +105,16 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
               ) : <p className="text-white/30 text-sm">—</p>}
             </div>
             <div className="bg-slate-800/60 rounded-xl p-4">
-              <p className="text-white/30 text-xs font-medium mb-1">Project</p>
+              <p className="text-white/30 text-xs font-medium mb-1.5">Details</p>
               <p className="text-white font-semibold text-sm">{project?.name || "—"}</p>
               {invoice.due_date && (
-                <p className="text-white/40 text-xs mt-1">Due {format(new Date(invoice.due_date), "MMM d, yyyy")}</p>
+                <p className="text-white/40 text-xs mt-0.5">Due {format(new Date(invoice.due_date), "MMM d, yyyy")}</p>
               )}
               {invoice.paid_date && (
-                <p className="text-emerald-400 text-xs mt-1">Paid {format(new Date(invoice.paid_date), "MMM d, yyyy")}</p>
+                <p className="text-emerald-400 text-xs mt-0.5">Paid {format(new Date(invoice.paid_date), "MMM d, yyyy")}</p>
+              )}
+              {invoice.created_date && (
+                <p className="text-white/25 text-xs mt-0.5">Issued {format(new Date(invoice.created_date), "MMM d, yyyy")}</p>
               )}
             </div>
           </div>
@@ -122,13 +132,25 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
                   <p className="text-white/70 text-sm">{item.description}</p>
                   <p className="text-white/50 text-sm">{item.hours || "—"}</p>
                   <p className="text-white/50 text-sm">{item.rate ? `$${item.rate}` : "—"}</p>
-                  <p className="text-white font-semibold text-sm">${(item.subtotal || 0).toLocaleString()}</p>
+                  <p className="text-white font-semibold text-sm">${((item.hours || 0) * (item.rate || 0)).toLocaleString()}</p>
                 </div>
               ))}
-              <div className="flex justify-end px-4 py-3 border-t border-white/10">
-                <div className="space-y-1 text-right">
-                  <p className="text-white/40 text-xs">Subtotal: <span className="text-white/70">${(invoice.amount || 0).toLocaleString()}</span></p>
-                  <p className="text-white font-bold text-base">Total: ${(invoice.amount || 0).toLocaleString()}</p>
+
+              {/* Totals block */}
+              <div className="px-4 py-3 border-t border-white/10 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-white/40 text-sm">Subtotal</p>
+                  <p className="text-white/70 text-sm">${subtotal.toLocaleString()}</p>
+                </div>
+                {TAX_RATE > 0 && (
+                  <div className="flex items-center justify-between">
+                    <p className="text-white/40 text-sm">Tax ({TAX_RATE * 100}%)</p>
+                    <p className="text-white/70 text-sm">${taxAmount.toLocaleString()}</p>
+                  </div>
+                )}
+                <div className="flex items-center justify-between pt-1.5 border-t border-white/10">
+                  <p className="text-white font-bold text-sm">Total</p>
+                  <p className="text-white font-extrabold text-lg">${total.toLocaleString()}</p>
                 </div>
               </div>
             </div>
@@ -141,12 +163,66 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
             </div>
           )}
 
-          {/* Actions */}
+          {/* Payment terms */}
+          <div className="flex items-center justify-between bg-slate-800/30 rounded-xl px-4 py-3">
+            <p className="text-white/30 text-xs">Payment terms</p>
+            <p className="text-white/60 text-xs font-medium">Net 30 days</p>
+          </div>
+
+          {/* Pay Now (Stripe) */}
+          {(invoice.status === "sent" || invoice.status === "overdue") && (
+            <div className="bg-[#635BFF]/10 border border-[#635BFF]/20 rounded-xl p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-[#635BFF]" />
+                <p className="text-white font-semibold text-sm">Online Payment</p>
+                {!isPro && <span className="text-[10px] bg-primary/15 text-primary px-2 py-0.5 rounded-full font-semibold border border-primary/20 ml-auto">PRO</span>}
+              </div>
+              {isPro && isStripeConnected ? (
+                <button onClick={handlePayNow}
+                  className="w-full py-2.5 rounded-xl bg-[#635BFF]/20 hover:bg-[#635BFF]/30 border border-[#635BFF]/30 text-[#635BFF] font-semibold text-sm transition-all flex items-center justify-center gap-2">
+                  <CreditCard className="w-4 h-4" /> Pay Now — ${total.toLocaleString()}
+                </button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Lock className="w-3.5 h-3.5 text-white/30" />
+                  <p className="text-white/30 text-xs">
+                    {!isPro ? "Upgrade to Pro to enable online payments" : "Connect Stripe in Settings → Stripe to enable Pay Now"}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Action buttons */}
           <div className="flex flex-wrap gap-2">
-            {invoice.status === "draft" && btn("send", "Send invoice", <Send className="w-4 h-4" />, "bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary")}
-            {(invoice.status === "sent" || invoice.status === "overdue") && btn("mark_paid", "Mark as paid", <CheckCircle2 className="w-4 h-4" />, "bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/20 text-emerald-400")}
-            {invoice.status === "overdue" && btn("reminder", "Send reminder", <Bell className="w-4 h-4" />, "bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/20 text-amber-400")}
-            {invoice.status !== "paid" && invoice.status !== "cancelled" && btn("cancel", "Cancel", <XCircle className="w-4 h-4" />, "bg-white/5 hover:bg-white/10 border border-white/10 text-white/40")}
+            {invoice.status === "draft" && (
+              <button onClick={() => handleAction("send")} disabled={!!loading}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary transition-all disabled:opacity-40">
+                {loading === "send" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                Send invoice
+              </button>
+            )}
+            {(invoice.status === "sent" || invoice.status === "overdue") && (
+              <button onClick={() => handleAction("mark_paid")} disabled={!!loading}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/20 text-emerald-400 transition-all disabled:opacity-40">
+                {loading === "mark_paid" ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
+                Mark as paid
+              </button>
+            )}
+            {invoice.status === "overdue" && (
+              <button onClick={() => handleAction("reminder")} disabled={!!loading}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/20 text-amber-400 transition-all disabled:opacity-40">
+                {loading === "reminder" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Bell className="w-4 h-4" />}
+                Send reminder
+              </button>
+            )}
+            {invoice.status !== "paid" && invoice.status !== "cancelled" && (
+              <button onClick={() => handleAction("cancel")} disabled={!!loading}
+                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-white/40 transition-all disabled:opacity-40">
+                {loading === "cancel" ? <Loader2 className="w-4 h-4 animate-spin" /> : <XCircle className="w-4 h-4" />}
+                Cancel
+              </button>
+            )}
             {invoice.pdf_url && (
               <a href={invoice.pdf_url} target="_blank" rel="noopener noreferrer"
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-white/50 transition-all">
