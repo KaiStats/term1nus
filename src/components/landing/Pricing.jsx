@@ -9,8 +9,8 @@ const plans = [
     period: "/month",
     tagline: "Try it, no strings.",
     features: [
-      "1 active project",
-      "Unlimited requests",
+      "1 project",
+      "1 scope snapshot per project",
       "Basic change orders",
       "Email notifications",
     ],
@@ -25,46 +25,34 @@ const plans = [
     tagline: "For serious freelancers.",
     features: [
       "Unlimited projects",
-      "AI auto-classify requests",
-      "Custom templates",
-      "PDF invoices",
-      "Priority support",
+      "Unlimited scope snapshots",
+      "Digital client signatures",
+      "AI request classification",
+      "All templates",
+      "CSV export",
     ],
     cta: "Start Pro free trial",
     href: "/signup",
     highlighted: true,
     badge: "Most Popular",
   },
-  {
-    name: "Agency",
-    price: "$49",
-    period: "/month",
-    tagline: "For teams and studios.",
-    features: [
-      "Everything in Pro",
-      "Team members",
-      "White-label change orders",
-      "Zapier integration",
-      "Custom branding",
-    ],
-    cta: "Start Agency trial",
-    href: "/signup",
-    highlighted: false,
-  },
 ];
 
 export default function Pricing() {
   return (
     <section className="bg-slate-950 px-6 py-16 border-t border-white/5" id="pricing">
-      <div className="max-w-3xl mx-auto">
+      <div className="max-w-2xl mx-auto">
         <p className="text-center text-white/40 text-sm uppercase tracking-widest mb-3 font-semibold">
           Pricing
         </p>
-        <h2 className="text-center text-3xl font-extrabold text-white mb-12">
+        <h2 className="text-center text-3xl font-extrabold text-white mb-3">
           Simple pricing. Serious ROI.
         </h2>
+        <p className="text-center text-white/40 text-sm mb-12">
+          Freelancers using Terminus recover an average of $4,200/year.
+        </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-lg mx-auto">
           {plans.map((plan) => (
             <div
               key={plan.name}
@@ -75,7 +63,7 @@ export default function Pricing() {
               }`}
             >
               {plan.badge && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-xs font-bold px-3 py-1 rounded-full whitespace-nowrap">
                   {plan.badge}
                 </div>
               )}

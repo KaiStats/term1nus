@@ -3,27 +3,25 @@ import { Shield } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import StepProfession from "@/components/onboarding/StepProfession";
 import StepRate from "@/components/onboarding/StepRate";
+import StepClient from "@/components/onboarding/StepClient";
 import StepProject from "@/components/onboarding/StepProject";
-import StepNotifications from "@/components/onboarding/StepNotifications";
+import StepScopeSnapshot from "@/components/onboarding/StepScopeSnapshot";
+import StepSendSnapshot from "@/components/onboarding/StepSendSnapshot";
 import WelcomeModal from "@/components/onboarding/WelcomeModal";
 
-const STEP_LABELS = ["Profession", "Rate", "First Project", "Notifications"];
+const STEP_LABELS = ["Profession", "Rate", "Client", "Project", "Scope", "Send"];
 
 export default function Onboarding() {
   const [step, setStep] = useState(0);
   const [showWelcome, setShowWelcome] = useState(false);
   const [finishing, setFinishing] = useState(false);
 
-  // Form state
   const [profession, setProfession] = useState("");
   const [rate, setRate] = useState(75);
   const [currency, setCurrency] = useState("USD");
+  const [client, setClient] = useState(null);
   const [project, setProject] = useState(null);
-  const [notifPrefs, setNotifPrefs] = useState({ push: true, daily: true, weekly: true });
-
-  const handleNotifChange = (key, val) => {
-    setNotifPrefs((p) => ({ ...p, [key]: val }));
-  };
+  const [snapshot, setSnapshot] = useState(null);
 
   const handleFinish = async () => {
     setFinishing(true);
@@ -33,24 +31,28 @@ export default function Onboarding() {
         profession,
         hourly_rate: rate,
         currency,
-        notif_push: notifPrefs.push,
-        notif_daily: notifPrefs.daily,
-        notif_weekly: notifPrefs.weekly,
       });
       setShowWelcome(true);
     } catch (err) {
-      console.error(err);
-      setShowWelcome(true); // show modal anyway
+      setShowWelcome(true);
     } finally {
       setFinishing(false);
     }
   };
 
-  const progress = ((step) / (STEP_LABELS.length - 1)) * 100;
+  const progress = (step / (STEP_LABELS.length - 1)) * 100;
+
+  // Wider card for scope step
+  const isWideStep = step === 4;
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-start px-4 py-10">
-      {showWelcome && <WelcomeModal onClose={() => setShowWelcome(false)} />}
+      {showWelcome && (
+        <WelcomeModal
+          onClose={() => setShowWelcome(false)}
+          clientName={client?.name}
+        />
+      )}
 
       {/* Logo */}
       <div className="flex items-center gap-2 mb-10">
@@ -61,7 +63,7 @@ export default function Onboarding() {
       </div>
 
       {/* Progress */}
-      <div className="w-full max-w-md mb-8">
+      <div className={`w-full mb-8 ${isWideStep ? "max-w-2xl" : "max-w-md"}`}>
         <div className="flex justify-between mb-2">
           {STEP_LABELS.map((label, i) => (
             <span
@@ -82,13 +84,9 @@ export default function Onboarding() {
       </div>
 
       {/* Card */}
-      <div className="w-full max-w-md bg-slate-900 border border-white/10 rounded-2xl p-8 shadow-2xl">
+      <div className={`w-full bg-slate-900 border border-white/10 rounded-2xl p-8 shadow-2xl ${isWideStep ? "max-w-2xl" : "max-w-md"}`}>
         {step === 0 && (
-          <StepProfession
-            value={profession}
-            onChange={setProfession}
-            onNext={() => setStep(1)}
-          />
+          <StepProfession value={profession} onChange={setProfession} onNext={() => setStep(1)} />
         )}
         {step === 1 && (
           <StepRate
@@ -101,22 +99,31 @@ export default function Onboarding() {
           />
         )}
         {step === 2 && (
-          <StepProject
-            onNext={() => setStep(3)}
-            onProjectCreated={setProject}
-          />
+          <StepClient onNext={() => setStep(3)} onClientCreated={setClient} />
         )}
         {step === 3 && (
-          <StepNotifications
-            prefs={notifPrefs}
-            onChange={handleNotifChange}
+          <StepProject client={client} onNext={() => setStep(4)} onProjectCreated={setProject} />
+        )}
+        {step === 4 && (
+          <StepScopeSnapshot
+            profession={profession}
+            project={project}
+            onNext={() => setStep(5)}
+            onSnapshotCreated={setSnapshot}
+          />
+        )}
+        {step === 5 && (
+          <StepSendSnapshot
+            snapshot={snapshot}
+            project={project}
+            client={client}
             onFinish={handleFinish}
-            loading={finishing}
+            finishing={finishing}
           />
         )}
       </div>
 
-      {/* Back link */}
+      {/* Back */}
       {step > 0 && (
         <button
           onClick={() => setStep((s) => s - 1)}

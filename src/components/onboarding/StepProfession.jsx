@@ -19,7 +19,7 @@ export default function StepProfession({ value, onChange, onNext }) {
   return (
     <div>
       <h2 className="text-2xl font-extrabold text-white mb-2">What do you do?</h2>
-      <p className="text-white/40 text-sm mb-8">We'll personalize ScopeGuard for your work style.</p>
+      <p className="text-white/40 text-sm mb-8">We'll personalize Terminus for your work style.</p>
 
       <div className="grid grid-cols-2 gap-3">
         {professions.map(({ id, label, icon: Icon }) => (

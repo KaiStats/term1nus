@@ -3,24 +3,24 @@ import { ChevronDown } from "lucide-react";
 
 const faqs = [
   {
-    q: "How does Terminus know what's scope creep?",
-    a: "When you create a project, you define your deliverables and scope. Terminus AI compares every incoming client request against that baseline and flags anything that goes beyond what was agreed.",
+    q: "What's a Scope Snapshot?",
+    a: "A Scope Snapshot is a simple, shared document that clearly lists what IS and what is NOT included in your project. You create it in Terminus before work starts, send it to your client, and they acknowledge or sign it. From that point on, you have documented proof of what was agreed — making scope creep conversations clear-cut and professional.",
   },
   {
-    q: "Will this make my clients angry?",
-    a: "Most clients actually respect freelancers who are organized and professional. Terminus generates polished, business-like change orders — not aggressive demands. Most freelancers report improved client relationships.",
+    q: "Will my client actually sign it?",
+    a: "Most clients sign without hesitation when you frame it professionally — 'Just want to make sure we're aligned before we kick off.' Clients who respect you and the work are happy to confirm scope. And if a client refuses? That's important information too.",
   },
   {
-    q: "What if my client refuses to pay the change order?",
-    a: "That's your call, and Terminus doesn't force anything. But having a documented, time-stamped record of out-of-scope requests gives you a professional paper trail that makes difficult conversations much easier.",
+    q: "What if the client refuses to sign?",
+    a: "That's a red flag worth knowing before you start. But even without a signature, having sent a Scope Snapshot via Terminus gives you a timestamped record of what you communicated. That still protects you in most disputes.",
   },
   {
-    q: "Can I cancel anytime?",
-    a: "Yes, absolutely. You can cancel your paid plan at any time from your account settings. You'll keep access until the end of your billing period, and your data stays safe.",
+    q: "Can I use Terminus with clients I already have?",
+    a: "Absolutely. Many users create a Scope Snapshot mid-project to reset scope on existing engagements. You'd simply say 'I want to make sure we're aligned going forward' — it's a professional, non-confrontational way to establish clear boundaries on any active project.",
   },
   {
-    q: "Does this work for agencies with multiple clients?",
-    a: "Yes — the Agency plan supports multiple team members and unlimited projects across multiple clients. Each project has its own scope, requests, and change order history.",
+    q: "How quickly can I create a Scope Snapshot?",
+    a: "Under 2 minutes. Terminus pre-fills common scope items based on your profession (designer, developer, writer, etc.). You review, adjust, and publish. Our users average 90 seconds from blank to sent.",
   },
 ];
 
@@ -39,10 +39,7 @@ export default function FAQ() {
 
         <div className="space-y-3">
           {faqs.map((faq, i) => (
-            <div
-              key={i}
-              className="bg-slate-900 border border-white/5 rounded-2xl overflow-hidden"
-            >
+            <div key={i} className="bg-slate-900 border border-white/5 rounded-2xl overflow-hidden">
               <button
                 className="w-full flex items-center justify-between p-5 text-left"
                 onClick={() => setOpen(open === i ? null : i)}
