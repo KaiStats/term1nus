@@ -5,6 +5,8 @@ import { format } from "date-fns";
 import { Search, Plus } from "lucide-react";
 import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
 import ChangeOrderDetail from "@/components/change-orders/ChangeOrderDetail";
+import { SkeletonList } from "@/components/ui/SkeletonCard";
+import { EmptyChangeOrders } from "@/components/dashboard/EmptyStates";
 
 const STATUS_BADGE = {
   draft: "bg-white/5 text-white/40 border-white/10",
@@ -104,13 +106,12 @@ export default function ChangeOrders() {
 
       {/* List */}
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-        </div>
+        <SkeletonList rows={4} />
+      ) : filtered.length === 0 && (changeOrders || []).length === 0 ? (
+        <EmptyChangeOrders />
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 text-white/20">
-          <p className="text-lg font-semibold">No change orders found</p>
-          <p className="text-sm mt-1">Create your first change order to get started.</p>
+          <p className="text-lg font-semibold">No change orders match your filters</p>
         </div>
       ) : (
         <div className="bg-slate-900 border border-white/5 rounded-xl divide-y divide-white/5">

@@ -178,15 +178,15 @@ export default function AppLayout() {
         </main>
       </div>
 
-      {/* Mobile bottom nav */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-sm border-t border-white/5 z-40 flex items-center justify-around px-2 py-2">
+      {/* Mobile bottom nav — safe area insets for iPhone notch */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-sm border-t border-white/5 z-40 flex items-center justify-around px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
         {NAV_ITEMS.slice(0, 5).map(({ label, icon: Icon, path }) => {
           const active = location.pathname === path;
           return (
             <Link
               key={path}
               to={path}
-              className={`flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg transition-colors ${
+              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors min-w-[44px] min-h-[44px] justify-center ${
                 active ? "text-primary" : "text-white/30 hover:text-white/60"
               }`}
             >
@@ -200,7 +200,8 @@ export default function AppLayout() {
       {/* Floating + button on mobile */}
       <button
         onClick={() => setQuickLogOpen(true)}
-        className="md:hidden fixed bottom-20 right-4 w-12 h-12 bg-primary rounded-full shadow-lg flex items-center justify-center z-50"
+        className="md:hidden fixed z-50 bg-primary rounded-full shadow-lg flex items-center justify-center"
+        style={{ bottom: `calc(max(8px, env(safe-area-inset-bottom)) + 72px)`, right: "16px", width: "52px", height: "52px" }}
       >
         <Plus className="w-6 h-6 text-white" />
       </button>

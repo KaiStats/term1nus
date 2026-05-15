@@ -4,6 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
 import { Search, CheckCircle2, Clock, AlertTriangle, Download } from "lucide-react";
 import InvoiceDetail from "@/components/invoices/InvoiceDetail";
+import { SkeletonList } from "@/components/ui/SkeletonCard";
+import { EmptyInvoices } from "@/components/dashboard/EmptyStates";
 
 const STATUS_BADGE = {
   draft: "bg-white/5 text-white/40 border-white/10",
@@ -172,13 +174,12 @@ export default function Invoices() {
 
       {/* Table */}
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-        </div>
+        <SkeletonList rows={5} />
+      ) : filtered.length === 0 && (invoices || []).length === 0 ? (
+        <EmptyInvoices />
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 text-white/20">
-          <p className="text-lg font-semibold">No invoices yet</p>
-          <p className="text-sm mt-1">Invoices are generated when change orders are approved.</p>
+          <p className="text-lg font-semibold">No invoices match your filters</p>
         </div>
       ) : (
         <div className="bg-slate-900 border border-white/5 rounded-xl overflow-hidden">

@@ -5,6 +5,8 @@ import { Search, Download, TrendingUp, AlertTriangle, DollarSign, CheckCircle2 }
 import { format, startOfMonth, endOfMonth, subDays } from "date-fns";
 import RequestDetail from "@/components/requests/RequestDetail";
 import QuickLogModal from "@/components/requests/QuickLogModal";
+import { SkeletonList } from "@/components/ui/SkeletonCard";
+import { EmptyRequests } from "@/components/dashboard/EmptyStates";
 
 const CLASSIFICATION_CONFIG = {
   out_of_scope: { label: "Out of scope", cls: "bg-red-500/15 text-red-400 border-red-500/20" },
@@ -244,13 +246,13 @@ export default function Requests() {
 
       {/* Table */}
       {isLoading ? (
-        <div className="flex justify-center py-12">
-          <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-        </div>
+        <SkeletonList rows={6} />
+      ) : filtered.length === 0 && (requests || []).length === 0 ? (
+        <EmptyRequests onLog={() => setLogModalOpen(true)} />
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 text-white/20">
-          <p className="text-lg font-semibold">No requests found</p>
-          <p className="text-sm mt-1">Adjust your filters or log a new request.</p>
+          <p className="text-lg font-semibold">No requests match your filters</p>
+          <p className="text-sm mt-1">Try adjusting the filter or search.</p>
         </div>
       ) : (
         <div className="bg-slate-900 border border-white/5 rounded-xl overflow-hidden">

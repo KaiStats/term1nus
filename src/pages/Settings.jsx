@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { User, Bell, CreditCard, Mail, Puzzle, Shield, BarChart2, Menu, X } from "lucide-react";
+import { User, Bell, CreditCard, Mail, Puzzle, Shield, BarChart2, Menu, X, ExternalLink } from "lucide-react";
+import { Link } from "react-router-dom";
 import SettingsProfile from "@/components/settings/SettingsProfile";
 import SettingsNotifications from "@/components/settings/SettingsNotifications";
 import SettingsPlan from "@/components/settings/SettingsPlan";
@@ -57,6 +58,11 @@ export default function Settings() {
       <div className="flex gap-6">
         {/* Sidebar */}
         <nav className={`${mobileMenuOpen ? "block" : "hidden"} md:block w-full md:w-48 flex-shrink-0 space-y-1`}>
+          <Link to="/settings/analytics"
+            className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-left text-white/40 hover:text-white/70 hover:bg-white/5 mb-1">
+            <BarChart2 className="w-4 h-4 flex-shrink-0" />
+            Analytics
+          </Link>
           {NAV.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
@@ -75,7 +81,7 @@ export default function Settings() {
 
         {/* Content */}
         {(!mobileMenuOpen) && (
-          <div className="flex-1 min-w-0 bg-slate-900/50 border border-white/5 rounded-2xl p-5 md:p-6">
+          <div className="flex-1 min-w-0 bg-slate-900/50 border border-white/5 rounded-2xl p-5 md:p-6 space-y-0">
             {renderSection()}
           </div>
         )}
