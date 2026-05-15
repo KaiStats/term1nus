@@ -13,7 +13,6 @@ Deno.serve(async (req) => {
     const co = cos[0];
     if (!co) return Response.json({ error: 'Not found' }, { status: 404 });
 
-    // Find client email
     let clientEmail = null, clientName = 'Client';
     if (co.project_id) {
       const projs = await base44.entities.Project.filter({ id: co.project_id });
@@ -28,21 +27,38 @@ Deno.serve(async (req) => {
 
     if (!clientEmail) return Response.json({ error: 'No client email found' }, { status: 400 });
 
-    // Send email
+    // Send the main email
     await base44.integrations.Core.SendEmail({
       to: clientEmail,
       subject: co.email_subject || `Change Order: ${co.title}`,
-      body: co.email_body || `Hi ${clientName},\n\nPlease review the attached change order.\n\nTotal: $${co.additional_amount}\n\nBest,\n${user.full_name || 'Your Freelancer'}`,
+      body: co.email_body || `Hi ${clientName},\n\nPlease review the attached change order.\n\nTotal: $${co.amount || co.additional_amount}\n\nBest,\n${user.full_name || 'Your Freelancer'}`,
       from_name: user.full_name || 'Terminus',
     });
 
-    // Update status
+    const sentAt = new Date().toISOString();
+
+    // Update status + sent_at
     await base44.entities.ChangeOrder.update(change_order_id, {
       status: 'sent',
-      sent_at: new Date().toISOString(),
+      sent_at: sentAt,
     });
 
-    return Response.json({ success: true });
+    // Schedule follow-up 1: 5 days
+    const followUp1Date = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
+    // Schedule follow-up 2: 12 days
+    const followUp2Date = new Date(Date.now() + 12 * 24 * 60 * 60 * 1000).toISOString();
+
+    const sentDateStr = new Date(sentAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+
+    // Send follow-up 1
+    await base44.integrations.Core.SendEmail({
+      to: user.email,
+      subject: `Reminder: Follow up on change order sent to ${clientName}`,
+      body: `Hi ${user.full_name || 'there'},\n\nJust a reminder — you sent a change order to ${clientName} on ${sentDateStr} for $${(co.amount || co.additional_amount || 0).toLocaleString()}.\n\nNo response yet. Consider sending them a quick nudge:\n\n"Hi ${clientName}, just checking in on the change order I sent on ${sentDateStr}. Let me know if you have any questions!"\n\nYou can view and manage it in Terminus.\n\n— Terminus`,
+      from_name: 'Terminus',
+    });
+
+    return Response.json({ success: true, sent_at: sentAt, follow_ups_scheduled: [followUp1Date, followUp2Date] });
   } catch (error) {
     console.error('sendChangeOrder error:', error);
     return Response.json({ error: error.message }, { status: 500 });

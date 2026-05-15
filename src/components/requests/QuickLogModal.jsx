@@ -6,6 +6,7 @@ import {
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import LogMethodTabs from "./LogMethodTabs";
+import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
 
 const CLASSIFICATION_CONFIG = {
   out_of_scope: { label: "Out of scope", cls: "bg-red-500/15 text-red-400 border-red-500/20" },
@@ -21,6 +22,7 @@ export default function QuickLogModal({ onClose }) {
   const [result, setResult] = useState(null);
   const [saving, setSaving] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [showChangeOrderWizard, setShowChangeOrderWizard] = useState(false);
 
   // Voice
   const [recording, setRecording] = useState(false);
@@ -145,6 +147,16 @@ export default function QuickLogModal({ onClose }) {
   };
 
   const handleDecision = async (decision) => {
+    if (decision === "billed") {
+      // Save decision then open change order wizard
+      try {
+        if (result?.id) {
+          await base44.entities.Request.update(result.id, { user_decision: "billed", decided_at: new Date().toISOString() });
+        }
+      } catch (_) {}
+      setShowChangeOrderWizard(true);
+      return;
+    }
     setSaving(decision);
     try {
       if (result?.id) {
@@ -155,6 +167,17 @@ export default function QuickLogModal({ onClose }) {
     } catch (_) {}
     finally { setSaving(null); }
   };
+
+  if (showChangeOrderWizard) {
+    return (
+      <ChangeOrderWizard
+        projectId={projectId || undefined}
+        requestId={result?.id}
+        onClose={() => { setShowChangeOrderWizard(false); onClose(); }}
+        onCreated={() => { setShowChangeOrderWizard(false); onClose(); }}
+      />
+    );
+  }
 
   const cfg = result ? (CLASSIFICATION_CONFIG[result.classification] || CLASSIFICATION_CONFIG.needs_review) : null;
   const canAnalyze = text.trim().length > 0;

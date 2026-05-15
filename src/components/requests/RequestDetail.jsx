@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { X, Clock, DollarSign, Mail, Mic, Camera, Type, Loader2, Shield } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
+import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
 
 const CLASSIFICATION_CONFIG = {
   out_of_scope: { label: "Out of scope", cls: "bg-red-500/15 text-red-400 border-red-500/20", dot: "bg-red-400" },
@@ -23,6 +24,7 @@ const DECISION_CONFIG = {
 export default function RequestDetail({ request, project, client, onClose, onDecision }) {
   const [saving, setSaving] = useState(null);
   const [snapshot, setSnapshot] = useState(null);
+  const [showChangeOrderWizard, setShowChangeOrderWizard] = useState(false);
 
   useEffect(() => {
     if (request?.scope_snapshot_id) {
@@ -40,6 +42,17 @@ export default function RequestDetail({ request, project, client, onClose, onDec
   const confidencePct = Math.round((request?.ai_confidence || 0) * 100);
 
   const handleDecision = async (decision) => {
+    if (decision === "billed") {
+      // First save the decision, then open wizard
+      try {
+        await base44.entities.Request.update(request.id, {
+          user_decision: "billed",
+          decided_at: new Date().toISOString(),
+        });
+      } catch (_) {}
+      setShowChangeOrderWizard(true);
+      return;
+    }
     setSaving(decision);
     try {
       await base44.entities.Request.update(request.id, {
@@ -56,6 +69,17 @@ export default function RequestDetail({ request, project, client, onClose, onDec
   };
 
   if (!request) return null;
+
+  if (showChangeOrderWizard) {
+    return (
+      <ChangeOrderWizard
+        projectId={request.project_id}
+        requestId={request.id}
+        onClose={() => { setShowChangeOrderWizard(false); onClose(); }}
+        onCreated={() => { setShowChangeOrderWizard(false); onDecision?.("billed"); onClose(); }}
+      />
+    );
+  }
 
   return (
     <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-4">

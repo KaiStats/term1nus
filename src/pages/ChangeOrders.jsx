@@ -51,13 +51,12 @@ export default function ChangeOrders() {
     return list;
   }, [changeOrders, statusFilter, search]);
 
-  const totalApproved = (changeOrders || [])
-    .filter(co => co.status === "approved")
-    .reduce((s, co) => s + (co.additional_amount || 0), 0);
-
-  const totalPending = (changeOrders || [])
-    .filter(co => co.status === "sent")
-    .reduce((s, co) => s + (co.additional_amount || 0), 0);
+  const allCOs = changeOrders || [];
+  const sentCOs = allCOs.filter(co => co.status !== "draft");
+  const approvedCOs = allCOs.filter(co => co.status === "approved");
+  const totalApproved = approvedCOs.reduce((s, co) => s + (co.amount || co.additional_amount || 0), 0);
+  const totalPending = allCOs.filter(co => co.status === "sent").reduce((s, co) => s + (co.amount || co.additional_amount || 0), 0);
+  const approvalRate = sentCOs.length > 0 ? Math.round((approvedCOs.length / sentCOs.length) * 100) : 0;
 
   return (
     <div className="p-4 md:p-6 pb-24 md:pb-6 space-y-5 max-w-5xl mx-auto">
@@ -76,14 +75,22 @@ export default function ChangeOrders() {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="bg-slate-900 border border-white/5 rounded-xl p-4">
-          <p className="text-emerald-400 font-extrabold text-xl">${totalApproved.toLocaleString()}</p>
-          <p className="text-white/30 text-xs mt-0.5">Total approved</p>
+          <p className="text-white font-extrabold text-xl">{sentCOs.length}</p>
+          <p className="text-white/30 text-xs mt-0.5">Total sent</p>
+        </div>
+        <div className="bg-slate-900 border border-white/5 rounded-xl p-4">
+          <p className="text-emerald-400 font-extrabold text-xl">{approvalRate}%</p>
+          <p className="text-white/30 text-xs mt-0.5">Approval rate</p>
         </div>
         <div className="bg-slate-900 border border-white/5 rounded-xl p-4">
           <p className="text-amber-400 font-extrabold text-xl">${totalPending.toLocaleString()}</p>
           <p className="text-white/30 text-xs mt-0.5">Awaiting approval</p>
+        </div>
+        <div className="bg-slate-900 border border-white/5 rounded-xl p-4">
+          <p className="text-emerald-400 font-extrabold text-xl">${totalApproved.toLocaleString()}</p>
+          <p className="text-white/30 text-xs mt-0.5">Total recovered</p>
         </div>
       </div>
 

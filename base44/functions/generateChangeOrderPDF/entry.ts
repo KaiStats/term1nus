@@ -10,12 +10,12 @@ Deno.serve(async (req) => {
     const { change_order_id } = await req.json();
     if (!change_order_id) return Response.json({ error: 'change_order_id required' }, { status: 400 });
 
-    // Fetch all data
     const cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
     const co = cos[0];
     if (!co) return Response.json({ error: 'Change order not found' }, { status: 404 });
 
-    let project = null, client = null;
+    let project = null, client = null, linkedSnapshot = null, triggeringRequest = null;
+
     if (co.project_id) {
       const projs = await base44.entities.Project.filter({ id: co.project_id });
       project = projs[0] || null;
@@ -24,8 +24,17 @@ Deno.serve(async (req) => {
       const clients = await base44.entities.Client.filter({ id: project.client_id });
       client = clients[0] || null;
     }
+    if (co.scope_snapshot_id) {
+      const snaps = await base44.entities.ScopeSnapshot.filter({ id: co.scope_snapshot_id });
+      linkedSnapshot = snaps[0] || null;
+    }
+    if (co.request_id) {
+      const reqs = await base44.entities.Request.filter({ id: co.request_id });
+      triggeringRequest = reqs[0] || null;
+    }
 
-    // Parse items
+    const isProtected = triggeringRequest?.was_in_snapshot === 'in_not_included' && linkedSnapshot;
+
     let items = [];
     try { items = JSON.parse(co.items_json || '[]'); } catch (_) {}
 
@@ -34,10 +43,10 @@ Deno.serve(async (req) => {
     let y = margin;
 
     // Header background
-    doc.setFillColor(79, 70, 229); // indigo-600
+    doc.setFillColor(79, 70, 229);
     doc.rect(0, 0, W, 80, 'F');
 
-    // Logo area
+    // Logo / company
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(20);
     doc.setFont('helvetica', 'bold');
@@ -46,7 +55,7 @@ Deno.serve(async (req) => {
     doc.setFont('helvetica', 'normal');
     doc.text(user.email || '', margin, 52);
 
-    // CHANGE ORDER title (right side)
+    // CHANGE ORDER title
     doc.setFontSize(22);
     doc.setFont('helvetica', 'bold');
     doc.text('CHANGE ORDER', W - margin, 35, { align: 'right' });
@@ -57,7 +66,6 @@ Deno.serve(async (req) => {
     y = 110;
     doc.setTextColor(30, 30, 30);
 
-    // Meta block
     const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
     const metaItems = [
       ['Date Issued', today],
@@ -65,7 +73,7 @@ Deno.serve(async (req) => {
       ['Original Contract', `$${(project?.contract_amount || 0).toLocaleString()}`],
     ];
 
-    // Left: billing to
+    // Billed to
     doc.setFontSize(9);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(120, 120, 120);
@@ -82,7 +90,7 @@ Deno.serve(async (req) => {
       doc.text('Client', margin, y); y += 14;
     }
 
-    // Right: order meta
+    // Right meta
     let ry = 110;
     metaItems.forEach(([label, val]) => {
       doc.setFont('helvetica', 'bold');
@@ -99,7 +107,7 @@ Deno.serve(async (req) => {
 
     y = Math.max(y, ry) + 20;
 
-    // Title / description
+    // Title
     doc.setFontSize(14);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(30, 30, 30);
@@ -129,7 +137,6 @@ Deno.serve(async (req) => {
     doc.text('SUBTOTAL', W - margin, y + 6, { align: 'right' });
     y += 22;
 
-    // Items rows
     const hourlyRate = user.hourly_rate || 100;
     items.forEach((item, i) => {
       const subtotal = (item.hours || 0) * (item.rate || hourlyRate);
@@ -148,13 +155,13 @@ Deno.serve(async (req) => {
       y += Math.max(descText.length * 13, 22);
     });
 
-    // Total line
+    // Totals
     y += 8;
     doc.setDrawColor(200, 200, 200);
     doc.line(margin, y, W - margin, y);
     y += 16;
 
-    const total = co.additional_amount || items.reduce((s, i) => s + (i.hours || 0) * (i.rate || hourlyRate), 0);
+    const total = co.amount || co.additional_amount || items.reduce((s, i) => s + (i.hours || 0) * (i.rate || hourlyRate), 0);
     const newTotal = (project?.contract_amount || 0) + total;
 
     doc.setFontSize(10);
@@ -171,7 +178,30 @@ Deno.serve(async (req) => {
     doc.setTextColor(79, 70, 229);
     doc.text('New contract total:', W - 200, y);
     doc.text(`$${newTotal.toLocaleString()}`, W - margin, y, { align: 'right' });
-    y += 40;
+    y += 24;
+
+    // Scope snapshot legal backing note (in red)
+    if (isProtected && linkedSnapshot) {
+      y += 8;
+      const snapshotDate = new Date(linkedSnapshot.created_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      doc.setFillColor(254, 242, 242);
+      const noteLines = doc.splitTextToSize(
+        `\u{1F4CC} NOTE: This item was explicitly listed in the "NOT INCLUDED" section of the Scope Snapshot dated ${snapshotDate} that the client acknowledged.`,
+        W - margin * 2 - 24
+      );
+      const noteH = noteLines.length * 13 + 16;
+      doc.roundedRect(margin, y, W - margin * 2, noteH, 3, 3, 'F');
+      doc.setDrawColor(220, 38, 38);
+      doc.setLineWidth(0.5);
+      doc.roundedRect(margin, y, W - margin * 2, noteH, 3, 3, 'S');
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(185, 28, 28);
+      doc.text(noteLines, margin + 12, y + 12);
+      y += noteH + 16;
+    }
+
+    y += 16;
 
     // Signature block
     doc.setFillColor(248, 249, 250);
@@ -190,31 +220,27 @@ Deno.serve(async (req) => {
 
     const sigX1 = margin + 16, sigX2 = W / 2 + 20;
     doc.setDrawColor(150, 150, 150);
+    doc.setLineWidth(0.5);
     doc.line(sigX1, y + 10, sigX1 + 160, y + 10);
     doc.line(sigX2, y + 10, sigX2 + 120, y + 10);
     doc.setFontSize(8);
     doc.setTextColor(120, 120, 120);
     doc.text('Client Signature', sigX1, y + 22);
     doc.text('Date', sigX2, y + 22);
-    y += 40;
 
     // Footer
-    const footerY = 750;
+    const footerY = 740;
     doc.setDrawColor(230, 230, 230);
     doc.line(margin, footerY, W - margin, footerY);
     doc.setFontSize(8);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(150, 150, 150);
-    const paymentTerms = `Payment terms: ${project?.payment_terms || 'Net 30'} days after approval.`;
-    doc.text(paymentTerms, margin, footerY + 12);
+    doc.text('Payment terms: Net 30 days after approval. Questions? Contact us at ' + (user.email || 'your@email.com'), margin, footerY + 12);
     doc.text('Generated by Terminus', W - margin, footerY + 12, { align: 'right' });
 
-    // Upload PDF
     const pdfBytes = doc.output('arraybuffer');
     const pdfFile = new File([pdfBytes], `change-order-${change_order_id}.pdf`, { type: 'application/pdf' });
     const { file_url } = await base44.integrations.Core.UploadFile({ file: pdfFile });
-
-    // Update record
     await base44.entities.ChangeOrder.update(change_order_id, { pdf_url: file_url });
 
     return Response.json({ pdf_url: file_url });
