@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useRef } from "react";
-import { useOutletContext } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { TrendingUp, FolderOpen, Bell, ShieldCheck } from "lucide-react";
+import { ShieldCheck, ThumbsUp, AlertCircle, TrendingUp } from "lucide-react";
 import { startOfMonth, endOfMonth } from "date-fns";
 import MetricCard from "@/components/dashboard/MetricCard";
-import RecentAlerts from "@/components/dashboard/RecentAlerts";
+import ScopeSnapshotPanel from "@/components/dashboard/ScopeSnapshotPanel";
+import IncomingRequestsPanel from "@/components/dashboard/IncomingRequestsPanel";
 import QuickActions from "@/components/dashboard/QuickActions";
 import ProjectsGrid from "@/components/dashboard/ProjectsGrid";
-import NewUserChecklist from "@/components/dashboard/NewUserChecklist";
+import UnprotectedBanner from "@/components/dashboard/UnprotectedBanner";
 import QuickLogModal from "@/components/requests/QuickLogModal";
 import NewProjectModal from "@/components/projects/NewProjectModal";
 import { SkeletonMetricCards } from "@/components/ui/SkeletonCard";
@@ -20,12 +20,11 @@ import { EmptyProjects } from "@/components/dashboard/EmptyStates";
 const MILESTONE = 1000;
 
 export default function Dashboard() {
-  const outletCtx = useOutletContext() || {};
   const [quickLogOpen, setQuickLogOpen] = useState(false);
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [winCardAmount, setWinCardAmount] = useState(null);
   const [confettiTrigger, setConfettiTrigger] = useState(false);
-  const prevRecoveredRef = React.useRef(null);
+  const prevRecoveredRef = useRef(null);
 
   const { data: user } = useQuery({
     queryKey: ["me"],
@@ -35,6 +34,13 @@ export default function Dashboard() {
   const { data: projects, isLoading: loadingProjects, refetch: refetchProjects } = useQuery({
     queryKey: ["projects"],
     queryFn: () => base44.entities.Project.list("-created_date", 100),
+    refetchInterval: 60000,
+    staleTime: 30000,
+  });
+
+  const { data: snapshots, isLoading: loadingSnapshots } = useQuery({
+    queryKey: ["scope-snapshots"],
+    queryFn: () => base44.entities.ScopeSnapshot.list("-created_date", 200),
     refetchInterval: 60000,
     staleTime: 30000,
   });
@@ -49,7 +55,6 @@ export default function Dashboard() {
   const { data: changeOrders } = useQuery({
     queryKey: ["change-orders"],
     queryFn: () => base44.entities.ChangeOrder.list("-created_date", 200),
-    refetchInterval: 60000,
     staleTime: 30000,
   });
 
@@ -63,55 +68,56 @@ export default function Dashboard() {
   const monthStart = startOfMonth(now);
   const monthEnd = endOfMonth(now);
 
-  const approvedThisMonth = (changeOrders || []).filter(co => {
-    if (co.status !== "approved" || !co.approved_at) return false;
-    const d = new Date(co.approved_at);
-    return d >= monthStart && d <= monthEnd;
-  });
-  const creepRecoveredMonth = approvedThisMonth.reduce((sum, co) => sum + (co.additional_amount || 0), 0);
-
-  const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-  const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
-  const lastMonthTotal = (changeOrders || [])
-    .filter(co => co.status === "approved" && co.approved_at)
-    .filter(co => { const d = new Date(co.approved_at); return d >= lastMonthStart && d <= lastMonthEnd; })
-    .reduce((sum, co) => sum + (co.additional_amount || 0), 0);
-  const monthDelta = lastMonthTotal > 0 ? Math.round(((creepRecoveredMonth - lastMonthTotal) / lastMonthTotal) * 100) : null;
-
+  // --- Metric calculations ---
   const activeProjects = (projects || []).filter(p => p.status === "active");
-  const uniqueClientIds = new Set(activeProjects.map(p => p.client_id).filter(Boolean));
-  const totalContractValue = activeProjects.reduce((sum, p) => sum + (p.contract_amount || 0), 0);
 
-  const pendingRequests = (requests || []).filter(r => r.user_decision === "pending");
-  const outOfScope = pendingRequests.filter(r => r.ai_classification === "out_of_scope");
+  // Card 1: projects with scope snapshots
+  const snapshotProjectIds = new Set((snapshots || []).map(s => s.project_id));
+  const projectsWithSnapshot = activeProjects.filter(p => snapshotProjectIds.has(p.id));
+  const snapshotsSentThisMonth = (snapshots || []).filter(s => {
+    if (!s.created_date) return false;
+    const d = new Date(s.created_date);
+    return d >= monthStart && d <= monthEnd;
+  }).length;
+  const allProtected = activeProjects.length > 0 && projectsWithSnapshot.length === activeProjects.length;
 
-  const lifetimeRecovered = user?.total_creep_recovered || 0;
+  // Card 2: acknowledged snapshots
+  const acknowledgedCount = (snapshots || []).filter(s => s.client_acknowledged).length;
+  const totalSnapshots = (snapshots || []).length;
+  const ackPct = totalSnapshots > 0 ? Math.round((acknowledgedCount / totalSnapshots) * 100) : 0;
 
-  // Detect $1k milestone crossing
+  // Card 3: out-of-scope requests this month
+  const outOfScopeThisMonth = (requests || []).filter(r => {
+    if (r.ai_classification !== "out_of_scope") return false;
+    if (!r.created_date) return false;
+    const d = new Date(r.created_date);
+    return d >= monthStart && d <= monthEnd;
+  }).length;
+
+  // Card 4: total recovered
+  const lifetimeRecovered = user?.total_recovered || user?.total_creep_recovered || 0;
+
+  // Unprotected projects (active, no snapshot)
+  const unprotectedCount = activeProjects.filter(p => !snapshotProjectIds.has(p.id)).length;
+
+  // Milestone confetti
   useEffect(() => {
     if (prevRecoveredRef.current === null) {
       prevRecoveredRef.current = lifetimeRecovered;
       return;
     }
     const prev = prevRecoveredRef.current;
-    const prevMilestone = Math.floor(prev / MILESTONE);
-    const newMilestone = Math.floor(lifetimeRecovered / MILESTONE);
-    if (newMilestone > prevMilestone && lifetimeRecovered >= MILESTONE) {
+    if (Math.floor(lifetimeRecovered / MILESTONE) > Math.floor(prev / MILESTONE) && lifetimeRecovered >= MILESTONE) {
       setConfettiTrigger(t => !t);
       setWinCardAmount(lifetimeRecovered);
     }
     prevRecoveredRef.current = lifetimeRecovered;
   }, [lifetimeRecovered]);
 
-  const hasProjects = (projects || []).length > 0;
-  const hasRequests = (requests || []).length > 0;
-  const hasChangeOrders = (changeOrders || []).length > 0;
-  const hasRecovered = lifetimeRecovered >= 500;
-  const isNewUser = !hasProjects;
-  const isLoading = loadingProjects && loadingRequests;
+  const isLoading = loadingProjects || loadingSnapshots || loadingRequests;
 
   return (
-    <div className="p-4 md:p-6 pb-24 md:pb-6 space-y-6 max-w-7xl mx-auto">
+    <div className="p-4 md:p-6 pb-24 md:pb-6 space-y-5 max-w-7xl mx-auto">
       <WinConfetti trigger={confettiTrigger} />
       {winCardAmount && <WinCard amount={winCardAmount} onClose={() => setWinCardAmount(null)} />}
 
@@ -123,69 +129,82 @@ export default function Dashboard() {
         <p className="text-white/40 text-sm mt-1">Your scope protection at a glance.</p>
       </div>
 
-      {/* Metric cards — skeleton while loading */}
+      {/* Unprotected projects warning banner */}
+      {!isLoading && unprotectedCount > 0 && (
+        <UnprotectedBanner
+          count={unprotectedCount}
+          onNewSnapshot={() => window.location.href = "/scope-snapshots"}
+        />
+      )}
+
+      {/* Metric cards */}
       {isLoading ? <SkeletonMetricCards /> : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <MetricCard
-            icon={TrendingUp}
-            label="Creep recovered (month)"
-            value={<AnimatedCounter value={creepRecoveredMonth} prefix="$" />}
-            subtext={monthDelta !== null ? `${monthDelta >= 0 ? "+" : ""}${monthDelta}% vs last month` : "First month — keep going!"}
+            icon={ShieldCheck}
+            label="Projects with Snapshots Sent"
+            value={<AnimatedCounter value={projectsWithSnapshot.length} />}
+            subtext={`${snapshotsSentThisMonth} snapshot${snapshotsSentThisMonth !== 1 ? "s" : ""} sent this month`}
+            color={allProtected ? "emerald" : "amber"}
+          />
+          <MetricCard
+            icon={ThumbsUp}
+            label="Clients Who Acknowledged"
+            value={<AnimatedCounter value={acknowledgedCount} />}
+            subtext={`${ackPct}% of clients confirmed scope`}
             color="emerald"
           />
           <MetricCard
-            icon={FolderOpen}
-            label="Active projects"
-            value={<AnimatedCounter value={activeProjects.length} />}
-            subtext={`${uniqueClientIds.size} client${uniqueClientIds.size !== 1 ? "s" : ""}, $${totalContractValue.toLocaleString()} total`}
-            color="indigo"
+            icon={AlertCircle}
+            label="Disputed Items Flagged"
+            value={<AnimatedCounter value={outOfScopeThisMonth} />}
+            subtext="This month"
+            color={outOfScopeThisMonth > 0 ? "amber" : "gray"}
           />
           <MetricCard
-            icon={Bell}
-            label="Open requests"
-            value={<AnimatedCounter value={pendingRequests.length} />}
-            subtext={pendingRequests.length > 0 ? `${outOfScope.length} out-of-scope flagged` : "All caught up!"}
-            color={pendingRequests.length > 0 ? "amber" : "gray"}
-          />
-          <MetricCard
-            icon={ShieldCheck}
-            label="Lifetime recovered"
+            icon={TrendingUp}
+            label="Total Recovered"
             value={<AnimatedCounter value={lifetimeRecovered} prefix="$" />}
-            subtext="Since you joined Terminus"
+            subtext="Via change orders from scope snapshots"
             color="emerald"
           />
         </div>
       )}
 
-      {/* New user checklist */}
-      {isNewUser && !isLoading && (
-        <NewUserChecklist
-          hasProjects={hasProjects}
-          hasRequests={hasRequests}
-          hasChangeOrders={hasChangeOrders}
-          hasRecovered={hasRecovered}
-          onLogRequest={() => setQuickLogOpen(true)}
-          onNewProject={() => setNewProjectOpen(true)}
-        />
-      )}
+      {/* Quick actions */}
+      <QuickActions
+        onLogRequest={() => setQuickLogOpen(true)}
+        onNewProject={() => setNewProjectOpen(true)}
+        onSendChangeOrder={() => window.location.href = "/change-orders"}
+      />
 
-      {/* Middle panels */}
+      {/* Middle panels: Scope Snapshots + Incoming Requests */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <RecentAlerts requests={requests} projects={projects} onSelectRequest={() => {}} />
-        <QuickActions
-          onLogRequest={() => setQuickLogOpen(true)}
-          onNewProject={() => setNewProjectOpen(true)}
-          onSendChangeOrder={() => {}}
+        <ScopeSnapshotPanel
+          snapshots={snapshots}
+          projects={projects}
+          clients={clients}
+        />
+        <IncomingRequestsPanel
+          requests={requests}
+          projects={projects}
         />
       </div>
 
-      {/* Active projects or empty state */}
+      {/* Active projects grid */}
       {!isLoading && (
         <div className="space-y-3">
-          <h2 className="text-white font-semibold text-base">Active projects</h2>
+          <h2 className="text-white font-semibold text-base">Your active projects</h2>
           {activeProjects.length === 0
             ? <EmptyProjects onNewProject={() => setNewProjectOpen(true)} />
-            : <ProjectsGrid projects={activeProjects} clients={clients} />}
+            : (
+              <ProjectsGrid
+                projects={activeProjects}
+                clients={clients}
+                snapshots={snapshots}
+              />
+            )
+          }
         </div>
       )}
 

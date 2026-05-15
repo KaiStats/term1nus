@@ -11,7 +11,7 @@ import Landing from './pages/Landing';
 
 // Auth pages
 import Onboarding from './pages/Onboarding';
-import Dashboard from './pages/Dashboard';
+import Dashboard from './pages/Dashboard.jsx';
 import Projects from './pages/Projects.jsx';
 import ScopeSnapshots from './pages/ScopeSnapshots.jsx';
 import ScopeSnapshotDetail from './pages/ScopeSnapshotDetail.jsx';
