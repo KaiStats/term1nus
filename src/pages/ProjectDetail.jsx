@@ -112,14 +112,18 @@ export default function ProjectDetail() {
     );
   }
 
-  const filteredRequests = (requests || []).filter(r =>
-    reqFilter === "all" || r.user_decision === reqFilter
-  );
+  // Normalize legacy billed_extra / approved_in_scope values for filtering
+  const filteredRequests = (requests || []).filter(r => {
+    if (reqFilter === "all") return true;
+    if (reqFilter === "billed") return r.user_decision === "billed" || r.user_decision === "billed_extra";
+    if (reqFilter === "approved") return r.user_decision === "approved" || r.user_decision === "approved_in_scope";
+    return r.user_decision === reqFilter;
+  });
 
   const totalCreepValue = (requests || []).reduce((s, r) => s + (r.estimated_value || 0), 0);
   const recoveredValue = (changeOrders || [])
     .filter(co => co.status === "approved")
-    .reduce((s, co) => s + (co.additional_amount || 0), 0);
+    .reduce((s, co) => s + (co.amount || co.additional_amount || 0), 0);
 
   return (
     <div className="p-4 md:p-6 pb-24 md:pb-6 max-w-5xl mx-auto">
@@ -258,7 +262,7 @@ export default function ProjectDetail() {
       {activeTab === "Requests" && (
         <div className="space-y-3">
           <div className="flex gap-2 overflow-x-auto pb-1">
-            {["all", "pending", "approved_in_scope", "billed_extra", "rejected"].map(f => (
+            {["all", "pending", "approved", "billed", "rejected"].map(f => (
               <button
                 key={f}
                 onClick={() => setReqFilter(f)}
@@ -309,7 +313,7 @@ export default function ProjectDetail() {
                   {co.description && <p className="text-white/40 text-xs mt-0.5 line-clamp-1">{co.description}</p>}
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="text-white font-bold text-sm">${(co.additional_amount || 0).toLocaleString()}</span>
+                  <span className="text-white font-bold text-sm">${(co.amount || co.additional_amount || 0).toLocaleString()}</span>
                   <span className={`text-xs px-2 py-0.5 rounded-full border capitalize ${CO_BADGE[co.status] || CO_BADGE.draft}`}>{co.status}</span>
                 </div>
               </div>

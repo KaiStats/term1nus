@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Search, Download, TrendingUp, AlertTriangle, DollarSign, CheckCircle2, Shield } from "lucide-react";
@@ -42,6 +42,13 @@ export default function Requests() {
   const [logModalOpen, setLogModalOpen] = useState(false);
   const [sortKey, setSortKey] = useState("created_date");
   const [sortDir, setSortDir] = useState("desc");
+  const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+
+  useEffect(() => {
+    const handler = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handler);
+    return () => window.removeEventListener("resize", handler);
+  }, []);
 
   const { data: requests, isLoading, refetch } = useQuery({
     queryKey: ["all-requests"],
@@ -87,7 +94,7 @@ export default function Requests() {
     .filter(r => r.ai_classification === "out_of_scope" || r.ai_classification === "needs_review")
     .reduce((s, r) => s + (r.estimated_value || 0), 0);
   const valueRecovered = thisMonthReqs
-    .filter(r => r.user_decision === "billed_extra")
+    .filter(r => r.user_decision === "billed" || r.user_decision === "billed_extra")
     .reduce((s, r) => s + (r.estimated_value || 0), 0);
 
   const filtered = useMemo(() => {
@@ -104,7 +111,7 @@ export default function Requests() {
     if (statusFilter === "pending") list = list.filter(r => r.user_decision === "pending");
     else if (statusFilter === "out_of_scope") list = list.filter(r => r.ai_classification === "out_of_scope");
     else if (statusFilter === "in_scope") list = list.filter(r => r.ai_classification === "in_scope");
-    else if (statusFilter === "billed") list = list.filter(r => r.user_decision === "billed_extra");
+    else if (statusFilter === "billed") list = list.filter(r => r.user_decision === "billed" || r.user_decision === "billed_extra");
     else if (statusFilter === "rejected") list = list.filter(r => r.user_decision === "rejected");
 
     if (projectFilter !== "all") list = list.filter(r => r.project_id === projectFilter);
@@ -239,8 +246,8 @@ export default function Requests() {
         <div className="flex items-center gap-3 bg-primary/10 border border-primary/20 rounded-xl px-4 py-2.5 flex-wrap">
           <span className="text-primary text-sm font-semibold">{bulkSelected.size} selected</span>
           <div className="flex gap-2 ml-auto flex-wrap">
-            <button onClick={() => bulkUpdate("approved_in_scope")} className="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 font-medium hover:bg-emerald-500/25">Mark in-scope</button>
-            <button onClick={() => bulkUpdate("billed_extra")} className="text-xs px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-400 font-medium hover:bg-amber-500/25">Mark billed</button>
+            <button onClick={() => bulkUpdate("approved")} className="text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-400 font-medium hover:bg-emerald-500/25">Mark in-scope</button>
+            <button onClick={() => bulkUpdate("billed")} className="text-xs px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-400 font-medium hover:bg-amber-500/25">Mark billed</button>
             <button onClick={() => bulkUpdate("rejected")} className="text-xs px-3 py-1.5 rounded-lg bg-white/5 text-white/40 font-medium hover:bg-white/10">Reject all</button>
             <button onClick={() => setBulkSelected(new Set())} className="text-xs px-3 py-1.5 text-white/30">Cancel</button>
           </div>
@@ -285,8 +292,6 @@ export default function Requests() {
               const decBadge = DECISION_CONFIG[req.user_decision] || DECISION_CONFIG.pending;
               const isSelected = bulkSelected.has(req.id);
 
-              // Mobile: swipeable card
-              const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
               if (isMobile) {
                 return (
                   <div key={req.id} className="px-3 py-1.5">

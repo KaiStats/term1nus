@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
       project_id: co.project_id,
       change_order_id: change_order_id,
       invoice_number,
-      amount: co.additional_amount,
+      amount: co.amount || co.additional_amount || 0,
       status: 'draft',
       due_date: dueDate.toISOString().slice(0, 10),
     });

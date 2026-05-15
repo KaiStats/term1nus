@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { User, Bell, CreditCard, Mail, Puzzle, Shield, BarChart2, Menu, X, FileText, Layout, Zap } from "lucide-react";
+import { User, Bell, CreditCard, Mail, Puzzle, Shield, BarChart2, Menu, X, FileText, Layout, Zap, Camera, Gift } from "lucide-react";
 import { Link } from "react-router-dom";
 import SettingsProfile from "@/components/settings/SettingsProfile";
 import SettingsNotifications from "@/components/settings/SettingsNotifications";
@@ -21,9 +21,9 @@ const NAV = [
   { key: "email_templates", label: "Email Templates", icon: FileText },
   { key: "notifications", label: "Notifications", icon: Bell },
   { key: "stripe", label: "Stripe", icon: Zap },
-  { key: "scope_settings", label: "Snapshot Settings", icon: Shield },
+  { key: "scope_settings", label: "Snapshot Settings", icon: Camera },
   { key: "plan", label: "Plan & Billing", icon: CreditCard },
-  { key: "referral", label: "Refer a Friend", icon: Zap },
+  { key: "referral", label: "Refer a Friend", icon: Gift },
   { key: "privacy", label: "Data & Privacy", icon: Shield },
 ];
 

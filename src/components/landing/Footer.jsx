@@ -1,6 +1,6 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import { Shield, Twitter, Linkedin } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 
 export default function Footer() {
   return (
@@ -23,8 +23,8 @@ export default function Footer() {
             <div className="space-y-2">
               <p className="text-white/60 font-semibold text-xs uppercase tracking-wider mb-3">Product</p>
               <a href="#pricing" className="block hover:text-white/70 transition-colors">Pricing</a>
-              <Link to="/signup" className="block hover:text-white/70 transition-colors">Sign up</Link>
-              <Link to="/login" className="block hover:text-white/70 transition-colors">Sign in</Link>
+              <button onClick={() => base44.auth.redirectToLogin()} className="block hover:text-white/70 transition-colors text-left">Sign up</button>
+              <button onClick={() => base44.auth.redirectToLogin()} className="block hover:text-white/70 transition-colors text-left">Sign in</button>
             </div>
             <div className="space-y-2">
               <p className="text-white/60 font-semibold text-xs uppercase tracking-wider mb-3">Legal</p>

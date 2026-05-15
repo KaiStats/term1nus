@@ -54,8 +54,8 @@ export default function ChangeOrders() {
   const allCOs = changeOrders || [];
   const sentCOs = allCOs.filter(co => co.status !== "draft");
   const approvedCOs = allCOs.filter(co => co.status === "approved");
-  const totalApproved = approvedCOs.reduce((s, co) => s + (co.amount || co.additional_amount || 0), 0);
-  const totalPending = allCOs.filter(co => co.status === "sent").reduce((s, co) => s + (co.amount || co.additional_amount || 0), 0);
+  const totalApproved = approvedCOs.reduce((s, co) => s + (co.amount || 0), 0);
+  const totalPending = allCOs.filter(co => co.status === "sent").reduce((s, co) => s + (co.amount || 0), 0);
   const approvalRate = sentCOs.length > 0 ? Math.round((approvedCOs.length / sentCOs.length) * 100) : 0;
 
   return (
@@ -138,7 +138,7 @@ export default function ChangeOrders() {
                   )}
                 </div>
                 <div className="flex items-center gap-3 flex-shrink-0">
-                  <span className="text-white font-bold text-sm">${(co.additional_amount || 0).toLocaleString()}</span>
+                  <span className="text-white font-bold text-sm">${(co.amount || co.additional_amount || 0).toLocaleString()}</span>
                   <span className={`text-xs px-2 py-0.5 rounded-full border capitalize ${STATUS_BADGE[co.status] || STATUS_BADGE.draft}`}>
                     {co.status}
                   </span>
