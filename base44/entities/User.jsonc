@@ -10,9 +10,10 @@
       ],
       "default": "user"
     },
-    "avatar_url": {
-      "type": "string",
-      "description": "URL to the user's avatar image"
+    "onboarding_complete": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the user has completed the onboarding wizard"
     },
     "profession": {
       "type": "string",
@@ -24,43 +25,31 @@
         "marketer",
         "other"
       ],
-      "description": "The user's profession"
+      "description": "User's profession"
     },
     "hourly_rate": {
       "type": "number",
-      "default": 75,
-      "description": "Default hourly rate for billing"
+      "description": "User's hourly billing rate"
     },
     "currency": {
       "type": "string",
       "default": "USD",
-      "description": "Preferred currency code"
+      "description": "User's preferred currency"
     },
-    "plan_tier": {
-      "type": "string",
-      "enum": [
-        "free",
-        "pro",
-        "agency"
-      ],
-      "default": "free",
-      "description": "ScopeGuard subscription tier"
-    },
-    "onboarding_complete": {
+    "notif_push": {
       "type": "boolean",
-      "default": false,
-      "description": "Whether the user has completed onboarding"
+      "default": true,
+      "description": "Instant push notifications enabled"
     },
-    "monthly_creep_recovered": {
-      "type": "number",
-      "default": 0,
-      "description": "Revenue recovered from scope creep this month"
+    "notif_daily": {
+      "type": "boolean",
+      "default": true,
+      "description": "Daily summary email enabled"
     },
-    "total_creep_recovered": {
-      "type": "number",
-      "default": 0,
-      "description": "Total revenue recovered from scope creep all-time"
+    "notif_weekly": {
+      "type": "boolean",
+      "default": true,
+      "description": "Weekly recap email enabled"
     }
-  },
-  "required": []
+  }
 }
