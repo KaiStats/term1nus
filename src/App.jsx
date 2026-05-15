@@ -9,7 +9,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 // Public pages
 import Landing from './pages/Landing';
 
-// Auth pages (handled by platform, placeholders for routing)
+// Auth pages
 import Onboarding from './pages/Onboarding';
 import Dashboard from './pages/Dashboard';
 import Projects from './pages/Projects';
@@ -20,19 +20,20 @@ import Invoices from './pages/Invoices';
 import Settings from './pages/Settings';
 import Billing from './pages/Billing';
 
+// Layout
+import AppLayout from './components/layout/AppLayout';
+
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
-  // Show loading spinner while checking app public settings or auth
   if (isLoadingPublicSettings || isLoadingAuth) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center">
+      <div className="fixed inset-0 flex items-center justify-center bg-slate-950">
         <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
       </div>
     );
   }
 
-  // Handle authentication errors
   if (authError) {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
@@ -42,28 +43,30 @@ const AuthenticatedApp = () => {
     }
   }
 
-  // Render the main app
   return (
     <Routes>
       {/* Public */}
       <Route path="/" element={<Landing />} />
 
-      {/* Authenticated */}
+      {/* Onboarding (no sidebar) */}
       <Route path="/onboarding" element={<Onboarding />} />
-      <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/projects" element={<Projects />} />
-      <Route path="/projects/detail" element={<ProjectDetail />} />
-      <Route path="/requests" element={<Requests />} />
-      <Route path="/change-orders" element={<ChangeOrders />} />
-      <Route path="/invoices" element={<Invoices />} />
-      <Route path="/settings" element={<Settings />} />
-      <Route path="/billing" element={<Billing />} />
+
+      {/* Authenticated app with sidebar layout */}
+      <Route element={<AppLayout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/projects/detail" element={<ProjectDetail />} />
+        <Route path="/requests" element={<Requests />} />
+        <Route path="/change-orders" element={<ChangeOrders />} />
+        <Route path="/invoices" element={<Invoices />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/billing" element={<Billing />} />
+      </Route>
 
       <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
 };
-
 
 function App() {
   return (
