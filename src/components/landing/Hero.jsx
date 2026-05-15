@@ -1,39 +1,59 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import { ArrowRight, Shield } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 
 export default function Hero() {
-  return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-950 text-white px-6 pt-20 pb-20">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-primary/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-secondary/10 rounded-full blur-3xl pointer-events-none" />
+  const handleStartFree = async () => {
+    const isAuth = await base44.auth.isAuthenticated();
+    if (isAuth) {
+      window.location.href = "/dashboard";
+    } else {
+      base44.auth.redirectToLogin("/dashboard");
+    }
+  };
 
-      <div className="relative max-w-2xl mx-auto text-center">
-        <div className="inline-flex items-center gap-2 bg-primary/20 border border-primary/30 rounded-full px-4 py-1.5 text-sm text-primary-foreground/80 mb-6">
-          <Shield className="w-3.5 h-3.5 text-primary" />
-          <span>Trusted by 2,400+ freelancers</span>
+  return (
+    <section className="relative min-h-[90vh] flex items-center justify-center pt-20 pb-20 px-4">
+      {/* Gradient background */}
+      <div className="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none" />
+
+      <div className="relative max-w-4xl mx-auto text-center space-y-8">
+        {/* Trust badge */}
+        <div className="flex items-center justify-center gap-2 text-white/50 text-sm">
+          <span>✓ Trusted by 2,400+ freelancers</span>
         </div>
 
-        <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight tracking-tight mb-5">
-          Scope creep is killing your margins.{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-secondary">
-            Terminus prevents it.
+        {/* Main headline */}
+        <h1 className="text-5xl md:text-7xl font-black text-white leading-tight">
+          Stop proving scope creep happened.<br />
+          <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
+            Start preventing it.
           </span>
         </h1>
 
-        <p className="text-lg text-white/70 max-w-xl mx-auto mb-8 leading-relaxed">
-          Create a Scope Snapshot before you start. Your client agrees to what's included.
-          When they ask for extras, you have proof.
+        {/* Subheadline */}
+        <p className="text-xl text-white/60 max-w-2xl mx-auto leading-relaxed">
+          Scope Snapshots are signed proof. Clients agree upfront what's included. When they ask for extras, you don't negotiate — you charge.
         </p>
 
-        <Link
-          to="/signup"
-          className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-white font-semibold rounded-pill px-7 py-3.5 text-base transition-all duration-200 shadow-lg shadow-primary/30 hover:shadow-primary/50"
-        >
-          Start free — prevent your first scope creep
-          <ArrowRight className="w-4 h-4" />
-        </Link>
-        <p className="mt-3 text-sm text-white/40">Free for 1 project. No credit card.</p>
+        {/* CTA Buttons */}
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+          <button
+            onClick={handleStartFree}
+            className="px-8 py-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-lg transition-all"
+          >
+            Start free (1 project)
+          </button>
+          <button className="flex items-center gap-2 px-8 py-4 rounded-xl border border-white/10 hover:border-primary/40 text-white font-bold text-lg transition-all group">
+            <Play className="w-5 h-5" />
+            See it in action
+          </button>
+        </div>
+
+        {/* Subtext */}
+        <p className="text-white/40 text-sm">
+          No credit card. No commitment. 30 days to prevent your first scope creep.
+        </p>
       </div>
     </section>
   );

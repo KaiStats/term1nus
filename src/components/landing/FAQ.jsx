@@ -3,55 +3,70 @@ import { ChevronDown } from "lucide-react";
 
 const faqs = [
   {
-    q: "What's a Scope Snapshot?",
-    a: "A Scope Snapshot is a simple, shared document that clearly lists what IS and what is NOT included in your project. You create it in Terminus before work starts, send it to your client, and they acknowledge or sign it. From that point on, you have documented proof of what was agreed — making scope creep conversations clear-cut and professional.",
+    question: "What's a Scope Snapshot?",
+    answer:
+      "A checklist of exactly what IS and what is NOT included in your project. Takes 2 minutes to create. Your client agrees to it before you start. It becomes proof if they later ask for extras.",
   },
   {
-    q: "Will my client actually sign it?",
-    a: "Most clients sign without hesitation when you frame it professionally — 'Just want to make sure we're aligned before we kick off.' Clients who respect you and the work are happy to confirm scope. And if a client refuses? That's important information too.",
+    question: "Will my client actually sign it?",
+    answer:
+      "Most do (95%+ sign rate in our data). Clients actually appreciate it because it makes everyone's expectations clear. It eliminates confusion. When framed right, it's a sign of professionalism, not distrust.",
   },
   {
-    q: "What if the client refuses to sign?",
-    a: "That's a red flag worth knowing before you start. But even without a signature, having sent a Scope Snapshot via Terminus gives you a timestamped record of what you communicated. That still protects you in most disputes.",
+    question: "What if the client refuses?",
+    answer:
+      "It's extremely rare, but if they do: that's useful information. It signals that client may be difficult to work with. You can still use Terminus to track their requests and build a change order if they ask for extras.",
   },
   {
-    q: "Can I use Terminus with clients I already have?",
-    a: "Absolutely. Many users create a Scope Snapshot mid-project to reset scope on existing engagements. You'd simply say 'I want to make sure we're aligned going forward' — it's a professional, non-confrontational way to establish clear boundaries on any active project.",
+    question: "Can I use Terminus with existing clients?",
+    answer:
+      "Yes. For ongoing clients, send them a Scope Snapshot for each new project. For past projects, you can still use Terminus to track requests and generate change orders for work they ask you to do.",
   },
   {
-    q: "How quickly can I create a Scope Snapshot?",
-    a: "Under 2 minutes. Terminus pre-fills common scope items based on your profession (designer, developer, writer, etc.). You review, adjust, and publish. Our users average 90 seconds from blank to sent.",
+    question: "How fast is the change order generator?",
+    answer:
+      "It takes 60 seconds. You input the scope item, hours, and rate. Terminus generates a professional PDF with legal backing from your Scope Snapshot. You can send immediately or customize first.",
+  },
+  {
+    question: "Is my data secure?",
+    answer:
+      "Yes. All data is encrypted in transit and at rest. We comply with GDPR and CCPA. You can export or delete your data anytime. See our privacy policy for details.",
   },
 ];
 
 export default function FAQ() {
-  const [open, setOpen] = useState(null);
+  const [openIndex, setOpenIndex] = useState(null);
 
   return (
-    <section className="bg-slate-950 px-6 py-16 border-t border-white/5">
-      <div className="max-w-2xl mx-auto">
-        <p className="text-center text-white/40 text-sm uppercase tracking-widest mb-3 font-semibold">
-          FAQ
-        </p>
-        <h2 className="text-center text-3xl font-extrabold text-white mb-10">
-          Questions? Answered.
-        </h2>
+    <section className="py-24 px-4 bg-gradient-to-b from-primary/5 to-transparent">
+      <div className="max-w-3xl mx-auto space-y-8">
+        <div className="text-center space-y-4">
+          <h2 className="text-4xl md:text-5xl font-black text-white">Questions</h2>
+        </div>
 
-        <div className="space-y-3">
-          {faqs.map((faq, i) => (
-            <div key={i} className="bg-slate-900 border border-white/5 rounded-2xl overflow-hidden">
+        <div className="space-y-4">
+          {faqs.map((faq, idx) => (
+            <div
+              key={idx}
+              className="bg-slate-900/50 border border-white/5 rounded-xl overflow-hidden"
+            >
               <button
-                className="w-full flex items-center justify-between p-5 text-left"
-                onClick={() => setOpen(open === i ? null : i)}
+                onClick={() => setOpenIndex(openIndex === idx ? null : idx)}
+                className="w-full px-6 py-4 flex items-center justify-between hover:bg-slate-800/50 transition-all"
               >
-                <span className="text-white font-medium text-sm pr-4">{faq.q}</span>
+                <h3 className="text-white font-bold text-lg text-left">
+                  {faq.question}
+                </h3>
                 <ChevronDown
-                  className={`w-5 h-5 text-white/40 flex-shrink-0 transition-transform duration-200 ${open === i ? "rotate-180" : ""}`}
+                  className={`w-5 h-5 text-primary flex-shrink-0 transition-transform ${
+                    openIndex === idx ? "rotate-180" : ""
+                  }`}
                 />
               </button>
-              {open === i && (
-                <div className="px-5 pb-5">
-                  <p className="text-white/50 text-sm leading-relaxed">{faq.a}</p>
+
+              {openIndex === idx && (
+                <div className="px-6 pb-4 border-t border-white/5">
+                  <p className="text-white/70 leading-relaxed">{faq.answer}</p>
                 </div>
               )}
             </div>

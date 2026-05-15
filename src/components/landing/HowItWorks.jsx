@@ -1,56 +1,64 @@
 import React from "react";
-import { Camera, Send, ShieldCheck, FileText } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 const steps = [
   {
-    icon: Camera,
-    number: "01",
-    title: "Create a Scope Snapshot",
-    desc: "Build a checklist of exactly what IS and what is NOT included in your project. Takes 2 minutes.",
+    number: "1",
+    emoji: "📋",
+    title: "Create Scope Snapshot",
+    description:
+      "Checklist of what IS and is NOT included. Takes 2 minutes. Uses your profession template (designer, developer, writer, etc.).",
   },
   {
-    icon: Send,
-    number: "02",
-    title: "Send to your client",
-    desc: "Your client receives the snapshot and acknowledges or signs it. You have documented, timestamped proof.",
+    number: "2",
+    emoji: "✉️",
+    title: "Send to client",
+    description:
+      "One click. Your client gets the Scope Snapshot via email with your professional branding. They acknowledge or sign it.",
   },
   {
-    icon: ShieldCheck,
-    number: "03",
+    number: "3",
+    emoji: "🛡️",
     title: "Client asks for extras",
-    desc: 'You calmly point to the Scope Snapshot you both agreed on. "That\'s not in our scope — here\'s proof."',
+    description:
+      'Now when they request something outside scope, you calmly point to the snapshot you both agreed to. "That\'s in the NOT INCLUDED section."',
   },
   {
-    icon: FileText,
-    number: "04",
-    title: "Create a change order with confidence",
-    desc: "Generate a professional PDF change order in seconds. Client pays or negotiates knowingly — no more silent resentment.",
+    number: "4",
+    emoji: "📄",
+    title: "Change order → Payment",
+    description:
+      "Generate a professional change order in seconds. Legal backing from the scope snapshot. Client pays or negotiates knowingly.",
   },
 ];
 
 export default function HowItWorks() {
   return (
-    <section className="bg-slate-950 px-6 py-16 border-t border-white/5">
-      <div className="max-w-2xl mx-auto">
-        <p className="text-center text-white/40 text-sm uppercase tracking-widest mb-3 font-semibold">
-          How it works
-        </p>
-        <h2 className="text-center text-3xl font-extrabold text-white mb-12">
-          Four steps that protect your money.
-        </h2>
-        <div className="space-y-6">
-          {steps.map(({ icon: Icon, number, title, desc }, i) => (
-            <div key={number} className="flex gap-5">
-              <div className="flex-shrink-0 flex flex-col items-center">
-                <div className="w-11 h-11 rounded-2xl bg-primary/20 border border-primary/30 flex items-center justify-center">
-                  <Icon className="w-5 h-5 text-primary" />
+    <section className="py-24 px-4">
+      <div className="max-w-5xl mx-auto space-y-16">
+        <div className="text-center space-y-4">
+          <h2 className="text-4xl md:text-5xl font-black text-white">
+            How it works
+          </h2>
+          <p className="text-xl text-white/60">
+            Prevention beats negotiation
+          </p>
+          <p className="text-lg text-white/50 max-w-2xl mx-auto">
+            Terminus works because it prevents scope creep before it starts. Both parties have proof. No arguments. No resentment.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          {steps.map((step) => (
+            <div key={step.number} className="bg-slate-900/50 border border-white/5 rounded-2xl p-8 space-y-4">
+              <div className="flex items-start gap-4">
+                <div className="text-4xl">{step.emoji}</div>
+                <div>
+                  <h3 className="text-2xl font-bold text-white">{step.title}</h3>
+                  <p className="text-white/60 mt-3 leading-relaxed text-lg">
+                    {step.description}
+                  </p>
                 </div>
-                {i < steps.length - 1 && <div className="w-px flex-1 bg-primary/10 mt-2" />}
-              </div>
-              <div className="pb-8">
-                <p className="text-primary/60 text-xs font-bold tracking-widest mb-1">{number}</p>
-                <h3 className="text-white font-semibold text-base mb-1">{title}</h3>
-                <p className="text-white/50 text-sm leading-relaxed">{desc}</p>
               </div>
             </div>
           ))}
