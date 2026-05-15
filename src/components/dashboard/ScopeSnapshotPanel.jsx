@@ -39,9 +39,9 @@ export default function ScopeSnapshotPanel({ snapshots, projects, clients }) {
           <div className="w-10 h-10 rounded-2xl bg-primary/10 flex items-center justify-center mb-1">
             <Camera className="w-5 h-5 text-primary/50" />
           </div>
-          <p className="text-white/50 text-sm font-medium">No snapshots yet</p>
+          <p className="text-white/50 text-sm font-medium">No scope snapshots yet</p>
           <p className="text-white/30 text-xs max-w-xs">
-            Send your first Scope Snapshot to prevent scope creep.
+            Send a Scope Snapshot to prevent scope creep before it starts — it's your first line of legal defense.
           </p>
         </div>
       ) : (

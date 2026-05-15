@@ -8,15 +8,15 @@ export function EmptyProjects({ onNewProject }) {
         <FolderOpen className="w-7 h-7 text-primary/50" />
       </div>
       <div>
-        <p className="text-white font-semibold text-base">Add your first project</p>
-        <p className="text-white/40 text-sm mt-1 max-w-xs mx-auto">
-          Set up your scope, deliverables, and contract value. ScopeGuard will start protecting you from day one.
+        <p className="text-white font-semibold text-base">Create your first project</p>
+        <p className="text-white/40 text-sm mt-1 max-w-sm mx-auto">
+          Then add a Scope Snapshot — it takes 2 minutes and protects you from unlimited scope creep from day one.
         </p>
       </div>
       {onNewProject && (
         <button onClick={onNewProject}
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary text-sm font-semibold transition-all">
-          + Add your first project
+          + Create your first project
         </button>
       )}
     </div>
@@ -30,9 +30,9 @@ export function EmptyRequests({ onLog }) {
         <Bell className="w-7 h-7 text-amber-500/50" />
       </div>
       <div>
-        <p className="text-white font-semibold text-base">No requests yet</p>
+        <p className="text-white font-semibold text-base">No requests logged yet</p>
         <p className="text-white/40 text-sm mt-1 max-w-sm mx-auto">
-          Forward your first client email, use the voice button, or paste a message. ScopeGuard will classify it in seconds.
+          Forward client emails to <span className="text-primary font-mono text-xs">log@terminus.app/[id]</span>, use voice notes, or paste a message — Terminus classifies it in seconds.
         </p>
       </div>
       {onLog && (

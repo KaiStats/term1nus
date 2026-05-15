@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import LogMethodTabs from "./LogMethodTabs";
 import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
+import ProtectedMoment from "@/components/requests/ProtectedMoment";
 
 const CLASSIFICATION_CONFIG = {
   out_of_scope: { label: "Out of scope", cls: "bg-red-500/15 text-red-400 border-red-500/20" },
@@ -23,6 +24,7 @@ export default function QuickLogModal({ onClose }) {
   const [saving, setSaving] = useState(null);
   const [copied, setCopied] = useState(false);
   const [showChangeOrderWizard, setShowChangeOrderWizard] = useState(false);
+  const [showProtectedMoment, setShowProtectedMoment] = useState(false);
 
   // Voice
   const [recording, setRecording] = useState(false);
@@ -138,8 +140,14 @@ export default function QuickLogModal({ onClose }) {
         });
       }
 
-      setResult({ ...classification, id: savedId });
-      setStep("result");
+      const fullResult = { ...classification, id: savedId };
+      setResult(fullResult);
+      // 10x UX moment — protected by scope snapshot
+      if (classification.was_in_snapshot === "in_not_included") {
+        setShowProtectedMoment(true);
+      } else {
+        setStep("result");
+      }
     } catch (_) {
       setResult({ id: savedId, classification: "needs_review", confidence: 0.5, reasoning: "We couldn't auto-classify this — your call.", estimated_hours: 0, estimated_value: 0, was_in_snapshot: "not_in_snapshot" });
       setStep("result");
@@ -167,6 +175,18 @@ export default function QuickLogModal({ onClose }) {
     } catch (_) {}
     finally { setSaving(null); }
   };
+
+  if (showProtectedMoment && result) {
+    return (
+      <ProtectedMoment
+        request={{ raw_text: text }}
+        snapshotTitle={result.scope_snapshot_title || "Your scope snapshot"}
+        snapshotReference={result.snapshot_reference}
+        onClose={() => { setShowProtectedMoment(false); setStep("result"); }}
+        onBill={() => { setShowProtectedMoment(false); setShowChangeOrderWizard(true); }}
+      />
+    );
+  }
 
   if (showChangeOrderWizard) {
     return (

@@ -14,8 +14,11 @@ import NewProjectModal from "@/components/projects/NewProjectModal";
 import { SkeletonMetricCards } from "@/components/ui/SkeletonCard";
 import WinConfetti from "@/components/ui/WinConfetti";
 import WinCard from "@/components/ui/WinCard";
+import WinShareCard from "@/components/ui/WinShareCard";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { EmptyProjects } from "@/components/dashboard/EmptyStates";
+import SnapshotReminderBanner from "@/components/dashboard/SnapshotReminderBanner";
+import PullToRefresh from "@/components/ui/PullToRefresh";
 
 const MILESTONE = 1000;
 
@@ -24,6 +27,7 @@ export default function Dashboard() {
   const [newProjectOpen, setNewProjectOpen] = useState(false);
   const [winCardAmount, setWinCardAmount] = useState(null);
   const [confettiTrigger, setConfettiTrigger] = useState(false);
+  const [showShareCard, setShowShareCard] = useState(false);
   const prevRecoveredRef = useRef(null);
 
   const { data: user } = useQuery({
@@ -111,15 +115,25 @@ export default function Dashboard() {
       setConfettiTrigger(t => !t);
       setWinCardAmount(lifetimeRecovered);
     }
+    // Show viral share card when user crosses $500
+    if (prev < 500 && lifetimeRecovered >= 500) {
+      setShowShareCard(true);
+    }
     prevRecoveredRef.current = lifetimeRecovered;
   }, [lifetimeRecovered]);
 
   const isLoading = loadingProjects || loadingSnapshots || loadingRequests;
 
+  const handleRefresh = async () => {
+    await Promise.all([refetchProjects(), refetchRequests()]);
+  };
+
   return (
+    <PullToRefresh onRefresh={handleRefresh}>
     <div className="p-4 md:p-6 pb-24 md:pb-6 space-y-5 max-w-7xl mx-auto">
       <WinConfetti trigger={confettiTrigger} />
       {winCardAmount && <WinCard amount={winCardAmount} onClose={() => setWinCardAmount(null)} />}
+      {showShareCard && <WinShareCard amount={lifetimeRecovered} onClose={() => setShowShareCard(false)} />}
 
       {/* Greeting */}
       <div>
@@ -128,6 +142,15 @@ export default function Dashboard() {
         </h1>
         <p className="text-white/40 text-sm mt-1">Your scope protection at a glance.</p>
       </div>
+
+      {/* Snapshot reminder banners */}
+      {!isLoading && snapshots && (
+        <SnapshotReminderBanner
+          snapshots={snapshots}
+          projects={projects}
+          clients={clients}
+        />
+      )}
 
       {/* Unprotected projects warning banner */}
       {!isLoading && unprotectedCount > 0 && (
@@ -211,5 +234,6 @@ export default function Dashboard() {
       {quickLogOpen && <QuickLogModal onClose={() => { setQuickLogOpen(false); refetchRequests(); }} />}
       {newProjectOpen && <NewProjectModal onClose={() => { setNewProjectOpen(false); refetchProjects(); }} />}
     </div>
+    </PullToRefresh>
   );
 }

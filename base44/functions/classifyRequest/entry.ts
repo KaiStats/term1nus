@@ -94,6 +94,7 @@ Return ONLY valid JSON, no text outside the JSON object.`;
       was_in_snapshot: result.was_in_snapshot || "not_in_snapshot",
       snapshot_reference: result.snapshot_reference || null,
       scope_snapshot_id: latestSnapshot?.id || null,
+      scope_snapshot_title: latestSnapshot?.title || null,
       scope_snapshot_sent_at: latestSnapshot?.created_date || null,
     });
 

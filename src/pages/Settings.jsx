@@ -13,6 +13,7 @@ import SettingsScopeTemplates from "@/components/settings/SettingsScopeTemplates
 import SettingsEmailTemplates from "@/components/settings/SettingsEmailTemplates";
 import SettingsStripe from "@/components/settings/SettingsStripe";
 import SettingsScopeSettings from "@/components/settings/SettingsScopeSettings";
+import SettingsReferral from "@/components/settings/SettingsReferral";
 
 const NAV = [
   { key: "profile", label: "Profile", icon: User },
@@ -22,6 +23,7 @@ const NAV = [
   { key: "stripe", label: "Stripe", icon: Zap },
   { key: "scope_settings", label: "Snapshot Settings", icon: Shield },
   { key: "plan", label: "Plan & Billing", icon: CreditCard },
+  { key: "referral", label: "Refer a Friend", icon: Zap },
   { key: "privacy", label: "Data & Privacy", icon: Shield },
 ];
 
@@ -45,6 +47,7 @@ export default function Settings() {
       case "stripe": return <SettingsStripe user={user} onSaved={refetch} />;
       case "scope_settings": return <SettingsScopeSettings user={user} onSaved={refetch} />;
       case "plan": return <SettingsPlan user={user} />;
+      case "referral": return <SettingsReferral user={user} />;
       case "privacy": return <SettingsDataPrivacy user={user} />;
       default: return null;
     }

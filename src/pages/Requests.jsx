@@ -5,6 +5,7 @@ import { Search, Download, TrendingUp, AlertTriangle, DollarSign, CheckCircle2, 
 import { format, startOfMonth, endOfMonth, subDays } from "date-fns";
 import RequestDetail from "@/components/requests/RequestDetail";
 import QuickLogModal from "@/components/requests/QuickLogModal";
+import SwipeableRequest from "@/components/requests/SwipeableRequest";
 import { SkeletonList } from "@/components/ui/SkeletonCard";
 import { EmptyRequests } from "@/components/dashboard/EmptyStates";
 
@@ -283,6 +284,28 @@ export default function Requests() {
               const cfgBadge = CLASSIFICATION_CONFIG[req.ai_classification] || CLASSIFICATION_CONFIG.needs_review;
               const decBadge = DECISION_CONFIG[req.user_decision] || DECISION_CONFIG.pending;
               const isSelected = bulkSelected.has(req.id);
+
+              // Mobile: swipeable card
+              const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+              if (isMobile) {
+                return (
+                  <div key={req.id} className="px-3 py-1.5">
+                    <SwipeableRequest
+                      request={req}
+                      project={project}
+                      onClick={() => setSelectedRequest(req)}
+                      onBill={async () => {
+                        await base44.entities.Request.update(req.id, { user_decision: "billed", decided_at: new Date().toISOString() });
+                        refetch();
+                      }}
+                      onApprove={async () => {
+                        await base44.entities.Request.update(req.id, { user_decision: "approved", decided_at: new Date().toISOString() });
+                        refetch();
+                      }}
+                    />
+                  </div>
+                );
+              }
 
               return (
                 <div key={req.id} onClick={() => setSelectedRequest(req)}

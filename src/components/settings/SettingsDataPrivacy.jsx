@@ -75,14 +75,17 @@ export default function SettingsDataPrivacy({ user }) {
         </div>
       </div>
 
-      {/* Legal */}
+      {/* Legal & Support */}
       <div className="bg-slate-900 border border-white/5 rounded-xl p-5 space-y-2">
         <div className="flex items-center gap-2 mb-1">
           <FileText className="w-4 h-4 text-white/40" />
-          <p className="text-white font-semibold text-sm">Legal</p>
+          <p className="text-white font-semibold text-sm">Legal & Support</p>
         </div>
-        <a href="#" className="block text-primary/70 hover:text-primary text-sm transition-colors">Privacy Policy →</a>
-        <a href="#" className="block text-primary/70 hover:text-primary text-sm transition-colors">Terms of Service →</a>
+        <a href="/privacy" target="_blank" className="block text-primary/70 hover:text-primary text-sm transition-colors">Privacy Policy →</a>
+        <a href="/terms" target="_blank" className="block text-primary/70 hover:text-primary text-sm transition-colors">Terms of Service →</a>
+        <a href="/refunds" target="_blank" className="block text-primary/70 hover:text-primary text-sm transition-colors">Refund Policy →</a>
+        <a href="mailto:kai@terminus.io" className="block text-primary/70 hover:text-primary text-sm transition-colors">Contact Support: kai@terminus.io →</a>
+        <p className="text-white/20 text-xs pt-1">GDPR requests: email <span className="text-white/40">kai@terminus.io</span> with subject "GDPR Request"</p>
       </div>
 
       {/* Delete account */}
