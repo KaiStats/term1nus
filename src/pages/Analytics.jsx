@@ -140,7 +140,7 @@ export default function Analytics() {
                 <YAxis type="category" dataKey="source" tick={{ fill: "rgba(255,255,255,0.4)", fontSize: 11 }} axisLine={false} tickLine={false} width={80} />
                 <Tooltip contentStyle={{ background: "#1e293b", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", color: "#fff" }} />
                 <Bar dataKey="count" radius={[0, 6, 6, 0]}>
-                  {sourceData.map((_, i) => <Cell key={i} fill={`hsl(var(--primary) / ${1 - i * 0.15})`} />)}
+                  {sourceData.map((_, i) => <Cell key={i} fill={`rgba(99,102,241,${Math.max(0.2, 1 - i * 0.15)})`} />)}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

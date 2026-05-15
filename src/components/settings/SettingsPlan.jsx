@@ -39,11 +39,8 @@ export default function SettingsPlan({ user }) {
   const currentPlan = user?.plan_tier || "free";
   const [upgradeLoading, setUpgradeLoading] = useState(null);
 
-  const handleUpgrade = async (plan) => {
-    setUpgradeLoading(plan);
-    // Stripe checkout would go here
-    setTimeout(() => setUpgradeLoading(null), 1500);
-    alert(`Stripe checkout for ${plan} plan coming soon. Connect Stripe in Integrations first.`);
+  const handleUpgrade = (plan) => {
+    window.location.href = `/billing?plan=${plan}`;
   };
 
   return (

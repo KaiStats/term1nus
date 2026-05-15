@@ -30,7 +30,7 @@ export default function NewUserChecklist({ hasProjects, hasRequests, hasChangeOr
   return (
     <div className="bg-slate-900 border border-white/5 rounded-2xl p-6">
       <div className="mb-5">
-        <h2 className="text-white font-bold text-lg mb-1">Welcome to ScopeGuard 👋</h2>
+        <h2 className="text-white font-bold text-lg mb-1">Welcome to Terminus 👋</h2>
         <p className="text-white/40 text-sm">Here's how to win in 7 days:</p>
         <div className="mt-3 h-1.5 bg-white/10 rounded-full overflow-hidden">
           <div

@@ -3,7 +3,7 @@ import { Copy, Check, Mail } from "lucide-react";
 
 export default function SettingsEmailForwarding({ user }) {
   const [copied, setCopied] = useState(false);
-  const forwardingAddress = user?.id ? `log+${user.id}@scopeguard.app` : "log@scopeguard.app";
+  const forwardingAddress = user?.id ? `log+${user.id}@terminus.app` : "log@terminus.app";
 
   const handleCopy = () => {
     navigator.clipboard.writeText(forwardingAddress);
@@ -15,7 +15,7 @@ export default function SettingsEmailForwarding({ user }) {
     <div className="space-y-5 max-w-lg">
       <div>
         <h2 className="text-white font-bold text-lg">Email Forwarding</h2>
-        <p className="text-white/30 text-sm mt-0.5">Forward client emails directly into ScopeGuard</p>
+        <p className="text-white/30 text-sm mt-0.5">Forward client emails directly into Terminus</p>
       </div>
 
       <div className="bg-slate-900 border border-white/5 rounded-xl p-5 space-y-4">
@@ -32,7 +32,7 @@ export default function SettingsEmailForwarding({ user }) {
           {[
             "Copy your unique forwarding address above",
             "In Gmail: Settings → Forwarding → Add a forwarding address",
-            "Or create a filter: when From = [client email], forward to your ScopeGuard address",
+            "Or create a filter: when From = [client email], forward to your Terminus address",
             "New emails will be auto-classified and added to your requests feed",
           ].map((step, i) => (
             <div key={i} className="flex items-start gap-3">

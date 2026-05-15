@@ -6,7 +6,7 @@ const tips = [
   {
     icon: Mail,
     title: "Forward client emails",
-    desc: "Send any client email to log@scopeguard.app to log it instantly.",
+    desc: "Forward any client email to your Terminus address to log it instantly.",
   },
   {
     icon: Plus,
@@ -16,7 +16,7 @@ const tips = [
   {
     icon: Mic,
     title: "Use voice notes on the go",
-    desc: "Record a quick voice note and ScopeGuard transcribes and logs it.",
+    desc: "Record a quick voice note and Terminus transcribes and logs it.",
   },
 ];
 
@@ -36,7 +36,7 @@ export default function WelcomeModal({ onClose }) {
           <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center mb-4">
             <Shield className="w-7 h-7 text-primary" />
           </div>
-          <h2 className="text-2xl font-extrabold text-white mb-2">Welcome to ScopeGuard.</h2>
+          <h2 className="text-2xl font-extrabold text-white mb-2">Welcome to Terminus.</h2>
           <p className="text-white/50 text-sm">
             Your first project is loaded. Let's catch your first scope creep.
           </p>

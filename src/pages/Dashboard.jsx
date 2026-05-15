@@ -120,7 +120,7 @@ export default function Dashboard() {
         <h1 className="text-white font-extrabold text-2xl md:text-3xl">
           {user?.full_name ? `Hey, ${user.full_name.split(" ")[0]} 👋` : "Dashboard"}
         </h1>
-        <p className="text-white/40 text-sm mt-1">Here's your Terminus scope protection summary.</p>
+        <p className="text-white/40 text-sm mt-1">Your scope protection at a glance.</p>
       </div>
 
       {/* Metric cards — skeleton while loading */}

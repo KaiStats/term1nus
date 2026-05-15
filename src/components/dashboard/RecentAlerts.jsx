@@ -41,7 +41,7 @@ export default function RecentAlerts({ requests, projects, onSelectRequest }) {
               <button
                 key={req.id}
                 onClick={() => onSelectRequest && onSelectRequest(req)}
-                className="w-full text-left flex items-start gap-3 p-3 rounded-xl bg-white/3 hover:bg-white/5 border border-transparent hover:border-white/10 transition-all"
+                className="w-full text-left flex items-start gap-3 p-3 rounded-xl bg-white/[0.03] hover:bg-white/5 border border-transparent hover:border-white/10 transition-all"
               >
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1 flex-wrap">
