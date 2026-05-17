@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { Shield } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 
 export default function Navbar() {
   return (
@@ -14,18 +15,18 @@ export default function Navbar() {
         </Link>
 
         <div className="flex items-center gap-3">
-          <Link
-            to="/login"
+          <button
+            onClick={() => base44.auth.redirectToLogin()}
             className="text-white/60 hover:text-white text-sm font-medium transition-colors"
           >
             Sign in
-          </Link>
-          <Link
-            to="/signup"
+          </button>
+          <button
+            onClick={() => base44.auth.redirectToLogin("/dashboard")}
             className="bg-primary hover:bg-primary/90 text-white text-sm font-semibold rounded-xl px-4 py-2 transition-all"
           >
             Get started free
-          </Link>
+          </button>
         </div>
       </div>
     </header>

@@ -44,10 +44,10 @@ export default function Hero() {
           >
             Start free (1 project)
           </button>
-          <button className="flex items-center gap-2 px-8 py-4 rounded-xl border border-white/10 hover:border-primary/40 text-white font-bold text-lg transition-all group">
+          <a href="#how-it-works" className="flex items-center gap-2 px-8 py-4 rounded-xl border border-white/10 hover:border-primary/40 text-white font-bold text-lg transition-all group">
             <Play className="w-5 h-5" />
             See it in action
-          </button>
+          </a>
         </div>
 
         {/* Subtext */}

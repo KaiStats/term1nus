@@ -49,7 +49,7 @@ export default function Pricing() {
   };
 
   return (
-    <section className="py-24 px-4">
+    <section id="pricing" className="py-24 px-4">
       <div className="max-w-5xl mx-auto space-y-16">
         <div className="text-center space-y-4">
           <h2 className="text-4xl md:text-5xl font-black text-white">Pricing</h2>
@@ -128,9 +128,12 @@ export default function Pricing() {
             >
               Start free (1 project)
             </button>
-            <button className="px-8 py-3 rounded-xl border border-white/10 hover:border-primary/40 text-white font-bold transition-all">
+            <a
+              href="mailto:hello@terminus.app?subject=Demo Request&body=Hi, I'd love to book a 15-minute demo of Terminus."
+              className="px-8 py-3 rounded-xl border border-white/10 hover:border-primary/40 text-white font-bold transition-all"
+            >
               Book a 15-min demo
-            </button>
+            </a>
           </div>
         </div>
       </div>
