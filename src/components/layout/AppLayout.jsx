@@ -48,7 +48,7 @@ export default function AppLayout() {
           <div className="w-7 h-7 rounded-xl bg-primary/20 flex items-center justify-center">
             <Shield className="w-3.5 h-3.5 text-primary" />
           </div>
-          <span className="text-white font-bold text-base hidden sm:block tracking-tight">Terminus</span>
+          <span className="text-white font-bold text-base hidden sm:block tracking-tight">Term1nus</span>
         </Link>
 
         <div className="flex-1" />

@@ -4,7 +4,7 @@ import { Copy, Check, Gift, Users } from "lucide-react";
 export default function SettingsReferral({ user }) {
   const [copied, setCopied] = useState(false);
 
-  const referralLink = `https://terminus.app?ref=${user?.id?.slice(0, 8) || "share"}`;
+  const referralLink = `https://term1nus.com?ref=${user?.id?.slice(0, 8) || "share"}`;
   const referralCount = user?.referral_count || 0;
 
   const handleCopy = () => {
@@ -13,7 +13,7 @@ export default function SettingsReferral({ user }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const shareText = `I've been using Terminus to prevent scope creep with clients — it pays for itself. Try it free: ${referralLink}`;
+  const shareText = `I've been using Term1nus to prevent scope creep with clients — it pays for itself. Try it free: ${referralLink}`;
 
   return (
     <div className="space-y-5 max-w-lg">
