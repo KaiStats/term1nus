@@ -32,7 +32,7 @@ export default function WelcomeModal({ onClose, clientName }) {
             <p className="text-white text-sm font-semibold mb-0.5">Scope Snapshot created</p>
             <p className="text-white/40 text-xs leading-relaxed">
               Every time a client asks for something outside this snapshot, you have documented proof.
-              Term1nus will help you turn it into a change order in seconds.
+              Terminus will help you turn it into a change order in seconds.
             </p>
           </div>
         </div>

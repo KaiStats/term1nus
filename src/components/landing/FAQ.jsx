@@ -15,17 +15,17 @@ const faqs = [
   {
     question: "What if the client refuses?",
     answer:
-      "It's extremely rare, but if they do: that's useful information. It signals that client may be difficult to work with. You can still use Term1nus to track their requests and build a change order if they ask for extras.",
+      "It's extremely rare, but if they do: that's useful information. It signals that client may be difficult to work with. You can still use Terminus to track their requests and build a change order if they ask for extras.",
   },
   {
     question: "Can I use Terminus with existing clients?",
     answer:
-      "Yes. For ongoing clients, send them a Scope Snapshot for each new project. For past projects, you can still use Term1nus to track requests and generate change orders for work they ask you to do.",
+      "Yes. For ongoing clients, send them a Scope Snapshot for each new project. For past projects, you can still use Terminus to track requests and generate change orders for work they ask you to do.",
   },
   {
     question: "How fast is the change order generator?",
     answer:
-      "It takes 60 seconds. You input the scope item, hours, and rate. Term1nus generates a professional PDF with legal backing from your Scope Snapshot. You can send immediately or customize first.",
+      "It takes 60 seconds. You input the scope item, hours, and rate. Terminus generates a professional PDF with legal backing from your Scope Snapshot. You can send immediately or customize first.",
   },
   {
     question: "Is my data secure?",

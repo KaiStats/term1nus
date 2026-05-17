@@ -59,7 +59,7 @@ export default function Onboarding() {
         <div className="w-8 h-8 rounded-xl bg-primary/20 flex items-center justify-center">
           <Shield className="w-4 h-4 text-primary" />
         </div>
-        <span className="text-white font-bold text-xl tracking-tight">Term1nus</span>
+        <span className="text-white font-bold text-xl tracking-tight">Terminus</span>
       </div>
 
       {/* Progress */}

@@ -11,7 +11,7 @@ export default function Navbar() {
           <div className="w-7 h-7 rounded-lg bg-primary/20 flex items-center justify-center">
             <Shield className="w-4 h-4 text-primary" />
           </div>
-          <span className="text-white font-bold text-base tracking-tight">Term1nus</span>
+          <span className="text-white font-bold text-base tracking-tight">Terminus</span>
         </Link>
 
         <div className="flex items-center gap-3">
