@@ -24,7 +24,7 @@ Deno.serve(async (req) => {
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: user.email,
           subject: "You created your first Scope Snapshot 🛡️ — now send it",
-          body: `Hi ${user.full_name?.split(' ')[0] || 'there'},\n\nYou've taken the most important step — you created your first Scope Snapshot.\n\nNow send it to your client. It takes 30 seconds, and it's the difference between a smooth project and a costly dispute.\n\nOpen Terminus and hit "Send snapshot" on your project 👇\nhttps://terminus.app/scope-snapshots\n\nProtected by Terminus,\nThe Terminus Team`,
+          body: `Hi ${user.full_name?.split(' ')[0] || 'there'},\n\nYou've taken the most important step — you created your first Scope Snapshot.\n\nNow send it to your client. It takes 30 seconds, and it's the difference between a smooth project and a costly dispute.\n\nOpen Terminus and hit "Send snapshot" on your project 👇\nhttps://term1nus.com/scope-snapshots\n\nProtected by Terminus,\nThe Terminus Team`,
           from_name: 'Terminus',
         });
         await base44.asServiceRole.entities.User.update(user.id, {
@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: user.email,
           subject: "Most freelancers hit scope creep by day 3 — has it happened yet?",
-          body: `Hi ${user.full_name?.split(' ')[0] || 'there'},\n\nMost freelancers deal with their first out-of-scope request within 3 days of a project starting.\n\nWhen it happens, Terminus will:\n✓ Flag it automatically\n✓ Cross-reference your Scope Snapshot\n✓ Give you a change order you can send in 60 seconds\n\nForward any client email or use voice notes to log requests:\nhttps://terminus.app/requests\n\nWe've got your back,\nThe Terminus Team`,
+          body: `Hi ${user.full_name?.split(' ')[0] || 'there'},\n\nMost freelancers deal with their first out-of-scope request within 3 days of a project starting.\n\nWhen it happens, Terminus will:\n✓ Flag it automatically\n✓ Cross-reference your Scope Snapshot\n✓ Give you a change order you can send in 60 seconds\n\nForward any client email or use voice notes to log requests:\nhttps://term1nus.com/requests\n\nWe've got your back,\nThe Terminus Team`,
           from_name: 'Terminus',
         });
         await base44.asServiceRole.entities.User.update(user.id, {
@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
             : "Here's how Terminus prevented scope creep this week",
           body: `Hi ${user.full_name?.split(' ')[0] || 'there'},\n\n${totalRecovered > 0
             ? `You've already prevented $${totalRecovered.toLocaleString()} of scope creep using Terminus. That's real money back in your pocket.`
-            : `Even if you haven't logged a scope creep request yet, you're already protected — your Scope Snapshot is your first line of defense.`}\n\nHere's what Terminus did for you this week:\n• Classified every client request against your scope\n• Flagged out-of-scope items instantly\n• Prepared change orders ready to send in 60 seconds\n\nView your dashboard:\nhttps://terminus.app/dashboard\n\nKeep protecting your work,\nThe Terminus Team`,
+            : `Even if you haven't logged a scope creep request yet, you're already protected — your Scope Snapshot is your first line of defense.`}\n\nHere's what Terminus did for you this week:\n• Classified every client request against your scope\n• Flagged out-of-scope items instantly\n• Prepared change orders ready to send in 60 seconds\n\nView your dashboard:\nhttps://term1nus.com/dashboard\n\nKeep protecting your work,\nThe Terminus Team`,
           from_name: 'Terminus',
         });
         await base44.asServiceRole.entities.User.update(user.id, {
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: user.email,
           subject: "Does Terminus pay for itself? (Try Pro free for 14 days)",
-          body: `Hi ${user.full_name?.split(' ')[0] || 'there'},\n\nTerminus Pro is $19/month.\n\nIf it helps you recover just one $20 out-of-scope request per month, it pays for itself.\n\nMost of our Pro users recover $200–$2,000+ per month.\n\nPro unlocks:\n• Unlimited projects (Free = 1)\n• Stripe payments on invoices — get paid online\n• Digital client signatures on Scope Snapshots\n• Advanced analytics\n• Custom templates\n\nUpgrade to Pro:\nhttps://terminus.app/billing\n\nTry it. It pays for itself.\nThe Terminus Team\n\nP.S. If Terminus isn't helping you, reply to this email and tell me why. I read every response personally.`,
+          body: `Hi ${user.full_name?.split(' ')[0] || 'there'},\n\nTerminus Pro is $19/month.\n\nIf it helps you recover just one $20 out-of-scope request per month, it pays for itself.\n\nMost of our Pro users recover $200–$2,000+ per month.\n\nPro unlocks:\n• Unlimited projects (Free = 1)\n• Stripe payments on invoices — get paid online\n• Digital client signatures on Scope Snapshots\n• Advanced analytics\n• Custom templates\n\nUpgrade to Pro:\nhttps://term1nus.com/billing\n\nTry it. It pays for itself.\nThe Terminus Team\n\nP.S. If Terminus isn't helping you, reply to this email and tell me why. I read every response personally.`,
           from_name: 'Terminus',
         });
         await base44.asServiceRole.entities.User.update(user.id, {

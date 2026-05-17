@@ -30,7 +30,7 @@ export default function Footer() {
               <p className="text-white/60 font-semibold text-xs uppercase tracking-wider mb-3">Legal</p>
               <a href="#" className="block hover:text-white/70 transition-colors">Terms</a>
               <a href="#" className="block hover:text-white/70 transition-colors">Privacy</a>
-              <a href="mailto:hello@terminus.app" className="block hover:text-white/70 transition-colors">Contact</a>
+              <a href="mailto:hello@term1nus.com" className="block hover:text-white/70 transition-colors">Contact</a>
             </div>
           </div>
         </div>
@@ -38,10 +38,10 @@ export default function Footer() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/5">
           <p className="text-white/20 text-xs">© {new Date().getFullYear()} Terminus. All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <a href="https://twitter.com/terminusapp" target="_blank" rel="noreferrer" className="text-white/20 hover:text-white/50 transition-colors">
+            <a href="https://twitter.com/term1nus" target="_blank" rel="noreferrer" className="text-white/20 hover:text-white/50 transition-colors">
               <Twitter className="w-4 h-4" />
             </a>
-            <a href="https://linkedin.com/company/terminusapp" target="_blank" rel="noreferrer" className="text-white/20 hover:text-white/50 transition-colors">
+            <a href="https://linkedin.com/company/term1nus" target="_blank" rel="noreferrer" className="text-white/20 hover:text-white/50 transition-colors">
               <Linkedin className="w-4 h-4" />
             </a>
           </div>
