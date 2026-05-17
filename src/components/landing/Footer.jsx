@@ -12,7 +12,7 @@ export default function Footer() {
               <div className="w-7 h-7 rounded-lg bg-primary/20 flex items-center justify-center">
                 <Shield className="w-4 h-4 text-primary" />
               </div>
-              <span className="text-white font-bold text-lg tracking-tight">Terminus</span>
+              <span className="text-white font-bold text-lg tracking-tight">Term1nus</span>
             </div>
             <p className="text-white/30 text-xs max-w-[200px] text-center sm:text-left leading-relaxed">
               Scope protection for freelancers who are done giving work away for free.
@@ -36,7 +36,7 @@ export default function Footer() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/5">
-          <p className="text-white/20 text-xs">© {new Date().getFullYear()} Terminus. All rights reserved.</p>
+          <p className="text-white/20 text-xs">© {new Date().getFullYear()} Term1nus. All rights reserved.</p>
           <div className="flex items-center gap-4">
             <a href="https://twitter.com/term1nus" target="_blank" rel="noreferrer" className="text-white/20 hover:text-white/50 transition-colors">
               <Twitter className="w-4 h-4" />

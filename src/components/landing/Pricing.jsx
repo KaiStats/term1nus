@@ -5,7 +5,7 @@ import { base44 } from "@/api/base44Client";
 const plans = [
   {
     name: "Free",
-    tagline: "Test drive Terminus",
+    tagline: "Test drive Term1nus",
     price: "$0",
     period: "/month",
     description: "",
@@ -129,7 +129,7 @@ export default function Pricing() {
               Start free (1 project)
             </button>
             <a
-              href="mailto:hello@term1nus.com?subject=Demo Request&body=Hi, I'd love to book a 15-minute demo of Terminus."
+              href="mailto:hello@term1nus.com?subject=Demo Request&body=Hi, I'd love to book a 15-minute demo of Term1nus."
               className="px-8 py-3 rounded-xl border border-white/10 hover:border-primary/40 text-white font-bold transition-all"
             >
               Book a 15-min demo

@@ -1,5 +1,4 @@
 import React from "react";
-import { CheckCircle2 } from "lucide-react";
 
 const steps = [
   {
@@ -44,7 +43,7 @@ export default function HowItWorks() {
             Prevention beats negotiation
           </p>
           <p className="text-lg text-white/50 max-w-2xl mx-auto">
-            Terminus works because it prevents scope creep before it starts. Both parties have proof. No arguments. No resentment.
+            Term1nus works because it prevents scope creep before it starts. Both parties have proof. No arguments. No resentment.
           </p>
         </div>
 
