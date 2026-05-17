@@ -41,7 +41,7 @@ Deno.serve(async (req) => {
             to: clientEmail,
             subject: `Following up: ${co.title}`,
             body: `Hi ${clientName},\n\nJust following up on the change order I sent on ${sentDate}.\n\n"${co.title}" — $${co.additional_amount}\n\nPlease let me know if you have any questions or would like to discuss further.\n\nBest,`,
-            from_name: 'Terminus',
+            from_name: 'Term1nus',
           });
           console.log(`Sent follow-up for CO ${co.id} to ${clientEmail}`);
         }

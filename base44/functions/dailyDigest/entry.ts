@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
     const digestBody = `
 Hi ${user.full_name || 'there'},
 
-Here's your Terminus daily update:
+Here's your Term1nus daily update:
 
 📋 TODAY'S REQUESTS
 • ${todayRequests.length} new request${todayRequests.length !== 1 ? 's' : ''} logged
@@ -67,12 +67,12 @@ ${pendingClientNames.length > 0 ? `  Waiting on: ${pendingClientNames.join(', ')
 ${unprotectedItems.length > 0 ? '👉 Tip: Create scope snapshots for unprotected items to prevent future disputes and charge with confidence.' : ''}
 
 Stay protected,
-The Terminus Team
+The Term1nus Team
     `.trim();
 
     await base44.integrations.Core.SendEmail({
       to: user.email,
-      subject: 'Your Terminus daily update',
+      subject: 'Your Term1nus daily update',
       body: digestBody,
     });
 

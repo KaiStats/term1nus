@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    const businessName = user.business_name || user.full_name || 'Terminus';
+    const businessName = user.business_name || user.full_name || 'Term1nus';
     const dueStr = invoice.due_date ? ` due on ${invoice.due_date}` : '';
 
     if (clientEmail) {
