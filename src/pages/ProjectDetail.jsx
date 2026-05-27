@@ -7,9 +7,6 @@ import { format } from "date-fns";
 import CreepHistoryChart from "@/components/projects/CreepHistoryChart";
 import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
 
-const urlParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-const PROJECT_ID = urlParams?.get("id");
-
 const TABS = ["Overview", "Requests", "Change Orders", "Invoices", "Files"];
 
 const STATUS_STYLE = {
@@ -43,6 +40,7 @@ const INV_BADGE = {
 };
 
 export default function ProjectDetail() {
+  const PROJECT_ID = new URLSearchParams(window.location.search).get("id");
   const [activeTab, setActiveTab] = useState("Overview");
   const [editingName, setEditingName] = useState(false);
   const [nameVal, setNameVal] = useState("");

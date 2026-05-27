@@ -140,7 +140,7 @@ export default function ChangeOrderDetail({ co, project, client, onClose, onUpda
               ))}
               <div className="flex items-center justify-between px-4 py-3 bg-white/5">
                 <span className="text-white/40 text-sm font-semibold">Total additional</span>
-                <span className="text-white font-extrabold text-lg">${(co.additional_amount || 0).toLocaleString()}</span>
+                <span className="text-white font-extrabold text-lg">${(co.amount || co.additional_amount || 0).toLocaleString()}</span>
               </div>
             </div>
           )}

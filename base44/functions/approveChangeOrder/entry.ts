@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
       const project = projs[0];
       if (project) {
         await base44.entities.Project.update(co.project_id, {
-          creep_value_recovered: (project.creep_value_recovered || 0) + (co.additional_amount || 0),
+          creep_value_recovered: (project.creep_value_recovered || 0) + (co.amount || co.additional_amount || 0),
         });
       }
     }
