@@ -70,7 +70,7 @@ export default function AIExplainer() {
                   {s.items.map((item) => {
                     const ItemIcon = item.icon;
                     return (
-                      <div key={item.label} className="flex items-start gap-3 bg-white/3 rounded-xl p-3.5 border border-white/5">
+                      <div key={item.label} className="flex items-start gap-3 bg-white/5 rounded-xl p-3.5 border border-white/5">
                         <ItemIcon className={`w-4 h-4 mt-0.5 flex-shrink-0 ${item.color}`} />
                         <div>
                           <p className={`text-sm font-bold ${item.color}`}>{item.label}</p>

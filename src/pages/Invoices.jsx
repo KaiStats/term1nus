@@ -147,7 +147,7 @@ export default function Invoices() {
           </div>
         </div>
         <div className="bg-slate-900 border border-white/5 rounded-xl p-4 flex items-center gap-3">
-          <AlertTriangle className="w-5 h-5 text-blue-400 flex-shrink-0" />
+          <Clock className="w-5 h-5 text-blue-400 flex-shrink-0" />
           <div>
             <p className="text-blue-400 font-extrabold text-xl">{avgDaysToPayment !== null ? `${avgDaysToPayment}d` : "—"}</p>
             <p className="text-white/30 text-xs">Avg days to payment</p>

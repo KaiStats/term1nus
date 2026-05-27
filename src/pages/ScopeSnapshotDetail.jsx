@@ -5,10 +5,8 @@ import { format } from "date-fns";
 import { ArrowLeft, Shield, CheckCircle2, XCircle, Send, Copy, Check, Loader2, ExternalLink, Edit2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
-const urlParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
-const SNAPSHOT_ID = urlParams?.get("id");
-
 export default function ScopeSnapshotDetail() {
+  const SNAPSHOT_ID = new URLSearchParams(window.location.search).get("id");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [copied, setCopied] = useState(false);

@@ -58,7 +58,7 @@ export default function Hero() {
           </button>
           <a
             href="#how-it-works"
-            className="flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/10 hover:border-white/20 bg-white/5 hover:bg-white/8 text-white font-bold text-lg transition-all cursor-pointer"
+            className="flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/10 hover:border-white/20 bg-white/5 hover:bg-white/10 text-white font-bold text-lg transition-all cursor-pointer"
           >
             See how it works
           </a>

@@ -66,8 +66,8 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
 
   const { data: allCOs } = useQuery({
     queryKey: ["change-orders-count", projectId],
-    queryFn: () => base44.entities.ChangeOrder.filter({ project_id: projectId }),
-    enabled: !!projectId,
+    queryFn: () => projectId ? base44.entities.ChangeOrder.filter({ project_id: projectId }) : Promise.resolve([]),
+    enabled: true,
   });
 
   // Fetch the triggering request
@@ -453,7 +453,7 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
                         className="w-full flex items-center gap-3 p-4 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 transition-colors text-left">
                         <Send className="w-5 h-5 text-primary flex-shrink-0" />
                         <div className="flex-1">
-                          <p className="text-white font-semibold text-sm">Send via Terminus</p>
+                          <p className="text-white font-semibold text-sm">Send via Term1nus</p>
                           <p className="text-white/30 text-xs">Sent instantly · Follow-up reminders auto-scheduled at 5 & 12 days</p>
                         </div>
                         {sending && <Loader2 className="w-4 h-4 text-primary animate-spin" />}

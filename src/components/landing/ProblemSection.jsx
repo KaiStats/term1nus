@@ -1,5 +1,5 @@
 import React from "react";
-import { TrendingDown, AlertTriangle, HeartCrack } from "lucide-react";
+import { TrendingDown, AlertTriangle, Frown } from "lucide-react";
 
 const problems = [
   {
@@ -19,7 +19,7 @@ const problems = [
       'You finally try to charge. Client says "that was in scope." You have no proof. They don\'t either. You lose the argument. You eat the cost.',
   },
   {
-    icon: HeartCrack,
+    icon: Frown,
     color: "text-rose-400",
     bg: "bg-rose-500/10 border-rose-500/20",
     title: "The fear trap",
