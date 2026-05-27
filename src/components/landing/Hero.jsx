@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight, Shield, Zap, FileCheck } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 
 export default function Hero() {
@@ -13,47 +13,72 @@ export default function Hero() {
   };
 
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center pt-20 pb-20 px-4">
-      {/* Gradient background */}
-      <div className="absolute inset-0 bg-gradient-to-b from-primary/10 to-transparent pointer-events-none" />
+    <section className="relative min-h-screen flex items-center justify-center pt-16 pb-24 px-4 overflow-hidden">
+      {/* Background effects */}
+      <div className="absolute inset-0 pointer-events-none">
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[900px] h-[600px] bg-primary/8 rounded-full blur-[120px]" />
+        <div className="absolute top-1/2 left-1/4 w-[400px] h-[400px] bg-secondary/6 rounded-full blur-[100px]" />
+        <div className="absolute -bottom-20 right-1/4 w-[300px] h-[300px] bg-primary/5 rounded-full blur-[80px]" />
+      </div>
 
-      <div className="relative max-w-4xl mx-auto text-center space-y-8">
+      {/* Grid overlay */}
+      <div className="absolute inset-0 pointer-events-none opacity-[0.03]"
+        style={{ backgroundImage: "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)", backgroundSize: "60px 60px" }} />
+
+      <div className="relative max-w-5xl mx-auto text-center space-y-10">
         {/* Trust badge */}
-        <div className="flex items-center justify-center gap-2 text-white/50 text-sm">
-          <span>✓ Trusted by 2,400+ freelancers</span>
+        <div className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-2 text-sm text-white/60">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          Trusted by 2,400+ freelancers worldwide
         </div>
 
         {/* Main headline */}
-        <h1 className="text-5xl md:text-7xl font-black text-white leading-tight">
-          Stop proving scope creep happened.<br />
-          <span className="bg-gradient-to-r from-primary to-primary/60 bg-clip-text text-transparent">
-            Start preventing it.
-          </span>
-        </h1>
-
-        {/* Subheadline */}
-        <p className="text-xl text-white/60 max-w-2xl mx-auto leading-relaxed">
-          Scope Snapshots are signed proof. Clients agree upfront what's included. When they ask for extras, you don't negotiate — you charge.
-        </p>
+        <div className="space-y-4">
+          <h1 className="text-6xl md:text-8xl font-black text-white leading-[0.95] tracking-tight">
+            Scope creep<br />
+            <span className="relative">
+              <span className="bg-gradient-to-r from-primary via-primary/80 to-secondary bg-clip-text text-transparent">
+                stops here.
+              </span>
+            </span>
+          </h1>
+          <p className="text-xl md:text-2xl text-white/50 max-w-2xl mx-auto leading-relaxed font-light">
+            Clients sign your scope upfront. When they ask for extras, you don't negotiate — <span className="text-white/80 font-medium">you charge.</span>
+          </p>
+        </div>
 
         {/* CTA Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
           <button
             onClick={handleStartFree}
-            className="px-8 py-4 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-lg transition-all"
+            className="group flex items-center gap-2 px-8 py-4 rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold text-lg transition-all cursor-pointer shadow-2xl shadow-primary/30 hover:shadow-primary/50 hover:-translate-y-0.5"
           >
-            Start free (1 project)
+            Start free — 1 project
+            <ArrowRight className="w-5 h-5 transition-transform group-hover:translate-x-1" />
           </button>
-          <a href="#how-it-works" className="flex items-center gap-2 px-8 py-4 rounded-xl border border-white/10 hover:border-primary/40 text-white font-bold text-lg transition-all group">
-            <Play className="w-5 h-5" />
-            See it in action
+          <a
+            href="#how-it-works"
+            className="flex items-center gap-2 px-8 py-4 rounded-2xl border border-white/10 hover:border-white/20 bg-white/5 hover:bg-white/8 text-white font-bold text-lg transition-all cursor-pointer"
+          >
+            See how it works
           </a>
         </div>
 
-        {/* Subtext */}
-        <p className="text-white/40 text-sm">
-          No credit card. No commitment. 30 days to prevent your first scope creep.
-        </p>
+        <p className="text-white/30 text-sm">No credit card. Cancel anytime.</p>
+
+        {/* Stats row */}
+        <div className="grid grid-cols-3 gap-4 max-w-xl mx-auto pt-8 border-t border-white/5">
+          {[
+            { icon: Shield, value: "$4,200", label: "avg. recovered/year" },
+            { icon: FileCheck, value: "95%", label: "client sign rate" },
+            { icon: Zap, value: "60 sec", label: "to send change order" },
+          ].map(({ icon: Icon, value, label }) => (
+            <div key={label} className="text-center space-y-1">
+              <p className="text-2xl font-black text-white">{value}</p>
+              <p className="text-white/40 text-xs leading-tight">{label}</p>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -2,89 +2,92 @@ import React from "react";
 
 const testimonials = [
   {
-    amount: "$2,800 saved",
-    quote:
-      "Term1nus saved me $2,800 on a single branding project. The client tried to sneak in a full website — the Scope Snapshot shut it down instantly.",
+    amount: "$2,800",
+    quote: "The Scope Snapshot shut it down instantly. Client tried to sneak in a full website redesign on a branding project.",
     author: "Alex R.",
     role: "Freelance Designer",
     initials: "AR",
+    color: "from-primary/20 to-primary/5",
+    border: "border-primary/20",
   },
   {
-    amount: "$5,100 saved",
-    quote:
-      "I was eating $1,000+ per project in unpaid revisions. Term1nus saved me $5,100 in my first 3 months. My rate effectively went up 30%.",
+    amount: "$5,100",
+    quote: "I was eating $1,000+ per project in unpaid revisions. My effective rate went up 30% in my first 3 months.",
     author: "Priya M.",
     role: "Web Developer",
     initials: "PM",
+    color: "from-secondary/20 to-secondary/5",
+    border: "border-secondary/20",
   },
   {
-    amount: "$1,400 saved",
-    quote:
-      "Term1nus saved me $1,400 in 6 weeks. But honestly the bigger win is I feel in control. I stopped dreading client messages.",
+    amount: "$1,400",
+    quote: "The bigger win is I feel in control. I stopped dreading client messages. That alone is worth it.",
     author: "James T.",
     role: "Copywriter",
     initials: "JT",
+    color: "from-emerald-500/15 to-emerald-500/5",
+    border: "border-emerald-500/20",
   },
   {
-    amount: "$3,600 saved",
-    quote:
-      "I sent a Scope Snapshot on my first Term1nus project. Client actually thanked me for being organized. Then we didn't have a single scope argument.",
+    amount: "$3,600",
+    quote: "Client actually thanked me for being organized. Then we didn't have a single scope argument the entire project.",
     author: "Sofia L.",
     role: "Brand Consultant",
     initials: "SL",
+    color: "from-amber-500/15 to-amber-500/5",
+    border: "border-amber-500/20",
   },
   {
-    amount: "$2,200 saved",
-    quote:
-      "Used to say yes to everything and resent my clients. Term1nus changed my whole relationship with client work. $2,200 recovered last quarter.",
+    amount: "$2,200",
+    quote: "Used to say yes to everything and resent my clients. Term1nus changed my whole relationship with client work.",
     author: "Marcus K.",
     role: "UX Designer",
     initials: "MK",
+    color: "from-rose-500/15 to-rose-500/5",
+    border: "border-rose-500/20",
   },
   {
-    amount: "$1,900 saved",
-    quote:
-      "Term1nus saved me $1,900 on one campaign alone. The change order generator is so professional my client didn't even blink — just paid.",
+    amount: "$1,900",
+    quote: "The change order generator is so professional my client didn't even blink — just approved it and paid.",
     author: "Dana W.",
     role: "Marketing Consultant",
     initials: "DW",
+    color: "from-cyan-500/15 to-cyan-500/5",
+    border: "border-cyan-500/20",
   },
 ];
 
 export default function SocialProof() {
   return (
-    <section className="py-24 px-4 bg-gradient-to-b from-primary/5 to-transparent">
-      <div className="max-w-5xl mx-auto space-y-16">
+    <section className="py-28 px-4">
+      <div className="max-w-6xl mx-auto space-y-16">
         <div className="text-center space-y-4">
+          <p className="text-primary font-semibold text-sm uppercase tracking-widest">Real results</p>
           <h2 className="text-4xl md:text-5xl font-black text-white">
             Freelancers are getting paid
           </h2>
-          <p className="text-xl text-white/60">
-            Average Term1nus user recovers $4,200/year. Here's what that looks like.
+          <p className="text-white/50 text-lg">
+            Average Term1nus user recovers <span className="text-white font-bold">$4,200/year</span>. Here's what that looks like.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6">
-          {testimonials.map((testimonial, idx) => (
+        <div className="grid md:grid-cols-3 gap-5">
+          {testimonials.map((t, idx) => (
             <div
               key={idx}
-              className="bg-slate-900/50 border border-white/5 rounded-2xl p-6 space-y-4 hover:border-primary/30 transition-all"
+              className={`bg-gradient-to-br ${t.color} border ${t.border} rounded-2xl p-7 space-y-5 hover:scale-[1.01] transition-transform duration-200`}
             >
-              <p className="text-primary font-bold text-lg">
-                {testimonial.amount}
+              <p className="text-3xl font-black text-white">{t.amount} <span className="text-white/40 text-base font-normal">recovered</span></p>
+              <p className="text-white/75 leading-relaxed text-[15px]">
+                "{t.quote}"
               </p>
-              <p className="text-white text-lg leading-relaxed">
-                "{testimonial.quote}"
-              </p>
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/20 flex items-center justify-center">
-                  <span className="text-primary font-bold text-sm">
-                    {testimonial.initials}
-                  </span>
+              <div className="flex items-center gap-3 pt-2 border-t border-white/8">
+                <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center flex-shrink-0">
+                  <span className="text-white font-bold text-xs">{t.initials}</span>
                 </div>
                 <div>
-                  <p className="text-white font-semibold">{testimonial.author}</p>
-                  <p className="text-white/50 text-sm">{testimonial.role}</p>
+                  <p className="text-white font-semibold text-sm">{t.author}</p>
+                  <p className="text-white/40 text-xs">{t.role}</p>
                 </div>
               </div>
             </div>
