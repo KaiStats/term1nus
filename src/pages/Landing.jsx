@@ -3,6 +3,7 @@ import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
 import ProblemSection from "@/components/landing/ProblemSection";
 import HowItWorks from "@/components/landing/HowItWorks";
+import AIExplainer from "@/components/landing/AIExplainer";
 import Pricing from "@/components/landing/Pricing";
 import SocialProof from "@/components/landing/SocialProof";
 import FAQ from "@/components/landing/FAQ";
@@ -16,6 +17,7 @@ export default function Landing() {
         <Hero />
         <ProblemSection />
         <HowItWorks />
+        <AIExplainer />
         <Pricing />
         <SocialProof />
         <FAQ />
