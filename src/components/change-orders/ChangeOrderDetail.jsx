@@ -94,7 +94,7 @@ export default function ChangeOrderDetail({ co, project, client, onClose, onUpda
           {/* Invoice prompt */}
           {showInvoicePrompt && (
             <div className="bg-slate-800 border border-primary/20 rounded-xl p-4 space-y-3">
-              <p className="text-white font-semibold text-sm">Generate invoice for ${(co.additional_amount || 0).toLocaleString()}?</p>
+              <p className="text-white font-semibold text-sm">Generate invoice for ${(co.amount || co.additional_amount || 0).toLocaleString()}?</p>
               <p className="text-white/40 text-xs">This will create an invoice and mark the change order as approved.</p>
               <div className="flex gap-2">
                 <button onClick={() => handleApprove(true)} disabled={approving}

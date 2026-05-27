@@ -69,9 +69,9 @@ export default function Dashboard() {
     staleTime: 60000,
   });
 
-  const now = new Date();
-  const monthStart = startOfMonth(now);
-  const monthEnd = endOfMonth(now);
+  const now = React.useMemo(() => new Date(), []);
+  const monthStart = React.useMemo(() => startOfMonth(now), [now]);
+  const monthEnd = React.useMemo(() => endOfMonth(now), [now]);
 
   // --- Metric calculations ---
   const activeProjects = (projects || []).filter(p => p.status === "active");

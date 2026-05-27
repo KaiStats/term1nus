@@ -64,14 +64,18 @@ export default function NewSnapshotModal({ projects, onClose, onCreated }) {
   const handleSave = async () => {
     if (!title.trim() || included.length < 2 || excluded.length < 1) return;
     setSaving(true);
-    await base44.entities.ScopeSnapshot.create({
-      project_id: projectId || undefined,
-      title: title.trim(),
-      is_included_items: JSON.stringify(included),
-      is_not_included_items: JSON.stringify(excluded),
-      profession_template: profession,
-    });
-    onCreated();
+    try {
+      await base44.entities.ScopeSnapshot.create({
+        project_id: projectId || undefined,
+        title: title.trim(),
+        is_included_items: JSON.stringify(included),
+        is_not_included_items: JSON.stringify(excluded),
+        profession_template: profession,
+      });
+      onCreated();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const inputCls = "w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-2.5 text-white text-sm outline-none focus:border-primary/50 placeholder-white/20";
