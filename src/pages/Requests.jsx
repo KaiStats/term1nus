@@ -78,9 +78,9 @@ export default function Requests() {
     return m;
   }, [clients]);
 
-  const now = new Date();
-  const monthStart = startOfMonth(now);
-  const monthEnd = endOfMonth(now);
+  const now = useMemo(() => new Date(), []);
+  const monthStart = useMemo(() => startOfMonth(now), [now]);
+  const monthEnd = useMemo(() => endOfMonth(now), [now]);
 
   const thisMonthReqs = (requests || []).filter(r => {
     if (!r.created_date) return false;

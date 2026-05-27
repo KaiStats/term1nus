@@ -41,7 +41,10 @@ Deno.serve(async (req) => {
       });
     }
 
-    await base44.entities.Invoice.update(invoice_id, { status: 'sent' });
+    // Only mark sent if we actually emailed someone
+    if (clientEmail) {
+      await base44.entities.Invoice.update(invoice_id, { status: 'sent' });
+    }
 
     return Response.json({ success: true, sent_to: clientEmail });
   } catch (error) {

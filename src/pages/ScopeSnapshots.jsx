@@ -78,10 +78,13 @@ export default function ScopeSnapshots() {
     e.stopPropagation();
     if (!confirm("Delete this scope snapshot? This cannot be undone.")) return;
     setDeletingId(id);
-    await base44.entities.ScopeSnapshot.delete(id);
-    qc.invalidateQueries({ queryKey: ["scope-snapshots-page"] });
-    qc.invalidateQueries({ queryKey: ["scope-snapshots"] });
-    setDeletingId(null);
+    try {
+      await base44.entities.ScopeSnapshot.delete(id);
+      qc.invalidateQueries({ queryKey: ["scope-snapshots-page"] });
+      qc.invalidateQueries({ queryKey: ["scope-snapshots"] });
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (

@@ -42,7 +42,7 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
     try {
       if (action === "send") {
         await base44.functions.invoke("sendInvoiceEmail", { invoice_id: invoice.id });
-        await base44.entities.Invoice.update(invoice.id, { status: "sent" });
+        // sendInvoiceEmail already sets status to "sent" — no redundant update needed
       } else if (action === "mark_paid") {
         await base44.entities.Invoice.update(invoice.id, {
           status: "paid",
@@ -60,6 +60,8 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
       }
       qc.invalidateQueries({ queryKey: ["all-invoices"] });
       onUpdated?.();
+    } catch (err) {
+      console.error("InvoiceDetail action error:", err);
     } finally {
       setLoading(null);
     }
