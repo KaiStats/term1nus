@@ -1,15 +1,19 @@
 {
-  "name": "Term1nus — Scope Protection for Freelancers",
+  "name": "Term1nus — Stop Scope Creep",
   "short_name": "Term1nus",
-  "description": "Turn every out-of-scope client request into a paid change order in 60 seconds.",
-  "start_url": "/dashboard",
-  "scope": "/",
+  "description": "Prevent scope creep with Scope Snapshots, AI request classification, and instant change orders.",
+  "start_url": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#FFFFFF",
+  "background_color": "#000000",
   "theme_color": "#000000",
-  "categories": ["productivity", "business", "finance"],
+  "orientation": "portrait-primary",
   "icons": [
+    {
+      "src": "https://media.base44.com/images/public/6a06996de888e57a94a3f4ce/5f29074a6_generated_image.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
     {
       "src": "https://media.base44.com/images/public/6a06996de888e57a94a3f4ce/5f29074a6_generated_image.png",
       "sizes": "512x512",
@@ -17,7 +21,13 @@
       "purpose": "any"
     },
     {
-      "src": "https://media.base44.com/images/public/6a06996de888e57a94a3f4ce/8dbd3d61b_generated_image.png",
+      "src": "https://media.base44.com/images/public/6a06996de888e57a94a3f4ce/9cfe9d554_generated_image.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "https://media.base44.com/images/public/6a06996de888e57a94a3f4ce/6b50d0af1_generated_image.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
