@@ -19,6 +19,7 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { EmptyProjects } from "@/components/dashboard/EmptyStates";
 import SnapshotReminderBanner from "@/components/dashboard/SnapshotReminderBanner";
 import PullToRefresh from "@/components/ui/PullToRefresh";
+import InstallBanner from "@/components/pwa/InstallBanner";
 
 const MILESTONE = 1000;
 
@@ -129,6 +130,7 @@ export default function Dashboard() {
   };
 
   return (
+    <>
     <PullToRefresh onRefresh={handleRefresh}>
     <div className="p-4 md:p-6 pb-24 md:pb-6 space-y-5 max-w-7xl mx-auto">
       <WinConfetti trigger={confettiTrigger} />
@@ -235,5 +237,7 @@ export default function Dashboard() {
       {newProjectOpen && <NewProjectModal onClose={() => { setNewProjectOpen(false); refetchProjects(); }} />}
     </div>
     </PullToRefresh>
+    <InstallBanner snapshotCount={(snapshots || []).length} />
+    </>
   );
 }

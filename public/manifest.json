@@ -1,0 +1,26 @@
+{
+  "name": "Term1nus — Scope Protection for Freelancers",
+  "short_name": "Term1nus",
+  "description": "Turn every out-of-scope client request into a paid change order in 60 seconds.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#000000",
+  "categories": ["productivity", "business", "finance"],
+  "icons": [
+    {
+      "src": "https://media.base44.com/images/public/6a06996de888e57a94a3f4ce/5f29074a6_generated_image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://media.base44.com/images/public/6a06996de888e57a94a3f4ce/8dbd3d61b_generated_image.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
