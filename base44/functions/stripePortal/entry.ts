@@ -16,7 +16,7 @@ Deno.serve(async (req) => {
 
     const session = await stripe.billingPortal.sessions.create({
       customer: customerId,
-      return_url: `${req.headers.get('origin') || 'https://app.terminus.ai'}/billing`,
+      return_url: `${req.headers.get('origin') || 'https://app.term1nus.com'}/billing`,
     });
 
     return Response.json({ url: session.url });

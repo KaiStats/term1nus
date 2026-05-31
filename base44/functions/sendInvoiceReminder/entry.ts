@@ -9,8 +9,11 @@ Deno.serve(async (req) => {
     const { invoice_id } = await req.json();
     if (!invoice_id) return Response.json({ error: 'invoice_id required' }, { status: 400 });
 
-    const invoices = await base44.entities.Invoice.filter({ id: invoice_id });
-    const invoice = invoices[0];
+    let invoices;
+    try { invoices = await base44.entities.Invoice.filter({ id: invoice_id }); } catch (_) {
+      return Response.json({ error: 'Invoice not found' }, { status: 404 });
+    }
+    const invoice = invoices?.[0];
     if (!invoice) return Response.json({ error: 'Invoice not found' }, { status: 404 });
 
     // Get project and client
