@@ -21,7 +21,6 @@ Deno.serve(async (req) => {
       const resetDate = user.ai_classifications_reset_date;
       const usedCount = user.ai_classifications_this_month || 0;
 
-      // Reset counter if it's a new month
       const needsReset = !resetDate || today.slice(0, 7) !== resetDate.slice(0, 7);
       const currentCount = needsReset ? 0 : usedCount;
 
@@ -34,45 +33,49 @@ Deno.serve(async (req) => {
         }, { status: 429 });
       }
 
-      // Increment counter
       await base44.auth.updateMe({
         ai_classifications_this_month: currentCount + 1,
         ai_classifications_reset_date: needsReset ? today : resetDate,
       });
     }
 
-    // Fetch project context
+    // Fetch project context — wrapped in try/catch so invalid IDs don't crash
     let projectContext = "";
     let snapshotContext = "";
     let latestSnapshot = null;
 
     if (project_id) {
-      const projects = await base44.entities.Project.filter({ id: project_id });
-      const project = projects[0];
+      let project = null;
+      try {
+        const projects = await base44.entities.Project.filter({ id: project_id });
+        project = projects[0] || null;
+      } catch (_) { /* skip — invalid or missing project_id */ }
+
       if (project) {
         projectContext = `Project name: ${project.name}\nProject description: ${project.description || "No description provided"}\nContract amount: $${project.contract_amount || 0}`;
-      }
 
-      // Fetch the most recent scope snapshot for this project
-      const snapshots = await base44.entities.ScopeSnapshot.filter({ project_id });
-      if (snapshots.length > 0) {
-        // Sort by created_date desc, pick latest
-        snapshots.sort((a, b) => new Date(b.created_date || 0) - new Date(a.created_date || 0));
-        latestSnapshot = snapshots[0];
+        // Fetch the most recent scope snapshot for this project
+        let snapshots = [];
+        try { snapshots = await base44.entities.ScopeSnapshot.filter({ project_id }); } catch (_) {}
 
-        let includedItems = [];
-        let notIncludedItems = [];
-        try { includedItems = JSON.parse(latestSnapshot.is_included_items || "[]"); } catch (_) {}
-        try { notIncludedItems = JSON.parse(latestSnapshot.is_not_included_items || "[]"); } catch (_) {}
+        if (snapshots.length > 0) {
+          snapshots.sort((a, b) => new Date(b.created_date || 0) - new Date(a.created_date || 0));
+          latestSnapshot = snapshots[0];
 
-        snapshotContext = `
+          let includedItems = [];
+          let notIncludedItems = [];
+          try { includedItems = JSON.parse(latestSnapshot.is_included_items || "[]"); } catch (_) {}
+          try { notIncludedItems = JSON.parse(latestSnapshot.is_not_included_items || "[]"); } catch (_) {}
+
+          snapshotContext = `
 SCOPE SNAPSHOT (sent to client):
 IS INCLUDED in scope:
 ${includedItems.length > 0 ? includedItems.map(i => `  - ${typeof i === 'string' ? i : i.text || i.label || JSON.stringify(i)}`).join("\n") : "  (none defined)"}
 
 NOT INCLUDED in scope:
 ${notIncludedItems.length > 0 ? notIncludedItems.map(i => `  - ${typeof i === 'string' ? i : i.text || i.label || JSON.stringify(i)}`).join("\n") : "  (none defined)"}
-        `.trim();
+          `.trim();
+        }
       }
     }
 
@@ -162,7 +165,6 @@ Return ONLY valid JSON, no text outside the JSON object.`;
       estimated_hours: 0,
       estimated_value: 0,
       was_in_snapshot: "not_in_snapshot",
-      error: error.message
     });
   }
 });
