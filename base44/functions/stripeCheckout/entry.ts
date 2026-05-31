@@ -2,7 +2,17 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import Stripe from 'npm:stripe@14.21.0';
 
 const MONTHLY_AMOUNTS = { core: 1200, pro: 2400, agency: 4900 };
-const ANNUAL_AMOUNTS  = { core: 9600, pro: 19200, agency: 39200 }; // 2 months free
+const ANNUAL_AMOUNTS  = { core: 9600, pro: 19200, agency: 39200 };
+
+// Map plan+interval to product ID env var
+const PRODUCT_ENV_KEYS = {
+  core_monthly:   'STRIPE_PRODUCT_CORE_MONTHLY',
+  core_annual:    'STRIPE_PRODUCT_CORE_ANNUAL',
+  pro_monthly:    'STRIPE_PRODUCT_PRO_MONTHLY',
+  pro_annual:     'STRIPE_PRODUCT_PRO_ANNUAL',
+  agency_monthly: 'STRIPE_PRODUCT_AGENCY',
+  agency_annual:  'STRIPE_PRODUCT_AGENCY', // same product, no annual variant
+};
 
 Deno.serve(async (req) => {
   try {
@@ -31,33 +41,37 @@ Deno.serve(async (req) => {
       await base44.auth.updateMe({ stripe_customer_id: customerId });
     }
 
-    // Resolve price ID from env (optional) or fall back to dynamic pricing
-    const PRICE_IDS = {
-      core_monthly:  Deno.env.get('STRIPE_PRICE_CORE_MONTHLY'),
-      core_annual:   Deno.env.get('STRIPE_PRICE_CORE_ANNUAL'),
-      pro_monthly:   Deno.env.get('STRIPE_PRICE_PRO_MONTHLY') || Deno.env.get('STRIPE_PRICE_PRO'),
-      pro_annual:    Deno.env.get('STRIPE_PRICE_PRO_ANNUAL'),
-      agency_monthly: Deno.env.get('STRIPE_PRICE_AGENCY'),
-      agency_annual:  Deno.env.get('STRIPE_PRICE_AGENCY_ANNUAL'),
-    };
-
     const priceKey = `${plan}_${isAnnual ? 'annual' : 'monthly'}`;
-    const priceId = PRICE_IDS[priceKey];
-    const unitAmount = isAnnual ? ANNUAL_AMOUNTS[plan] : MONTHLY_AMOUNTS[plan];
-    const interval = isAnnual ? 'year' : 'month';
-    const planLabel = plan.charAt(0).toUpperCase() + plan.slice(1);
+    const productId = Deno.env.get(PRODUCT_ENV_KEYS[priceKey]);
 
-    const lineItems = priceId
-      ? [{ price: priceId, quantity: 1 }]
-      : [{
-          price_data: {
-            currency: 'usd',
-            product_data: { name: `Term1nus ${planLabel} (${isAnnual ? 'Annual' : 'Monthly'})` },
-            unit_amount: unitAmount,
-            recurring: { interval },
-          },
-          quantity: 1,
-        }];
+    let lineItems;
+
+    if (productId) {
+      // Fetch all prices for this product and pick the right one by interval
+      const prices = await stripe.prices.list({ product: productId, active: true, limit: 10 });
+      const interval = isAnnual ? 'year' : 'month';
+      const price = prices.data.find(p => p.recurring?.interval === interval) || prices.data[0];
+
+      if (price) {
+        lineItems = [{ price: price.id, quantity: 1 }];
+      }
+    }
+
+    // Fallback: dynamic pricing if no product/price found
+    if (!lineItems) {
+      const unitAmount = isAnnual ? ANNUAL_AMOUNTS[plan] : MONTHLY_AMOUNTS[plan];
+      const interval = isAnnual ? 'year' : 'month';
+      const planLabel = plan.charAt(0).toUpperCase() + plan.slice(1);
+      lineItems = [{
+        price_data: {
+          currency: 'usd',
+          product_data: { name: `Term1nus ${planLabel} (${isAnnual ? 'Annual' : 'Monthly'})` },
+          unit_amount: unitAmount,
+          recurring: { interval },
+        },
+        quantity: 1,
+      }];
+    }
 
     const origin = req.headers.get('origin') || 'https://app.term1nus.com';
 
