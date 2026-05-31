@@ -36,7 +36,8 @@
       "type": "string",
       "enum": [
         "free",
-        "pro"
+        "pro",
+        "agency"
       ],
       "default": "free",
       "description": "Subscription plan tier"
@@ -60,6 +61,30 @@
       "type": "number",
       "default": 0,
       "description": "Total amount recovered via change orders"
+    },
+    "stripe_customer_id": {
+      "type": "string",
+      "description": "Stripe customer ID"
+    },
+    "stripe_subscription_id": {
+      "type": "string",
+      "description": "Stripe subscription ID"
+    },
+    "stripe_subscription_status": {
+      "type": "string",
+      "description": "Stripe subscription status"
+    },
+    "stripe_connected": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether Stripe Connect is linked for invoice payments"
+    },
+    "stripe_account_id": {
+      "type": "string",
+      "description": "Stripe Connect account ID"
     }
-  }
+  },
+  "required": [
+    "profession"
+  ]
 }
