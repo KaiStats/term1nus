@@ -65,14 +65,14 @@ export default function NewSnapshotModal({ projects, onClose, onCreated }) {
     if (!title.trim() || included.length < 2 || excluded.length < 1) return;
     setSaving(true);
     try {
-      await base44.entities.ScopeSnapshot.create({
+      const snap = await base44.entities.ScopeSnapshot.create({
         project_id: projectId || undefined,
         title: title.trim(),
         is_included_items: JSON.stringify(included),
         is_not_included_items: JSON.stringify(excluded),
         profession_template: profession,
       });
-      onCreated();
+      onCreated(snap);
     } finally {
       setSaving(false);
     }

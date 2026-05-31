@@ -158,7 +158,7 @@ export default function Dashboard() {
       {!isLoading && unprotectedCount > 0 && (
         <UnprotectedBanner
           count={unprotectedCount}
-          onNewSnapshot={() => window.location.href = "/scope-snapshots"}
+          onNewSnapshot={() => { window.location.assign("/scope-snapshots"); }}
         />
       )}
 
@@ -200,7 +200,7 @@ export default function Dashboard() {
       <QuickActions
         onLogRequest={() => setQuickLogOpen(true)}
         onNewProject={() => setNewProjectOpen(true)}
-        onSendChangeOrder={() => window.location.href = "/change-orders"}
+        onSendChangeOrder={() => window.location.assign("/change-orders")}
       />
 
       {/* Middle panels: Scope Snapshots + Incoming Requests */}

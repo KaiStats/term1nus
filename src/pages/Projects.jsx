@@ -31,9 +31,9 @@ export default function Projects() {
 
   const clientMap = Object.fromEntries((clients || []).map(c => [c.id, c]));
 
-  const isPro = user?.plan_tier === "pro" || user?.plan_tier === "agency";
+  const isPaid = user?.plan_tier === "core" || user?.plan_tier === "pro" || user?.plan_tier === "agency";
   const activeProjects = (projects || []).filter(p => p.status === "active").length;
-  const atFreeLimit = !isPro && activeProjects >= 1;
+  const atFreeLimit = !isPaid && activeProjects >= 2;
 
   const handleNewProject = () => {
     if (atFreeLimit) { setUpgradeModalOpen(true); return; }

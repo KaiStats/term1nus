@@ -13,8 +13,8 @@ export default function UpgradeModal({ onClose, reason = "Upgrade to Pro to unlo
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <Zap className="w-5 h-5 text-primary" />
-                <span className="text-primary font-bold text-sm">Terminus Pro</span>
+              <Zap className="w-5 h-5 text-primary" />
+              <span className="text-primary font-bold text-sm">Term1nus Pro</span>
               </div>
               <h2 className="text-white font-extrabold text-xl">Unlock unlimited protection</h2>
               <p className="text-white/50 text-sm mt-1">{reason}</p>
@@ -46,7 +46,7 @@ export default function UpgradeModal({ onClose, reason = "Upgrade to Pro to unlo
             <div className="bg-primary/10 border border-primary/30 rounded-xl p-4 relative">
               <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] font-bold px-3 py-0.5 rounded-full">RECOMMENDED</div>
               <p className="text-primary text-xs font-semibold uppercase mb-3">Pro</p>
-              <p className="text-white font-extrabold text-xl mb-3">$19<span className="text-white/30 text-sm font-normal">/mo</span></p>
+              <p className="text-white font-extrabold text-xl mb-3">$24<span className="text-white/30 text-sm font-normal">/mo</span></p>
               <div className="space-y-2">
                 {PRO_FEATURES.map(f => (
                   <div key={f} className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export default function UpgradeModal({ onClose, reason = "Upgrade to Pro to unlo
             onClick={() => window.location.href = "/billing"}
             className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold text-sm transition-all flex items-center justify-center gap-2">
             <Zap className="w-4 h-4" />
-            Upgrade to Pro — $19/month
+            Upgrade to Pro — $24/month
           </button>
           <p className="text-white/20 text-xs text-center">Cancel anytime · 14-day money-back guarantee</p>
         </div>
