@@ -34,7 +34,7 @@ export default function SnapshotReminderBanner({ snapshots, projects, clients })
         to: client.email,
         subject: `Reminder: Please acknowledge the scope snapshot for ${project?.name || "your project"}`,
         body: `Hi ${client.name || "there"},\n\nJust a quick reminder — I sent you a scope snapshot for ${project?.name || "our project"} a few days ago and haven't heard back.\n\nCould you please take a moment to review and acknowledge it? It just takes one click.\n\nThank you!\n`,
-        from_name: "Terminus",
+        from_name: "Term1nus",
       });
       setSent(prev => new Set([...prev, snap.id]));
     } catch (_) {}

@@ -59,7 +59,7 @@
     "total_recovered": {
       "type": "number",
       "default": 0,
-      "description": "Total amount recovered via change orders"
+      "description": "Total amount recovered via change orders (lifetime)"
     },
     "ai_classifications_this_month": {
       "type": "number",
@@ -88,6 +88,32 @@
     "stripe_account_id": {
       "type": "string",
       "description": "Stripe Connect account ID"
+    },
+    "payment_terms": {
+      "type": "string",
+      "enum": [
+        "net_15",
+        "net_30",
+        "net_60"
+      ],
+      "default": "net_30",
+      "description": "Default payment terms for invoices"
+    },
+    "onboarding_emails_sent": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Array of onboarding email keys already sent (day1, day3, day7, day14)"
+    },
+    "referral_code": {
+      "type": "string",
+      "description": "Unique referral code for this user"
+    },
+    "referred_by": {
+      "type": "string",
+      "description": "Referral code used during signup"
     }
   },
   "required": [

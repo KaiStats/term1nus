@@ -215,15 +215,18 @@ export default function QuickLogModal({ onClose }) {
         estimated_value: result?.estimated_value,
         tone,
       });
-      if (res.data?.error) {
+      setDiplomatDraft(res.data?.draft || "");
+    } catch (err) {
+      // 403 = plan gate (not Pro), show upgrade prompt
+      const status = err?.response?.status || err?.status;
+      if (status === 403) {
         setDiplomatDraft("__upgrade__");
       } else {
-        setDiplomatDraft(res.data?.draft || "");
+        setDiplomatDraft("Could not generate draft. Try again.");
       }
-    } catch (_) {
-      setDiplomatDraft("Could not generate draft. Try again.");
     } finally {
-      setDraftLoading(false); }
+      setDraftLoading(false);
+    }
   };
 
   const handleCopyDraft = () => {

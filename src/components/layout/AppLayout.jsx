@@ -54,12 +54,12 @@ export default function AppLayout() {
         <div className="flex-1" />
 
         {/* Notification bell */}
-        <button className="relative w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors">
+        <Link to="/requests" className="relative w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors">
           <Bell className="w-4 h-4 text-white/60" />
           {hasNotifications && (
             <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
           )}
-        </button>
+        </Link>
 
         {/* Profile menu */}
         <div className="relative">

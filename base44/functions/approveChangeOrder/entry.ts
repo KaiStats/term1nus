@@ -9,36 +9,38 @@ Deno.serve(async (req) => {
     const { change_order_id, generate_invoice } = await req.json();
     if (!change_order_id) return Response.json({ error: 'change_order_id required' }, { status: 400 });
 
-    // Validate change order exists before approving
+    // Fetch change order
     let cos;
     try {
       cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
-    } catch (err) {
-      return Response.json({ error: 'Failed to fetch change order', detail: err.message }, { status: 500 });
+    } catch (_) {
+      return Response.json({ error: 'Change order not found' }, { status: 404 });
     }
-    
-    const co = cos[0];
-    if (!co) return Response.json({ error: 'Change order not found', change_order_id }, { status: 404 });
+    const co = cos?.[0];
+    if (!co) return Response.json({ error: 'Change order not found' }, { status: 404 });
 
     // Approve the change order
-    try {
-      await base44.entities.ChangeOrder.update(change_order_id, {
-        status: 'approved',
-        approved_at: new Date().toISOString(),
-      });
-    } catch (err) {
-      return Response.json({ error: 'Failed to approve change order', detail: err.message }, { status: 500 });
-    }
+    await base44.entities.ChangeOrder.update(change_order_id, {
+      status: 'approved',
+      approved_at: new Date().toISOString(),
+    });
+
+    const coAmount = co.amount || 0;
+
+    // Update user's lifetime total_recovered
+    await base44.auth.updateMe({
+      total_recovered: (user.total_recovered || 0) + coAmount,
+    });
 
     if (!generate_invoice) return Response.json({ success: true });
 
-    // Generate invoice number: count only this user's invoices
+    // Generate unique invoice number for this user
     const userInvoices = await base44.asServiceRole.entities.Invoice.filter({ created_by: user.email });
     const year = new Date().getFullYear();
     const num = String(userInvoices.length + 1).padStart(3, '0');
     const invoice_number = `INV-${year}-${num}`;
 
-    // Calculate due date
+    // Calculate due date based on payment_terms
     const terms = user.payment_terms || 'net_30';
     const days = terms === 'net_15' ? 15 : terms === 'net_60' ? 60 : 30;
     const dueDate = new Date();
@@ -48,26 +50,17 @@ Deno.serve(async (req) => {
       project_id: co.project_id,
       change_order_id: change_order_id,
       invoice_number,
-      amount: co.amount || co.additional_amount || 0,
+      amount: coAmount,
       status: 'draft',
       due_date: dueDate.toISOString().slice(0, 10),
     });
 
-    // Update project creep_value_recovered
-    if (co.project_id) {
-      const projs = await base44.entities.Project.filter({ id: co.project_id });
-      const project = projs[0];
-      if (project) {
-        await base44.entities.Project.update(co.project_id, {
-          creep_value_recovered: (project.creep_value_recovered || 0) + (co.amount || co.additional_amount || 0),
-        });
-      }
-    }
-
-    // Generate PDF
+    // Generate PDF (non-blocking — don't fail if PDF generation fails)
     try {
       await base44.functions.invoke('generateInvoicePDF', { invoice_id: invoice.id });
-    } catch (_) {}
+    } catch (pdfErr) {
+      console.warn('PDF generation failed (non-fatal):', pdfErr.message);
+    }
 
     return Response.json({ success: true, invoice_id: invoice.id, invoice_number });
   } catch (error) {

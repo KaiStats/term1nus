@@ -1,42 +1,54 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import Stripe from 'npm:stripe@14.21.0';
 
-const PLAN_MAP = {
-  // Map Stripe price IDs to plan tiers
-  // These will be matched by product name if price IDs aren't set
-};
-
+/**
+ * Maps a Stripe subscription to an internal plan tier.
+ * Matches by: price nickname/product name first, then falls back to unit_amount.
+ */
 function getPlanFromSubscription(subscription) {
   const items = subscription.items?.data || [];
   for (const item of items) {
-    const amount = item.price?.unit_amount;
+    const amount = item.price?.unit_amount || 0;
     const nickname = (item.price?.nickname || '').toLowerCase();
     const productName = (item.price?.product?.name || '').toLowerCase();
-    const combined = nickname + productName;
-    if (amount === 4900 || amount === 39200 || combined.includes('agency')) return 'agency';
-    if (amount === 2400 || amount === 19200 || combined.includes('pro')) return 'pro';
-    if (amount === 1200 || amount === 9600 || combined.includes('core')) return 'core';
+    const combined = nickname + ' ' + productName;
+
+    // Name-based matching (most reliable)
+    if (combined.includes('agency')) return 'agency';
+    if (combined.includes('pro')) return 'pro';
+    if (combined.includes('core')) return 'core';
+
+    // Amount-based matching (fallback)
+    // Monthly: core=$12, pro=$24, agency=$49
+    // Annual:  core=$96 ($8×12), pro=$192 ($16×12), agency=$392 ($32.67×12 approx)
+    if (amount === 4900 || amount === 39200 || amount === 58800) return 'agency';
+    if (amount === 2400 || amount === 19200 || amount === 28800) return 'pro';
+    if (amount === 1200 || amount === 9600 || amount === 14400) return 'core';
   }
-  return 'core'; // safe default for paid
+  // Default to core for any unknown paid subscription (safe — don't downgrade to free)
+  return 'core';
 }
 
 Deno.serve(async (req) => {
   try {
     const body = await req.text();
     const signature = req.headers.get('stripe-signature');
-    const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
+    const webhookSecret = Deno.env.get('STRIPE_WEBHOOK_SECRET');
 
-    const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY"));
+    const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
     let event;
     try {
       event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret);
     } catch (err) {
+      console.error('Webhook signature verification failed:', err.message);
       return Response.json({ error: `Webhook signature failed: ${err.message}` }, { status: 400 });
     }
 
-    // Create base44 client after webhook validation
+    // Create base44 client AFTER webhook validation
     const base44 = createClientFromRequest(req);
+
+    console.log(`Processing Stripe event: ${event.type}`);
 
     switch (event.type) {
       case 'checkout.session.completed': {
@@ -45,15 +57,22 @@ Deno.serve(async (req) => {
         const plan = session.metadata?.plan;
         const customerId = session.customer;
 
-        if (userId && plan) {
-          const users = await base44.asServiceRole.entities.User.filter({ id: userId });
-          if (users.length > 0) {
-            await base44.asServiceRole.entities.User.update(users[0].id, {
-              plan_tier: plan,
-              stripe_customer_id: customerId,
-              stripe_subscription_id: session.subscription,
-            });
-          }
+        if (!userId || !plan) {
+          console.warn('checkout.session.completed missing metadata', { userId, plan });
+          break;
+        }
+
+        const users = await base44.asServiceRole.entities.User.filter({ id: userId });
+        if (users.length > 0) {
+          await base44.asServiceRole.entities.User.update(users[0].id, {
+            plan_tier: plan,
+            stripe_customer_id: customerId,
+            stripe_subscription_id: session.subscription,
+            stripe_subscription_status: 'active',
+          });
+          console.log(`Updated user ${userId} to plan: ${plan}`);
+        } else {
+          console.error(`User not found for id: ${userId}`);
         }
         break;
       }
@@ -61,16 +80,20 @@ Deno.serve(async (req) => {
       case 'customer.subscription.updated': {
         const subscription = event.data.object;
         const customerId = subscription.customer;
+        const status = subscription.status;
 
         const users = await base44.asServiceRole.entities.User.filter({ stripe_customer_id: customerId });
         if (users.length > 0) {
-          const status = subscription.status;
-          const plan = status === 'active' ? getPlanFromSubscription(subscription) : 'free';
+          const plan = status === 'active' || status === 'trialing'
+            ? getPlanFromSubscription(subscription)
+            : 'free';
+
           await base44.asServiceRole.entities.User.update(users[0].id, {
             plan_tier: plan,
             stripe_subscription_id: subscription.id,
             stripe_subscription_status: status,
           });
+          console.log(`Subscription updated for customer ${customerId}: status=${status}, plan=${plan}`);
         }
         break;
       }
@@ -86,16 +109,32 @@ Deno.serve(async (req) => {
             stripe_subscription_id: null,
             stripe_subscription_status: 'cancelled',
           });
+          console.log(`Subscription cancelled for customer ${customerId}`);
+        }
+        break;
+      }
+
+      case 'invoice.payment_failed': {
+        const invoice = event.data.object;
+        const customerId = invoice.customer;
+        const users = await base44.asServiceRole.entities.User.filter({ stripe_customer_id: customerId });
+        if (users.length > 0) {
+          await base44.asServiceRole.entities.User.update(users[0].id, {
+            stripe_subscription_status: 'past_due',
+          });
+          console.log(`Payment failed for customer ${customerId}`);
         }
         break;
       }
 
       default:
+        // Ignore unhandled event types
         break;
     }
 
     return Response.json({ received: true });
   } catch (error) {
+    console.error('stripeWebhook error:', error);
     return Response.json({ error: error.message }, { status: 500 });
   }
 });
