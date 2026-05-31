@@ -11,6 +11,36 @@ Deno.serve(async (req) => {
 
     const hourlyRate = user.hourly_rate || 100;
 
+    // --- Monthly AI classification limit enforcement ---
+    const PLAN_LIMITS = { free: 10, core: 50, pro: Infinity, agency: Infinity };
+    const userPlan = user.plan_tier || 'free';
+    const limit = PLAN_LIMITS[userPlan] ?? 10;
+
+    if (limit !== Infinity) {
+      const today = new Date().toISOString().slice(0, 10);
+      const resetDate = user.ai_classifications_reset_date;
+      const usedCount = user.ai_classifications_this_month || 0;
+
+      // Reset counter if it's a new month
+      const needsReset = !resetDate || today.slice(0, 7) !== resetDate.slice(0, 7);
+      const currentCount = needsReset ? 0 : usedCount;
+
+      if (currentCount >= limit) {
+        return Response.json({
+          error: `You've used all ${limit} AI classifications for this month. Upgrade your plan to get more.`,
+          limit_reached: true,
+          plan: userPlan,
+          limit,
+        }, { status: 429 });
+      }
+
+      // Increment counter
+      await base44.auth.updateMe({
+        ai_classifications_this_month: currentCount + 1,
+        ai_classifications_reset_date: needsReset ? today : resetDate,
+      });
+    }
+
     // Fetch project context
     let projectContext = "";
     let snapshotContext = "";

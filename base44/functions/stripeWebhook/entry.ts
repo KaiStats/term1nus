@@ -7,15 +7,17 @@ const PLAN_MAP = {
 };
 
 function getPlanFromSubscription(subscription) {
-  // Try to determine plan from metadata or amount
   const items = subscription.items?.data || [];
   for (const item of items) {
     const amount = item.price?.unit_amount;
-    const name = item.price?.product_name || '';
-    if (amount === 4900 || name.toLowerCase().includes('agency')) return 'agency';
-    if (amount === 1900 || name.toLowerCase().includes('pro')) return 'pro';
+    const nickname = (item.price?.nickname || '').toLowerCase();
+    const productName = (item.price?.product?.name || '').toLowerCase();
+    const combined = nickname + productName;
+    if (amount === 4900 || amount === 39200 || combined.includes('agency')) return 'agency';
+    if (amount === 2400 || amount === 19200 || combined.includes('pro')) return 'pro';
+    if (amount === 1200 || amount === 9600 || combined.includes('core')) return 'core';
   }
-  return 'pro'; // default
+  return 'core'; // safe default for paid
 }
 
 Deno.serve(async (req) => {

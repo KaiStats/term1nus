@@ -1,62 +1,67 @@
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Check, Zap, Building2, Shield, AlertTriangle, ExternalLink, Loader2, CheckCircle2 } from "lucide-react";
+import { Check, Zap, Shield, AlertTriangle, ExternalLink, Loader2, CheckCircle2, Building2 } from "lucide-react";
 
 const PLANS = [
   {
     key: "free",
     name: "Free",
-    price: "$0",
-    period: "forever",
+    tagline: "Dip your toes in",
+    monthlyPrice: 0,
+    annualPrice: 0,
     icon: Shield,
     color: "text-white/50",
-    features: ["1 active project", "10 requests/month", "Basic AI classification", "Email forwarding", "Scope snapshots"],
-    missing: ["Unlimited projects", "Stripe payments", "Digital signatures", "Custom templates", "Advanced analytics"],
+    features: [
+      "2 active projects",
+      "1 Scope Snapshot per project",
+      "10 AI classifications/month",
+      "Basic change order generator",
+      "Email notifications",
+    ],
+  },
+  {
+    key: "core",
+    name: "Core",
+    tagline: "For growing freelancers",
+    monthlyPrice: 12,
+    annualPrice: 8,
+    icon: Zap,
+    color: "text-primary",
+    features: [
+      "Unlimited projects",
+      "Unlimited Scope Snapshots",
+      "50 AI classifications/month",
+      "Digital client signatures",
+      "Voice & screenshot logging",
+      "PDF change orders + invoices",
+      "Email templates library",
+      "CSV export",
+    ],
   },
   {
     key: "pro",
     name: "Pro",
-    price: "$19",
-    period: "/month",
-    icon: Zap,
-    color: "text-primary",
-    popular: true,
-    features: [
-      "Unlimited projects",
-      "Unlimited requests",
-      "AI classification + voice + screenshot",
-      "Stripe payments on invoices",
-      "Digital client signatures",
-      "Custom scope templates",
-      "Advanced analytics",
-      "Invoice reminders",
-      "Change order follow-ups",
-    ],
-    missing: ["Team members", "Custom webhook", "White-label invoices"],
-  },
-  {
-    key: "agency",
-    name: "Agency",
-    price: "$49",
-    period: "/month",
+    tagline: "For freelancers who mean business",
+    monthlyPrice: 24,
+    annualPrice: 16,
     icon: Building2,
     color: "text-secondary",
+    popular: true,
     features: [
-      "Everything in Pro",
-      "Up to 10 team members",
-      "Per-member project access",
-      "Custom webhook URL",
-      "Team analytics",
-      "White-label invoices",
+      "Everything in Core",
+      "Unlimited AI classifications",
+      "Stripe online payments (Pay Now)",
+      "AI Diplomat reply drafts",
+      "Advanced automation sequences",
+      "Analytics & Creep Dashboard",
       "Priority support",
     ],
-    missing: [],
   },
 ];
 
-
 export default function Billing() {
+  const [billing, setBilling] = useState("monthly");
   const [upgradeLoading, setUpgradeLoading] = useState(null);
   const [portalLoading, setPortalLoading] = useState(false);
   const [successBanner, setSuccessBanner] = useState(false);
@@ -64,7 +69,6 @@ export default function Billing() {
   const { data: user, refetch: refetchUser } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
   const currentPlan = user?.plan_tier || "free";
 
-  // Show success banner if redirected back from Stripe
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("success") === "true") {
@@ -77,10 +81,8 @@ export default function Billing() {
   const handleUpgrade = async (plan) => {
     setUpgradeLoading(plan);
     try {
-      const res = await base44.functions.invoke("stripeCheckout", { plan });
-      if (res.data?.url) {
-        window.location.href = res.data.url;
-      }
+      const res = await base44.functions.invoke("stripeCheckout", { plan, billing });
+      if (res.data?.url) window.location.href = res.data.url;
     } catch (err) {
       console.error(err);
     } finally {
@@ -92,15 +94,16 @@ export default function Billing() {
     setPortalLoading(true);
     try {
       const res = await base44.functions.invoke("stripePortal", {});
-      if (res.data?.url) {
-        window.location.href = res.data.url;
-      }
+      if (res.data?.url) window.location.href = res.data.url;
     } catch (err) {
       console.error(err);
     } finally {
       setPortalLoading(false);
     }
   };
+
+  const planOrder = ["free", "core", "pro"];
+  const currentPlanIndex = planOrder.indexOf(currentPlan);
 
   return (
     <div className="p-4 md:p-6 pb-24 md:pb-6 space-y-6 max-w-5xl mx-auto">
@@ -118,12 +121,12 @@ export default function Billing() {
         </div>
       )}
 
-      {/* Current plan banner */}
+      {/* Current plan banner for paid users */}
       {currentPlan !== "free" && (
         <div className="bg-primary/10 border border-primary/25 rounded-2xl p-4 flex items-center gap-4">
           <Zap className="w-6 h-6 text-primary flex-shrink-0" />
           <div className="flex-1">
-            <p className="text-white font-bold">You're on the <span className="text-primary">{currentPlan.charAt(0).toUpperCase() + currentPlan.slice(1)}</span> plan</p>
+            <p className="text-white font-bold">You're on the <span className="text-primary capitalize">{currentPlan}</span> plan</p>
             <p className="text-white/40 text-sm">Manage billing, cancel, or change plans via Stripe.</p>
           </div>
           <button onClick={handleManageBilling} disabled={portalLoading}
@@ -139,66 +142,110 @@ export default function Billing() {
           <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0" />
           <div>
             <p className="text-white font-semibold text-sm">You're on the Free plan</p>
-            <p className="text-white/40 text-sm">Upgrade to Pro to unlock unlimited projects, Stripe payments, and digital signatures.</p>
+            <p className="text-white/40 text-sm">Upgrade to Core or Pro to unlock the full feature set.</p>
           </div>
         </div>
       )}
 
+      {/* AI usage meter */}
+      {currentPlan !== "pro" && currentPlan !== "agency" && (
+        <div className="bg-slate-900 border border-white/5 rounded-2xl p-4">
+          <div className="flex items-center justify-between mb-2">
+            <p className="text-white/60 text-sm font-medium">AI Classifications this month</p>
+            <p className="text-white text-sm font-bold">
+              {user?.ai_classifications_this_month || 0} / {currentPlan === "core" ? 50 : 10}
+            </p>
+          </div>
+          <div className="h-2 bg-white/5 rounded-full overflow-hidden">
+            <div
+              className="h-full rounded-full bg-primary transition-all"
+              style={{ width: `${Math.min(((user?.ai_classifications_this_month || 0) / (currentPlan === "core" ? 50 : 10)) * 100, 100)}%` }}
+            />
+          </div>
+          <p className="text-white/25 text-xs mt-1.5">Resets on the 1st of each month</p>
+        </div>
+      )}
+
+      {/* Billing toggle */}
+      <div className="flex items-center justify-center gap-2">
+        <button
+          onClick={() => setBilling("monthly")}
+          className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all ${billing === "monthly" ? "bg-white/10 text-white" : "text-white/30 hover:text-white/60"}`}
+        >
+          Monthly
+        </button>
+        <button
+          onClick={() => setBilling("annual")}
+          className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${billing === "annual" ? "bg-white/10 text-white" : "text-white/30 hover:text-white/60"}`}
+        >
+          Annual
+          <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">2 months free</span>
+        </button>
+      </div>
+
       {/* Plan cards */}
       <div className="grid md:grid-cols-3 gap-4">
-        {PLANS.map(plan => {
+        {PLANS.map((plan) => {
           const Icon = plan.icon;
           const isCurrent = currentPlan === plan.key;
+          const planIndex = planOrder.indexOf(plan.key);
+          const isDowngrade = planIndex < currentPlanIndex;
+          const price = billing === "annual" ? plan.annualPrice : plan.monthlyPrice;
+
           return (
-            <div key={plan.key} className={`bg-slate-900 border rounded-2xl p-5 relative ${isCurrent ? "border-primary/40" : "border-white/5"}`}>
+            <div key={plan.key} className={`bg-slate-900 border rounded-2xl p-5 relative ${isCurrent ? "border-primary/40" : plan.popular ? "border-primary/20" : "border-white/5"}`}>
               {plan.popular && (
                 <span className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-full">
                   MOST POPULAR
                 </span>
               )}
-              <div className="flex items-center gap-2 mb-3">
+
+              <div className="flex items-center gap-2 mb-1">
                 <Icon className={`w-5 h-5 ${plan.color}`} />
                 <p className="text-white font-bold">{plan.name}</p>
                 {isCurrent && <span className="text-[10px] bg-primary/20 text-primary px-2 py-0.5 rounded-full font-semibold ml-auto">CURRENT</span>}
               </div>
-              <p className={`font-extrabold text-3xl ${plan.color}`}>
-                {plan.price}<span className="text-white/30 text-sm font-normal">{plan.period}</span>
+              <p className="text-white/30 text-xs mb-3">{plan.tagline}</p>
+
+              <p className={`font-extrabold text-3xl mb-1 ${plan.color}`}>
+                {price === 0 ? "$0" : `$${price}`}
+                <span className="text-white/30 text-sm font-normal">
+                  {price === 0 ? " forever" : billing === "annual" ? "/mo, billed annually" : "/month"}
+                </span>
               </p>
 
-              <div className="mt-4 space-y-1.5">
+              <div className="mt-4 space-y-1.5 mb-5">
                 {plan.features.map(f => (
                   <div key={f} className="flex items-start gap-2">
                     <Check className="w-3.5 h-3.5 text-emerald-400 mt-0.5 flex-shrink-0" />
                     <span className="text-white/60 text-xs">{f}</span>
                   </div>
                 ))}
-                {plan.missing.map(f => (
-                  <div key={f} className="flex items-start gap-2 opacity-30">
-                    <span className="w-3.5 text-center text-[10px] mt-0.5 flex-shrink-0">✕</span>
-                    <span className="text-white/40 text-xs line-through">{f}</span>
-                  </div>
-                ))}
               </div>
 
-              {!isCurrent && plan.key !== "free" && (
+              {isCurrent ? (
+                <div className="w-full py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold text-center">
+                  ✓ Active
+                </div>
+              ) : plan.key === "free" ? (
+                <div className="w-full py-2 rounded-xl bg-white/5 border border-white/5 text-white/20 text-xs font-semibold text-center">
+                  {isDowngrade ? "Downgrade via portal" : "Current"}
+                </div>
+              ) : (
                 <button
                   onClick={() => handleUpgrade(plan.key)}
                   disabled={!!upgradeLoading}
-                  className="w-full mt-5 py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary text-sm font-bold transition-all disabled:opacity-50 flex items-center justify-center gap-2">
-                  {upgradeLoading === plan.key ? "Loading…" : `Upgrade to ${plan.name}`}
+                  className="w-full py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary text-sm font-bold transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                >
+                  {upgradeLoading === plan.key ? <><Loader2 className="w-4 h-4 animate-spin" /> Loading…</> : isDowngrade ? `Switch to ${plan.name}` : `Upgrade to ${plan.name}`}
                 </button>
-              )}
-              {isCurrent && plan.key !== "free" && (
-                <div className="w-full mt-5 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold text-center">
-                  ✓ Active
-                </div>
               )}
             </div>
           );
         })}
       </div>
 
-      {/* Manage billing via Stripe Portal */}
+      {/* Billing portal */}
       {currentPlan !== "free" && (
         <div className="bg-slate-900 border border-white/5 rounded-2xl p-5 space-y-3">
           <p className="text-white font-bold">Payment & Billing History</p>
@@ -210,8 +257,6 @@ export default function Billing() {
           </button>
         </div>
       )}
-
-
     </div>
   );
 }

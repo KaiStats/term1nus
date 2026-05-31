@@ -26,7 +26,7 @@ const BUILT_IN_TEMPLATES = [
 ];
 
 export default function SettingsEmailTemplates({ user }) {
-  const isPro = user?.plan_tier === "pro" || user?.plan_tier === "agency";
+  const isPro = ["core", "pro", "agency"].includes(user?.plan_tier);
   const [expanded, setExpanded] = useState(null);
 
   return (

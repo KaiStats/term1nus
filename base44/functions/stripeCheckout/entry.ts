@@ -2,7 +2,10 @@ import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
 import Stripe from 'npm:stripe@14.21.0';
 
 const PRICE_IDS = {
-  pro: Deno.env.get("STRIPE_PRICE_PRO"),
+  core_monthly: Deno.env.get("STRIPE_PRICE_CORE_MONTHLY"),
+  core_annual: Deno.env.get("STRIPE_PRICE_CORE_ANNUAL"),
+  pro_monthly: Deno.env.get("STRIPE_PRICE_PRO_MONTHLY") || Deno.env.get("STRIPE_PRICE_PRO"),
+  pro_annual: Deno.env.get("STRIPE_PRICE_PRO_ANNUAL"),
   agency: Deno.env.get("STRIPE_PRICE_AGENCY"),
 };
 
@@ -12,10 +15,12 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    const { plan } = await req.json();
-    if (!plan || !['pro', 'agency'].includes(plan)) {
+    const { plan, billing } = await req.json();
+    const validPlans = ['core', 'pro', 'agency'];
+    if (!plan || !validPlans.includes(plan)) {
       return Response.json({ error: 'Invalid plan' }, { status: 400 });
     }
+    const isAnnual = billing === 'annual';
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY"));
 
@@ -31,12 +36,17 @@ Deno.serve(async (req) => {
       await base44.auth.updateMe({ stripe_customer_id: customerId });
     }
 
-    const priceId = PRICE_IDS[plan];
+    const MONTHLY_AMOUNTS = { core: 1200, pro: 2400, agency: 4900 };
+    const ANNUAL_AMOUNTS  = { core: 9600, pro: 19200, agency: 39200 }; // 2 months free
 
-    // If no price ID configured, use dynamic pricing
+    const priceKey = plan === 'agency' ? 'agency' : `${plan}_${isAnnual ? 'annual' : 'monthly'}`;
+    const priceId = PRICE_IDS[priceKey];
+    const unitAmount = isAnnual ? ANNUAL_AMOUNTS[plan] : MONTHLY_AMOUNTS[plan];
+    const interval = isAnnual ? 'year' : 'month';
+
     const lineItems = priceId
       ? [{ price: priceId, quantity: 1 }]
-      : [{ price_data: { currency: 'usd', product_data: { name: `Term1nus ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan` }, unit_amount: plan === 'pro' ? 1900 : 4900, recurring: { interval: 'month' } }, quantity: 1 }];
+      : [{ price_data: { currency: 'usd', product_data: { name: `Term1nus ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan (${isAnnual ? 'Annual' : 'Monthly'})` }, unit_amount: unitAmount, recurring: { interval } }, quantity: 1 }];
 
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
@@ -45,7 +55,7 @@ Deno.serve(async (req) => {
       line_items: lineItems,
       success_url: `${req.headers.get('origin') || 'https://app.terminus.ai'}/billing?success=true`,
       cancel_url: `${req.headers.get('origin') || 'https://app.terminus.ai'}/billing?cancelled=true`,
-      metadata: { base44_user_id: user.id, plan },
+      metadata: { base44_user_id: user.id, plan, billing: isAnnual ? 'annual' : 'monthly' },
     });
 
     return Response.json({ url: session.url });

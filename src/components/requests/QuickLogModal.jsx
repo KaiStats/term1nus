@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import {
   X, Loader2, CheckCircle2, DollarSign, Clock, Copy, Check,
-  Mic, MicOff, Upload, AlertTriangle, ChevronLeft, Shield
+  Mic, MicOff, Upload, AlertTriangle, ChevronLeft, Shield, MessageSquare
 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -25,6 +25,10 @@ export default function QuickLogModal({ onClose }) {
   const [copied, setCopied] = useState(false);
   const [showChangeOrderWizard, setShowChangeOrderWizard] = useState(false);
   const [showProtectedMoment, setShowProtectedMoment] = useState(false);
+  const [diplomatDraft, setDiplomatDraft] = useState(null);
+  const [draftLoading, setDraftLoading] = useState(false);
+  const [draftTone, setDraftTone] = useState("friendly");
+  const [draftCopied, setDraftCopied] = useState(false);
 
   // Voice
   const [recording, setRecording] = useState(false);
@@ -198,6 +202,37 @@ export default function QuickLogModal({ onClose }) {
       />
     );
   }
+
+  const handleDiplomatDraft = async (tone) => {
+    setDraftTone(tone);
+    setDraftLoading(true);
+    setDiplomatDraft(null);
+    try {
+      const res = await base44.functions.invoke("diplomatDraft", {
+        request_text: text,
+        reasoning: result?.reasoning,
+        snapshot_title: result?.scope_snapshot_title,
+        estimated_value: result?.estimated_value,
+        tone,
+      });
+      if (res.data?.error) {
+        setDiplomatDraft("__upgrade__");
+      } else {
+        setDiplomatDraft(res.data?.draft || "");
+      }
+    } catch (_) {
+      setDiplomatDraft("Could not generate draft. Try again.");
+    } finally {
+      setDraftLoading(false); }
+  };
+
+  const handleCopyDraft = () => {
+    if (diplomatDraft && diplomatDraft !== "__upgrade__") {
+      navigator.clipboard.writeText(diplomatDraft);
+      setDraftCopied(true);
+      setTimeout(() => setDraftCopied(false), 2000);
+    }
+  };
 
   const cfg = result ? (CLASSIFICATION_CONFIG[result.classification] || CLASSIFICATION_CONFIG.needs_review) : null;
   const canAnalyze = text.trim().length > 0;
@@ -400,6 +435,39 @@ export default function QuickLogModal({ onClose }) {
                 <p className="text-white/30 text-xs mb-1.5 font-medium">Your request</p>
                 <p className="text-white/60 text-sm leading-relaxed line-clamp-3">{text}</p>
               </div>
+
+              {/* AI Diplomat */}
+              {(result?.classification === "out_of_scope" || result?.classification === "needs_review") && (
+                <div className="bg-slate-800/60 border border-primary/20 rounded-xl p-3 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <MessageSquare className="w-4 h-4 text-primary flex-shrink-0" />
+                    <p className="text-white/80 text-sm font-semibold">AI Diplomat — draft your reply</p>
+                  </div>
+                  <div className="flex gap-1.5">
+                    {["friendly", "formal", "soft"].map(t => (
+                      <button key={t} onClick={() => handleDiplomatDraft(t)} disabled={draftLoading}
+                        className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-all disabled:opacity-40 ${draftTone === t && diplomatDraft ? "bg-primary/30 text-primary border border-primary/40" : "bg-white/5 text-white/40 hover:text-white/70 border border-white/10"}`}>
+                        {t}
+                      </button>
+                    ))}
+                    {draftLoading && <Loader2 className="w-4 h-4 text-primary animate-spin ml-1 mt-1" />}
+                  </div>
+                  {diplomatDraft === "__upgrade__" && (
+                    <p className="text-amber-400 text-xs">AI Diplomat is a <a href="/billing" className="underline font-semibold">Pro feature</a>. Upgrade to unlock.</p>
+                  )}
+                  {diplomatDraft && diplomatDraft !== "__upgrade__" && (
+                    <div className="relative">
+                      <pre className="bg-slate-900 rounded-xl p-3 text-white/60 text-xs leading-relaxed whitespace-pre-wrap font-sans max-h-40 overflow-y-auto">
+                        {diplomatDraft}
+                      </pre>
+                      <button onClick={handleCopyDraft}
+                        className="absolute top-2 right-2 p-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white/40 hover:text-white/70 transition-all">
+                        {draftCopied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
         </div>

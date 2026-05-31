@@ -36,6 +36,7 @@
       "type": "string",
       "enum": [
         "free",
+        "core",
         "pro",
         "agency"
       ],
@@ -49,30 +50,35 @@
     },
     "total_scope_snapshots": {
       "type": "number",
-      "default": 0,
-      "description": "Total scope snapshots created"
+      "default": 0
     },
     "total_change_orders": {
       "type": "number",
-      "default": 0,
-      "description": "Total change orders created"
+      "default": 0
     },
     "total_recovered": {
       "type": "number",
       "default": 0,
       "description": "Total amount recovered via change orders"
     },
-    "stripe_customer_id": {
+    "ai_classifications_this_month": {
+      "type": "number",
+      "default": 0,
+      "description": "AI classification calls used this billing month"
+    },
+    "ai_classifications_reset_date": {
       "type": "string",
-      "description": "Stripe customer ID"
+      "format": "date",
+      "description": "Date when the monthly AI counter resets"
+    },
+    "stripe_customer_id": {
+      "type": "string"
     },
     "stripe_subscription_id": {
-      "type": "string",
-      "description": "Stripe subscription ID"
+      "type": "string"
     },
     "stripe_subscription_status": {
-      "type": "string",
-      "description": "Stripe subscription status"
+      "type": "string"
     },
     "stripe_connected": {
       "type": "boolean",
