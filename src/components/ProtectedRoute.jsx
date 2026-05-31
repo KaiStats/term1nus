@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useAuth } from '@/lib/AuthContext';
+import { base44 } from '@/api/base44Client';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
 const DefaultFallback = () => (
@@ -26,11 +27,13 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     }
-    return unauthenticatedElement;
+    base44.auth.redirectToLogin(window.location.href);
+    return null;
   }
 
   if (!isAuthenticated) {
-    return unauthenticatedElement;
+    base44.auth.redirectToLogin(window.location.href);
+    return null;
   }
 
   return <Outlet />;

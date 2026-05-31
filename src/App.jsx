@@ -25,6 +25,7 @@ import Analytics from './pages/Analytics';
 
 // Layout
 import AppLayout from './components/layout/AppLayout';
+import ProtectedRoute from './components/ProtectedRoute';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -41,8 +42,7 @@ const AuthenticatedApp = () => {
     if (authError.type === 'user_not_registered') {
       return <UserNotRegisteredError />;
     } else if (authError.type === 'auth_required') {
-      navigateToLogin();
-      return null;
+      // Don't redirect — let the router handle it so "/" shows the Landing page
     }
   }
 
@@ -51,6 +51,8 @@ const AuthenticatedApp = () => {
       {/* Public */}
       <Route path="/" element={<Landing />} />
 
+      {/* Protected routes */}
+      <Route element={<ProtectedRoute unauthenticatedElement={null} />}>
       {/* Onboarding (no sidebar) */}
       <Route path="/onboarding" element={<Onboarding />} />
 
@@ -68,6 +70,7 @@ const AuthenticatedApp = () => {
         <Route path="/settings/analytics" element={<Analytics />} />
         <Route path="/billing" element={<Billing />} />
       </Route>
+      </Route>{/* end ProtectedRoute */}
 
       <Route path="*" element={<PageNotFound />} />
     </Routes>
