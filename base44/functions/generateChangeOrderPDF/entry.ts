@@ -13,8 +13,8 @@ Deno.serve(async (req) => {
     let cos;
     try {
       cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
-    } catch (err) {
-      return Response.json({ error: 'Failed to fetch change order', detail: err.message }, { status: 500 });
+    } catch (_) {
+      return Response.json({ error: 'Change order not found' }, { status: 404 });
     }
     
     const co = cos[0];
