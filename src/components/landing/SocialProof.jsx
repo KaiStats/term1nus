@@ -64,10 +64,10 @@ export default function SocialProof() {
         <div className="text-center space-y-4">
           <p className="text-primary font-semibold text-sm uppercase tracking-widest">Real results</p>
           <h2 className="text-4xl md:text-5xl font-black text-white">
-            Freelancers are getting paid
+            Scope security pays for itself.
           </h2>
           <p className="text-white/50 text-lg">
-            Average Term1nus user recovers <span className="text-white font-bold">$4,200/year</span>. Here's what that looks like.
+            Average user recovers <span className="text-white font-bold">$4,200/year</span> — that's real work they used to do for free.
           </p>
         </div>
 

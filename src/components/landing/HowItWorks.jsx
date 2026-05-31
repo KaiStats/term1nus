@@ -37,12 +37,12 @@ export default function HowItWorks() {
     <section id="how-it-works" className="py-28 px-4 bg-gradient-to-b from-slate-900/40 to-transparent">
       <div className="max-w-5xl mx-auto space-y-16">
         <div className="text-center space-y-4">
-          <p className="text-primary font-semibold text-sm uppercase tracking-widest">The system</p>
+          <p className="text-primary font-semibold text-sm uppercase tracking-widest">How it works</p>
           <h2 className="text-4xl md:text-5xl font-black text-white">
-            Prevention beats negotiation
+            Your scope gets teeth.
           </h2>
           <p className="text-white/50 text-lg max-w-xl mx-auto">
-            Four steps. Both parties have proof. No arguments. No resentment.
+            Four steps. Signed records. AI enforcement. No arguments. No resentment.
           </p>
         </div>
 

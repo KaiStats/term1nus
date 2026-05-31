@@ -16,8 +16,9 @@ export default function Footer() {
               <span className="text-white font-extrabold text-lg tracking-tight">Term1nus</span>
             </div>
             <p className="text-white/30 text-sm leading-relaxed max-w-xs">
-              Scope protection for freelancers who are done giving work away for free.
+              Scope security for freelancers. Client-signed records, AI enforcement, zero awkward conversations.
             </p>
+            <p className="text-white/15 text-xs font-semibold uppercase tracking-widest">Never work for free again. With receipts.</p>
             <div className="flex items-center gap-3">
               <a href="https://twitter.com/term1nus" target="_blank" rel="noreferrer"
                 className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/30 hover:text-white/70 transition-all">

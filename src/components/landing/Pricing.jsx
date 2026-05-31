@@ -5,32 +5,54 @@ import { base44 } from "@/api/base44Client";
 const plans = [
   {
     name: "Free",
-    tagline: "Try it on one project",
+    tagline: "Dip your toes in",
     price: "$0",
     period: "forever",
+    badge: null,
     features: [
-      "1 active project",
+      "2 active projects",
       "1 Scope Snapshot per project",
-      "Basic change orders",
+      "10 AI classifications/month",
+      "Basic change order generator",
       "Email notifications",
     ],
     cta: "Start free",
     popular: false,
   },
   {
-    name: "Pro",
-    tagline: "For freelancers who are serious",
-    price: "$19",
+    name: "Core",
+    tagline: "For growing freelancers",
+    price: "$12",
     period: "/month",
+    badge: null,
     features: [
       "Unlimited projects",
       "Unlimited Scope Snapshots",
+      "50 AI classifications/month",
       "Digital client signatures",
-      "AI request classification",
       "Voice & screenshot logging",
-      "Advanced email templates",
-      "CSV export & analytics",
+      "PDF change orders + invoices",
+      "Email templates library",
+      "CSV export",
+    ],
+    cta: "Start 14-day free trial",
+    popular: false,
+  },
+  {
+    name: "Pro",
+    tagline: "For freelancers who mean business",
+    price: "$24",
+    period: "/month",
+    badge: "Most Popular",
+    features: [
+      "Everything in Core",
+      "Unlimited AI classifications",
+      "Stripe online payment (Pay Now)",
+      "AI Diplomat reply drafts",
+      "Advanced automation sequences",
+      "Analytics & Creep Dashboard",
       "Priority support",
+      "Annual discount available",
     ],
     cta: "Start 14-day free trial",
     popular: true,
@@ -53,14 +75,14 @@ export default function Pricing() {
         <div className="text-center space-y-4">
           <p className="text-primary font-semibold text-sm uppercase tracking-widest">Pricing</p>
           <h2 className="text-4xl md:text-5xl font-black text-white">
-            Simple, honest pricing
+            Pay $24. Recover thousands.
           </h2>
           <p className="text-white/50 text-lg">
-            Pro users typically recover their subscription cost in a single project.
+            Pro users recover their first <span className="text-white font-bold">$500+ in the first month.</span> The math is obvious.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-5 max-w-4xl mx-auto">
           {plans.map((plan) => (
             <div
               key={plan.name}
@@ -70,10 +92,10 @@ export default function Pricing() {
                   : "bg-slate-900/60 border border-white/8"
               }`}
             >
-              {plan.popular && (
+              {plan.badge && (
                 <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-primary px-4 py-1 rounded-full text-xs font-bold text-white shadow-lg shadow-primary/40">
                   <Zap className="w-3 h-3" />
-                  Most Popular
+                  {plan.badge}
                 </div>
               )}
 
@@ -113,16 +135,19 @@ export default function Pricing() {
         </div>
 
         {/* Bottom CTA */}
-        <div className="text-center space-y-4 pt-4">
-          <p className="text-white/40 text-sm">
-            No credit card required to start. Cancel anytime.
-          </p>
+        <div className="text-center space-y-5 pt-4">
+          <div className="inline-flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl px-6 py-3">
+            <span className="text-emerald-400 text-sm font-semibold">🎉 Annual plan saves 2 months</span>
+            <span className="text-white/30 text-sm">·</span>
+            <span className="text-white/50 text-sm">Refer a friend, get 2 months free</span>
+          </div>
+          <p className="text-white/30 text-sm">No credit card required to start. Cancel anytime.</p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <button
               onClick={handleCTA}
               className="px-7 py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-white font-semibold text-sm transition-all cursor-pointer"
             >
-              Start free (1 project)
+              Start free — 2 projects
             </button>
             <a
               href="mailto:hello@term1nus.com?subject=Demo Request"
