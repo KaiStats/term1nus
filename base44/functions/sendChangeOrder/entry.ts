@@ -62,19 +62,11 @@ Deno.serve(async (req) => {
 
     const sentDateStr = new Date(sentAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 
-    // Send follow-up 1 (day 5)
+    // Send one confirmation to the freelancer noting follow-ups will come via the changeOrderFollowup automation
     await base44.integrations.Core.SendEmail({
       to: user.email,
-      subject: `Reminder: Follow up on change order sent to ${clientName}`,
-      body: `Hi ${user.full_name || 'there'},\n\nJust a reminder — you sent a change order to ${clientName} on ${sentDateStr} for $${(co.amount || co.additional_amount || 0).toLocaleString()}.\n\nNo response yet. Consider sending them a quick nudge:\n\n"Hi ${clientName}, just checking in on the change order I sent on ${sentDateStr}. Let me know if you have any questions!"\n\nYou can view and manage it in Term1nus.\n\n— Term1nus`,
-      from_name: 'Term1nus',
-    });
-
-    // Send follow-up 2 (day 12)
-    await base44.integrations.Core.SendEmail({
-      to: user.email,
-      subject: `Final reminder: Change order to ${clientName} still pending`,
-      body: `Hi ${user.full_name || 'there'},\n\nIt's been 12 days since you sent a change order to ${clientName} for $${(co.amount || co.additional_amount || 0).toLocaleString()}.\n\nThis is your second reminder. If you haven't heard back, consider following up directly or marking this as expired in Term1nus.\n\n"Hi ${clientName}, I wanted to follow up one more time on the change order from ${sentDateStr}. Please let me know how you'd like to proceed."\n\n— Term1nus`,
+      subject: `✅ Change order sent to ${clientName}`,
+      body: `Hi ${user.full_name || 'there'},\n\nYour change order for $${(co.amount || co.additional_amount || 0).toLocaleString()} was sent to ${clientName} on ${sentDateStr}.\n\nYou'll receive follow-up reminders at day 5 and day 12 if they haven't responded. You can also log in to Term1nus to track status and send a manual reminder.\n\n— Term1nus`,
       from_name: 'Term1nus',
     });
 

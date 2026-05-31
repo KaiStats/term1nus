@@ -43,7 +43,7 @@ export default function ScopeSnapshotDetail() {
 
   const clientEmail = client?.email || "";
   const emailSubject = `Project Scope — Let's make sure we're on the same page`;
-  const emailBody = `Hi ${client?.name || "Client"},\n\nAttached is the scope snapshot for ${project?.name || "our project"}. This outlines exactly what's included and what's not included.\n\nPlease review and let me know if you have any questions.\n\nBest,\n[Your name]`;
+  const emailBody = `Hi ${client?.name || "Client"},\n\nAttached is the scope snapshot for ${project?.name || "our project"}. This outlines exactly what's included and what's not included.\n\n${snapshot?.pdf_url ? `View / download the scope document here:\n${snapshot.pdf_url}\n\n` : ""}Please review and let me know if you have any questions.\n\nBest,\n[Your name]`;
 
   const handleSend = async () => {
     if (!clientEmail) { setSendError("No client email on file."); return; }

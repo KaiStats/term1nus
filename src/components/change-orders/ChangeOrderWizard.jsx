@@ -192,11 +192,11 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
     }
   };
 
-  const handleOpenMailClient = () => {
+  const handleOpenMailClient = async () => {
     if (!savedCO) return;
     const mailto = `mailto:${client?.email || ""}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
     window.open(mailto, "_blank");
-    base44.entities.ChangeOrder.update(savedCO.id, { status: "sent", sent_at: new Date().toISOString() });
+    await base44.entities.ChangeOrder.update(savedCO.id, { status: "sent", sent_at: new Date().toISOString() });
     setDone(true);
     onCreated?.();
   };

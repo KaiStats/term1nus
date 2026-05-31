@@ -15,6 +15,8 @@ export default function SnapshotReminderBanner({ snapshots, projects, clients })
   const clientMap = Object.fromEntries((clients || []).map(c => [c.id, c]));
 
   const stale = (snapshots || []).filter(s => {
+    // Only show reminder if snapshot was actually sent to client (not still a draft)
+    if (!s.client_signature_requested) return false;
     if (s.client_acknowledged || dismissed.has(s.id) || sent.has(s.id)) return false;
     if (!s.created_date) return false;
     return differenceInDays(new Date(), new Date(s.created_date)) >= 3;
