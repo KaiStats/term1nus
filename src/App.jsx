@@ -8,6 +8,8 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 
 // Public pages
 import Landing from './pages/Landing';
+import About from './pages/About';
+import Contact from './pages/Contact';
 
 // Auth pages
 import Onboarding from './pages/Onboarding';
@@ -50,6 +52,8 @@ const AuthenticatedApp = () => {
     <Routes>
       {/* Public */}
       <Route path="/" element={<Landing />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/contact" element={<Contact />} />
 
       {/* Protected routes */}
       <Route element={<ProtectedRoute unauthenticatedElement={null} />}>

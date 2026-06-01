@@ -125,7 +125,7 @@ export default function Footer() {
                 letterSpacing: "0.16em", textTransform: "uppercase",
                 color: "#3a3a3c", marginBottom: 18,
               }}>Company</h5>
-              {[["#", "Terms"], ["#", "Privacy"], ["mailto:hello@term1nus.com", "Contact"]].map(([href, label]) => (
+              {[["#", "Terms"], ["#", "Privacy"], ["/about", "About"], ["/contact", "Contact"]].map(([href, label]) => (
                 <a key={label} href={href} style={{
                   display: "block", marginBottom: 12, fontSize: "0.92rem",
                   color: "#5a5a5e", textDecoration: "none", fontWeight: 300,
