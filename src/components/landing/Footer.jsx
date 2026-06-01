@@ -1,66 +1,74 @@
 import React from "react";
-import { Shield, Twitter, Linkedin, Mail } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+
+const S = { wrap: { maxWidth: 1140, margin: "0 auto", padding: "0 28px" } };
 
 export default function Footer() {
   return (
-    <footer className="border-t border-white/5 px-6 py-16">
-      <div className="max-w-5xl mx-auto">
-        <div className="grid md:grid-cols-4 gap-10 mb-12">
-          {/* Brand */}
-          <div className="md:col-span-2 space-y-4">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary to-primary/60 flex items-center justify-center">
-                <Shield className="w-4 h-4 text-white" />
-              </div>
-              <span className="text-white font-extrabold text-lg tracking-tight">Term1nus</span>
-            </div>
-            <p className="text-white/30 text-sm leading-relaxed max-w-xs">
-              Scope security for freelancers. Client-signed records, AI enforcement, zero awkward conversations.
+    <>
+      {/* CTA Band */}
+      <div style={{ background: "#d8431f", borderTop: "2px solid #11100c", borderBottom: "2px solid #11100c", textAlign: "center" }}>
+        <section style={{ padding: "96px 0" }}>
+          <div style={S.wrap}>
+            <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(2.2rem, 5vw, 3.6rem)", fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.02, color: "#fff", marginBottom: 14 }}>
+              Stop doing free work.<br />Start sending receipts.
+            </h2>
+            <p style={{ fontFamily: "'Spline Sans', sans-serif", color: "#ffe6df", fontSize: "1.15rem", marginBottom: 30, lineHeight: 1.55 }}>
+              Scope it once. Let the AI hold the line. Invoice the rest.
             </p>
-            <p className="text-white/15 text-xs font-semibold uppercase tracking-widest">Never work for free again. With receipts.</p>
-            <div className="flex items-center gap-3">
-              <a href="https://twitter.com/term1nus" target="_blank" rel="noreferrer"
-                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/30 hover:text-white/70 transition-all">
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a href="https://linkedin.com/company/term1nus" target="_blank" rel="noreferrer"
-                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/30 hover:text-white/70 transition-all">
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <a href="mailto:hello@term1nus.com"
-                className="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 flex items-center justify-center text-white/30 hover:text-white/70 transition-all">
-                <Mail className="w-4 h-4" />
-              </a>
-            </div>
+            <button onClick={() => base44.auth.redirectToLogin("/dashboard")}
+              style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "16px 30px", fontSize: "1.02rem", fontWeight: 600, fontFamily: "'Spline Sans', sans-serif", cursor: "pointer", border: "2px solid #11100c", background: "#d6ff2e", color: "#11100c", boxShadow: "5px 5px 0 #11100c", transition: "transform 0.12s, box-shadow 0.12s" }}
+              onMouseEnter={e => { e.currentTarget.style.transform = "translate(-2px,-2px)"; e.currentTarget.style.boxShadow = "7px 7px 0 #11100c"; }}
+              onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "5px 5px 0 #11100c"; }}>
+              Get started free — no card
+            </button>
           </div>
-
-          {/* Product */}
-          <div className="space-y-4">
-            <p className="text-white/60 font-semibold text-xs uppercase tracking-wider">Product</p>
-            <div className="space-y-3">
-              <a href="#pricing" className="block text-white/35 hover:text-white/70 text-sm transition-colors">Pricing</a>
-              <button onClick={() => base44.auth.redirectToLogin()} className="block text-white/35 hover:text-white/70 text-sm transition-colors cursor-pointer text-left">Sign in</button>
-              <button onClick={() => base44.auth.redirectToLogin("/dashboard")} className="block text-white/35 hover:text-white/70 text-sm transition-colors cursor-pointer text-left">Sign up free</button>
-            </div>
-          </div>
-
-          {/* Legal */}
-          <div className="space-y-4">
-            <p className="text-white/60 font-semibold text-xs uppercase tracking-wider">Company</p>
-            <div className="space-y-3">
-              <a href="#" className="block text-white/35 hover:text-white/70 text-sm transition-colors">Terms</a>
-              <a href="#" className="block text-white/35 hover:text-white/70 text-sm transition-colors">Privacy</a>
-              <a href="mailto:hello@term1nus.com" className="block text-white/35 hover:text-white/70 text-sm transition-colors">Contact</a>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 border-t border-white/5">
-          <p className="text-white/20 text-xs">© {new Date().getFullYear()} Term1nus. All rights reserved.</p>
-          <p className="text-white/15 text-xs">Built for freelancers who value their work.</p>
-        </div>
+        </section>
       </div>
-    </footer>
+
+      {/* Footer */}
+      <footer style={{ background: "#11100c", color: "#bdb8a8", padding: "60px 0 36px" }}>
+        <div style={S.wrap}>
+          <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr", gap: 36, paddingBottom: 40, borderBottom: "1px solid #34322b" }} className="foot-grid-responsive">
+            <div>
+              <a href="/" style={{ fontFamily: "'Fraunces', serif", fontWeight: 900, fontSize: "1.5rem", letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 8, color: "#f4efe3", textDecoration: "none" }}>
+                Term1nus
+                <span style={{ width: 11, height: 11, background: "#d8431f", borderRadius: "50%", display: "inline-block" }} />
+              </a>
+              <p style={{ margin: "16px 0 10px", maxWidth: "34ch", fontSize: "0.92rem", fontFamily: "'Spline Sans', sans-serif", color: "#bdb8a8", lineHeight: 1.55 }}>
+                Scope protection for freelancers. Client-acknowledged records, AI enforcement, zero awkward conversations.
+              </p>
+              <p style={{ fontFamily: "'Fraunces', serif", color: "#f4efe3", fontStyle: "italic", fontSize: "1.05rem" }}>Never work for free again. With receipts.</p>
+            </div>
+            <div>
+              <h5 style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#8e897a", marginBottom: 16 }}>Product</h5>
+              {[["#how", "How it works"], ["#pricing", "Pricing"]].map(([href, label]) => (
+                <a key={label} href={href} style={{ display: "block", marginBottom: 10, fontSize: "0.92rem", color: "#bdb8a8", textDecoration: "none" }}
+                  onMouseEnter={e => e.currentTarget.style.color = "#d6ff2e"}
+                  onMouseLeave={e => e.currentTarget.style.color = "#bdb8a8"}>{label}</a>
+              ))}
+              <button onClick={() => base44.auth.redirectToLogin()} style={{ display: "block", marginBottom: 10, fontSize: "0.92rem", color: "#bdb8a8", background: "none", border: "none", cursor: "pointer", padding: 0, fontFamily: "'Spline Sans', sans-serif" }}
+                onMouseEnter={e => e.currentTarget.style.color = "#d6ff2e"}
+                onMouseLeave={e => e.currentTarget.style.color = "#bdb8a8"}>Sign in</button>
+              <button onClick={() => base44.auth.redirectToLogin("/dashboard")} style={{ display: "block", marginBottom: 10, fontSize: "0.92rem", color: "#bdb8a8", background: "none", border: "none", cursor: "pointer", padding: 0, fontFamily: "'Spline Sans', sans-serif" }}
+                onMouseEnter={e => e.currentTarget.style.color = "#d6ff2e"}
+                onMouseLeave={e => e.currentTarget.style.color = "#bdb8a8"}>Sign up free</button>
+            </div>
+            <div>
+              <h5 style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.7rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#8e897a", marginBottom: 16 }}>Company</h5>
+              {[["#", "Terms"], ["#", "Privacy"], ["mailto:hello@term1nus.com", "Contact"]].map(([href, label]) => (
+                <a key={label} href={href} style={{ display: "block", marginBottom: 10, fontSize: "0.92rem", color: "#bdb8a8", textDecoration: "none" }}
+                  onMouseEnter={e => e.currentTarget.style.color = "#d6ff2e"}
+                  onMouseLeave={e => e.currentTarget.style.color = "#bdb8a8"}>{label}</a>
+              ))}
+            </div>
+          </div>
+          <div style={{ paddingTop: 24, fontSize: "0.82rem", color: "#8e897a", fontFamily: "'Spline Sans', sans-serif" }}>
+            © {new Date().getFullYear()} Term1nus. All rights reserved.
+          </div>
+        </div>
+        <style>{`@media(max-width:680px){.foot-grid-responsive{grid-template-columns:1fr !important;gap:26px !important}}`}</style>
+      </footer>
+    </>
   );
 }
