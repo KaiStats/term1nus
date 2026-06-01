@@ -204,7 +204,7 @@ export default function Invoices() {
                     {inv.status}
                   </span>
                   <p className="text-white/30 text-xs hidden md:block">
-                    {inv.due_date ? format(new Date(inv.due_date), "MMM d, yy") : "—"}
+                    {inv.due_date && !isNaN(new Date(inv.due_date)) ? format(new Date(inv.due_date), "MMM d, yy") : "—"}
                   </p>
                 </div>
               );

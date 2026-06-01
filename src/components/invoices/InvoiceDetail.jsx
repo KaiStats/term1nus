@@ -110,13 +110,13 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
             <div className="bg-slate-800/60 rounded-xl p-4">
               <p className="text-white/30 text-xs font-medium mb-1.5">Details</p>
               <p className="text-white font-semibold text-sm">{project?.name || "—"}</p>
-              {invoice.due_date && (
+              {invoice.due_date && !isNaN(new Date(invoice.due_date)) && (
                 <p className="text-white/40 text-xs mt-0.5">Due {format(new Date(invoice.due_date), "MMM d, yyyy")}</p>
               )}
-              {invoice.paid_date && (
+              {invoice.paid_date && !isNaN(new Date(invoice.paid_date)) && (
                 <p className="text-emerald-400 text-xs mt-0.5">Paid {format(new Date(invoice.paid_date), "MMM d, yyyy")}</p>
               )}
-              {invoice.created_date && (
+              {invoice.created_date && !isNaN(new Date(invoice.created_date)) && (
                 <p className="text-white/25 text-xs mt-0.5">Issued {format(new Date(invoice.created_date), "MMM d, yyyy")}</p>
               )}
             </div>

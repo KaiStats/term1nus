@@ -133,7 +133,7 @@ export default function ChangeOrders() {
                     {co.order_number && <span className="text-white/25 text-xs">{co.order_number}</span>}
                   </div>
                   {project && <p className="text-primary/50 text-xs mt-0.5">{project.name}</p>}
-                  {co.created_date && (
+                  {co.created_date && !isNaN(new Date(co.created_date)) && (
                     <p className="text-white/20 text-xs mt-0.5">{format(new Date(co.created_date), "MMM d, yyyy")}</p>
                   )}
                 </div>
@@ -163,8 +163,8 @@ export default function ChangeOrders() {
           co={selectedCO}
           project={projectMap[selectedCO.project_id]}
           onClose={() => setSelectedCO(null)}
-          onUpdated={(updated) => {
-            if (updated) setSelectedCO(prev => ({ ...prev, ...updated }));
+          onUpdated={() => {
+            setSelectedCO(null);
             qc.invalidateQueries({ queryKey: ["all-change-orders"] });
           }}
         />

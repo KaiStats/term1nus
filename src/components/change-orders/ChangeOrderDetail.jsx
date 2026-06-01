@@ -119,9 +119,9 @@ export default function ChangeOrderDetail({ co, project, client, onClose, onUpda
           <div className="flex flex-wrap gap-3 text-xs text-white/30">
             {project && <span className="bg-white/5 px-2.5 py-1 rounded-full">{project.name}</span>}
             {client && <span>{client.name}</span>}
-            {co.created_date && <span>{format(new Date(co.created_date), "MMM d, yyyy")}</span>}
-            {co.sent_at && <span className="text-blue-400">Sent {format(new Date(co.sent_at), "MMM d")}</span>}
-            {co.approved_at && <span className="text-emerald-400">Approved {format(new Date(co.approved_at), "MMM d")}</span>}
+            {co.created_date && !isNaN(new Date(co.created_date)) && <span>{format(new Date(co.created_date), "MMM d, yyyy")}</span>}
+            {co.sent_at && !isNaN(new Date(co.sent_at)) && <span className="text-blue-400">Sent {format(new Date(co.sent_at), "MMM d")}</span>}
+            {co.approved_at && !isNaN(new Date(co.approved_at)) && <span className="text-emerald-400">Approved {format(new Date(co.approved_at), "MMM d")}</span>}
           </div>
 
           {/* Line items */}
