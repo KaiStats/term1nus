@@ -10,8 +10,8 @@ export default function Footer() {
   return (
     <>
       {/* CTA Band */}
-      <div style={{ textAlign: "center", borderTop: "1px solid #26303d", background: "linear-gradient(180deg,#121821,#0e1216)", position: "relative", zIndex: 1 }}>
-        <div style={{ position: "absolute", inset: 0, opacity: 0.05, backgroundImage: "linear-gradient(45deg,#f2ede1 25%,transparent 25%,transparent 75%,#f2ede1 75%),linear-gradient(45deg,#f2ede1 25%,transparent 25%,transparent 75%,#f2ede1 75%)", backgroundSize: "80px 80px", backgroundPosition: "0 0,40px 40px" }} />
+      <div style={{ textAlign: "center", borderTop: "1px solid #26303d", background: "linear-gradient(180deg,#121821,#0e1216)", position: "relative", zIndex: 1, overflow: "hidden" }}>
+        <div style={{ position: "absolute", inset: 0, opacity: 0.05, backgroundImage: "linear-gradient(45deg,#f2ede1 25%,transparent 25%,transparent 75%,#f2ede1 75%),linear-gradient(45deg,#f2ede1 25%,transparent 25%,transparent 75%,#f2ede1 75%)", backgroundSize: "80px 80px", backgroundPosition: "0 0,40px 40px", zIndex: 0 }} />
         <section style={{ padding: "108px 0", position: "relative", zIndex: 1 }}>
           <div style={W}>
             <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(2.2rem, 5vw, 3.6rem)", fontWeight: 500, letterSpacing: "-0.015em", lineHeight: 1.05, color: "#f2ede1", marginBottom: 16 }}>

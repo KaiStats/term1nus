@@ -12,8 +12,11 @@ Deno.serve(async (req) => {
     const hourlyRate = user.hourly_rate || 100;
 
     // --- Monthly AI classification limit enforcement ---
+    // Normalize plan tier — backend stores core/pro/agency; aliases knight→core, queen→pro for safety
+    const PLAN_ALIASES = { knight: 'core', queen: 'pro', pawn: 'free' };
     const PLAN_LIMITS = { free: 10, core: 50, pro: Infinity, agency: Infinity };
-    const userPlan = user.plan_tier || 'free';
+    const rawPlan = user.plan_tier || 'free';
+    const userPlan = PLAN_ALIASES[rawPlan] || rawPlan;
     const limit = PLAN_LIMITS[userPlan] ?? 10;
 
     if (limit !== Infinity) {

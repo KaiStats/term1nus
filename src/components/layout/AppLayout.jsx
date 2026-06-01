@@ -180,19 +180,19 @@ export default function AppLayout() {
       </div>
 
       {/* Mobile bottom nav — safe area insets for iPhone notch */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-sm border-t border-white/5 z-40 flex items-center justify-around px-2 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
-        {NAV_ITEMS.slice(0, 5).map(({ label, icon: Icon, path }) => {
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-sm border-t border-white/5 z-40 flex items-center justify-around px-1 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]">
+        {NAV_ITEMS.map(({ label, icon: Icon, path }) => {
           const active = location.pathname === path;
           return (
             <Link
               key={path}
               to={path}
-              className={`flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl transition-colors min-w-[44px] min-h-[44px] justify-center ${
+              className={`flex flex-col items-center gap-0.5 px-1.5 py-1.5 rounded-xl transition-colors min-w-[40px] min-h-[44px] justify-center ${
                 active ? "text-primary" : "text-white/30 hover:text-white/60"
               }`}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium">{label}</span>
+              <Icon className="w-4 h-4" />
+              <span className="text-[9px] font-medium leading-tight">{label.split(" ")[0]}</span>
             </Link>
           );
         })}

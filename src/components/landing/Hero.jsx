@@ -14,11 +14,7 @@ export default function Hero() {
   const btnGhost = { display: "inline-flex", alignItems: "center", justifyContent: "center", padding: "17px 34px", fontSize: "1.03rem", fontWeight: 500, fontFamily: "'Outfit', sans-serif", cursor: "pointer", borderRadius: 2, border: "1px solid #26303d", background: "transparent", color: "#f2ede1", textDecoration: "none", transition: "all 0.2s ease" };
 
   return (
-    <div style={{ background: "#0e1216", overflow: "hidden", position: "relative" }}>
-      {/* Atmosphere */}
-      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 0, background: "radial-gradient(900px 500px at 78% -5%, rgba(201,165,92,0.10), transparent 60%), radial-gradient(700px 600px at 5% 100%, rgba(58,74,63,0.22), transparent 55%)" }} />
-      {/* Grain */}
-      <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 9999, opacity: 0.03, backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")` }} />
+    <div style={{ background: "#0e1216", position: "relative", zIndex: 1 }}>
 
       <header style={{ padding: "96px 0 0", position: "relative", zIndex: 1 }}>
         <div style={W}>
@@ -96,25 +92,39 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Ticker */}
+        {/* Ticker — fixed: no JSX in array, proper dot color, overflow contained */}
         <div style={{ borderTop: "1px solid #26303d", borderBottom: "1px solid #26303d", background: "#121821", overflow: "hidden", whiteSpace: "nowrap", marginTop: 64, position: "relative", zIndex: 1 }}>
           <div style={{ display: "inline-block", padding: "13px 0", animation: "tScroll 32s linear infinite" }}>
             {[
-              <span key="a1">Agree it <b style={{ color: "#e0c489", fontWeight: 400 }}>once</b></span>, "◆",
-              <span key="a2">AI flags <b style={{ color: "#e0c489", fontWeight: 400 }}>every</b> extra</span>, "◆",
-              <span key="a3">Don't argue — <b style={{ color: "#e0c489", fontWeight: 400 }}>invoice</b></span>, "◆",
-              "Signed before you start", "◆",
-              <span key="a4">No more free <b style={{ color: "#e0c489", fontWeight: 400 }}>small things</b></span>, "◆",
-              "Same page, both sides", "◆",
-              <span key="b1">Agree it <b style={{ color: "#e0c489", fontWeight: 400 }}>once</b></span>, "◆",
-              <span key="b2">AI flags <b style={{ color: "#e0c489", fontWeight: 400 }}>every</b> extra</span>, "◆",
-              <span key="b3">Don't argue — <b style={{ color: "#e0c489", fontWeight: 400 }}>invoice</b></span>, "◆",
-              "Signed before you start", "◆",
-              <span key="b4">No more free <b style={{ color: "#e0c489", fontWeight: 400 }}>small things</b></span>, "◆",
-              "Same page, both sides", "◆",
-            ].map((t, i) => (
-              <span key={i} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.72rem", letterSpacing: "0.16em", textTransform: "uppercase", margin: "0 24px", color: t === "◆" ? "#26303d" : "#8b96a5" }}>
-                {t}
+              { text: "Agree it", bold: "once", dot: false },
+              { dot: true },
+              { text: "AI flags", bold: "every extra", dot: false },
+              { dot: true },
+              { text: "Don't argue —", bold: "invoice", dot: false },
+              { dot: true },
+              { text: "Signed before you start", dot: false },
+              { dot: true },
+              { text: "No more free", bold: "small things", dot: false },
+              { dot: true },
+              { text: "Same page, both sides", dot: false },
+              { dot: true },
+              { text: "Agree it", bold: "once", dot: false },
+              { dot: true },
+              { text: "AI flags", bold: "every extra", dot: false },
+              { dot: true },
+              { text: "Don't argue —", bold: "invoice", dot: false },
+              { dot: true },
+              { text: "Signed before you start", dot: false },
+              { dot: true },
+              { text: "No more free", bold: "small things", dot: false },
+              { dot: true },
+              { text: "Same page, both sides", dot: false },
+              { dot: true },
+            ].map((item, i) => (
+              <span key={i} style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.72rem", letterSpacing: "0.16em", textTransform: "uppercase", margin: "0 24px", color: item.dot ? "#3a4a5a" : "#8b96a5" }}>
+                {item.dot ? "◆" : item.bold
+                  ? <>{item.text} <b style={{ color: "#e0c489", fontWeight: 400 }}>{item.bold}</b></>
+                  : item.text}
               </span>
             ))}
           </div>

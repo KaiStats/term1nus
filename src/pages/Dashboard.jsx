@@ -36,6 +36,13 @@ export default function Dashboard() {
     queryFn: () => base44.auth.me(),
   });
 
+  // Redirect to onboarding if not completed
+  React.useEffect(() => {
+    if (user && !user.onboarding_complete) {
+      window.location.href = "/onboarding";
+    }
+  }, [user]);
+
   const { data: projects, isLoading: loadingProjects, refetch: refetchProjects } = useQuery({
     queryKey: ["projects"],
     queryFn: () => base44.entities.Project.list("-created_date", 100),
