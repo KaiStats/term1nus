@@ -72,8 +72,9 @@ Deno.serve(async (req) => {
 
     // Right meta
     const today = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    // Append T00:00:00 to prevent UTC offset shifting the date by one day
     const dueDate = inv.due_date
-      ? new Date(inv.due_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+      ? new Date(inv.due_date + 'T00:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
       : 'Net 30';
     let ry = 110;
     [['Invoice Date', today], ['Due Date', dueDate], ['Project', project?.name || 'N/A']].forEach(([label, val]) => {

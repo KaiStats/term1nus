@@ -8,14 +8,16 @@ Deno.serve(async (req) => {
     const now = new Date();
 
     const allCOs = await base44.asServiceRole.entities.ChangeOrder.list('-created_date', 500);
-    const sentCOs = allCOs.filter(co => co.status === 'sent' && co.sent_at);
+    const sentCOs = allCOs.filter(co => co.status === 'sent' && co.sent_at && !isNaN(new Date(co.sent_at)));
 
     let processed = 0;
     let followUpsSent = 0;
     let expired = 0;
 
     for (const co of sentCOs) {
-      const daysSinceSent = Math.floor((now - new Date(co.sent_at)) / (1000 * 60 * 60 * 24));
+      const sentDate = new Date(co.sent_at);
+      if (isNaN(sentDate)) continue;
+      const daysSinceSent = Math.floor((now - sentDate) / (1000 * 60 * 60 * 24));
 
       // Expire after 14 days with no response
       if (daysSinceSent >= 14) {
