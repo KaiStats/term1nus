@@ -53,7 +53,7 @@ export default function ScopeSnapshotPanel({ snapshots, projects, clients }) {
             const client = project ? clientMap[project.client_id] : null;
             const status = getSnapshotStatus(snap);
             const cfg = STATUS[status];
-            const timeAgo = snap.created_date
+            const timeAgo = snap.created_date && !isNaN(new Date(snap.created_date))
               ? formatDistanceToNow(new Date(snap.created_date), { addSuffix: true })
               : "";
 

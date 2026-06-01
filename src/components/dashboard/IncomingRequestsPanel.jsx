@@ -42,7 +42,7 @@ export default function IncomingRequestsPanel({ requests, projects }) {
           {recent.map(req => {
             const badge = BADGE[req.ai_classification] || BADGE.needs_review;
             const project = projectMap[req.project_id];
-            const timeAgo = req.created_date
+            const timeAgo = req.created_date && !isNaN(new Date(req.created_date))
               ? formatDistanceToNow(new Date(req.created_date), { addSuffix: true })
               : "recently";
             const snippet = (req.raw_text || "").slice(0, 90) + ((req.raw_text || "").length > 90 ? "…" : "");
