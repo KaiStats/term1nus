@@ -13,7 +13,7 @@ const faqs = [
 ];
 
 export default function FAQ() {
-  const [open, setOpen] = useState(0);
+  const [open, setOpen] = useState(null);
 
   return (
     <section style={{ padding: "0 0 96px", background: "#f4efe3" }}>
@@ -26,7 +26,7 @@ export default function FAQ() {
         <div style={{ maxWidth: 760, margin: "0 auto" }}>
           {faqs.map((faq, i) => (
             <div key={i} style={{ border: "2px solid #11100c", background: "#fbf8f0", marginBottom: 14, boxShadow: open === i ? "5px 5px 0 #d8431f" : "3px 3px 0 #11100c", transition: "box-shadow 0.15s" }}>
-              <button onClick={() => setOpen(open === i ? -1 : i)}
+            <button onClick={() => setOpen(open === i ? null : i)}
                 style={{ width: "100%", padding: "20px 24px", fontFamily: "'Fraunces', serif", fontWeight: 600, fontSize: "1.15rem", listStyle: "none", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, background: "none", border: "none", cursor: "pointer", textAlign: "left", color: "#11100c" }}>
                 {faq.q}
                 <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "1.3rem", transition: "transform 0.2s", transform: open === i ? "rotate(45deg)" : "none", flexShrink: 0 }}>+</span>

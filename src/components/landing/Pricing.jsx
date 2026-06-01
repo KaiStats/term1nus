@@ -71,7 +71,7 @@ export default function Pricing() {
           {PLANS.map(plan => {
             const price = billing === "annual" ? plan.annualPrice : plan.monthlyPrice;
             return (
-              <div key={plan.name} style={{ border: "2px solid #11100c", background: plan.popular ? "#11100c" : "#fbf8f0", padding: "32px 28px", display: "flex", flexDirection: "column", position: "relative", boxShadow: plan.popular ? "6px 6px 0 #11100c" : "none" }}>
+              <div key={plan.name} style={{ border: "2px solid #11100c", background: plan.popular ? "#11100c" : "#fbf8f0", padding: "32px 28px", display: "flex", flexDirection: "column", position: "relative", boxShadow: plan.popular ? "6px 6px 0 #d8431f" : "none" }}>
                 {plan.badge && (
                   <div style={{ position: "absolute", top: -13, left: 28, background: "#d6ff2e", color: "#11100c", border: "2px solid #11100c", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.64rem", letterSpacing: "0.12em", textTransform: "uppercase", padding: "4px 12px", fontWeight: 700 }}>{plan.badge}</div>
                 )}
