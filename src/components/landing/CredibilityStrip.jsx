@@ -20,7 +20,7 @@ export default function CredibilityStrip() {
       stat: "2 min",
       desc: "To set a signed Scope Snapshot — versus 30 minutes hunting and re-editing a template the client won't read.",
       sub: "PER PROJECT · SETUP",
-      accent: "#0a0a0b",
+      accent: "#7a6520",
     },
   ];
 

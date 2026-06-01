@@ -106,7 +106,7 @@ export default function Hero() {
             </div>
 
             {/* Right — demo card */}
-            <div style={{
+            <div className="t-demo-card" style={{
               background: "#0a0a0b", border: "1px solid #1e1e20",
               borderRadius: 6, boxShadow: "8px 8px 0 #c9a227",
               overflow: "hidden", transform: "rotate(1deg)",
@@ -191,7 +191,7 @@ export default function Hero() {
           background: "#0a0a0b", overflow: "hidden", whiteSpace: "nowrap",
           marginTop: 64, position: "relative", zIndex: 1,
         }}>
-          <div style={{ display: "inline-block", padding: "13px 0", animation: "tScroll 32s linear infinite" }}>
+          <div style={{ display: "inline-block", padding: "13px 0", animation: "tScroll 32s linear infinite", userSelect: "none" }}>
             {[
               { text: "Agree it", bold: "once" }, { dot: true },
               { text: "AI flags", bold: "every extra" }, { dot: true },
@@ -223,6 +223,7 @@ export default function Hero() {
       <style>{`
         @keyframes tScroll { to { transform: translateX(-50%); } }
         @media(max-width:880px) { .t-hero-grid { grid-template-columns: 1fr !important; gap: 48px !important; } }
+        @media(max-width:880px) { .t-demo-card { transform: none !important; } }
       `}</style>
     </div>
   );
