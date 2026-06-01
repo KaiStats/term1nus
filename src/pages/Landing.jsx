@@ -10,7 +10,7 @@ import Footer from "@/components/landing/Footer";
 
 export default function Landing() {
   return (
-    <div style={{ minHeight: "100vh", background: "#f4efe3", fontFamily: "'Spline Sans', sans-serif" }}>
+    <div style={{ minHeight: "100vh", background: "#0e1216", fontFamily: "'Outfit', sans-serif", color: "#f2ede1" }}>
       <Navbar />
       <Hero />
       <ProblemSection />
