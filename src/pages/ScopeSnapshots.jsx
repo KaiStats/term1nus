@@ -183,7 +183,7 @@ export default function ScopeSnapshots() {
                     <div className="flex items-center gap-3 mt-1.5 flex-wrap">
                       {project && <span className="text-primary/60 text-xs">{project.name}</span>}
                       {client && <span className="text-white/30 text-xs">{client.name}</span>}
-                      {snap.created_date && (
+                      {snap.created_date && !isNaN(new Date(snap.created_date)) && (
                         <span className="text-white/20 text-xs">{format(new Date(snap.created_date), "MMM d, yyyy")}</span>
                       )}
                     </div>

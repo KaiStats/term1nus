@@ -320,7 +320,7 @@ export default function Requests() {
                   </div>
 
                   <div className="text-white/30 text-xs hidden md:block">
-                    {req.created_date ? format(new Date(req.created_date), "MMM d, yy") : "—"}
+                    {req.created_date && !isNaN(new Date(req.created_date)) ? format(new Date(req.created_date), "MMM d, yy") : "—"}
                     {project && <p className="text-primary/50 truncate max-w-[80px] text-[10px] mt-0.5">{project.name}</p>}
                   </div>
 
@@ -333,7 +333,7 @@ export default function Requests() {
                     </div>
                     <div className="flex items-center gap-2 mt-0.5 md:hidden">
                       {project && <span className="text-primary/50 text-[10px]">{project.name}</span>}
-                      {req.created_date && <span className="text-white/20 text-[10px]">{format(new Date(req.created_date), "MMM d")}</span>}
+                      {req.created_date && !isNaN(new Date(req.created_date)) && <span className="text-white/20 text-[10px]">{format(new Date(req.created_date), "MMM d")}</span>}
                     </div>
                   </div>
 

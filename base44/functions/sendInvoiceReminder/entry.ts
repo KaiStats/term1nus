@@ -30,13 +30,15 @@ Deno.serve(async (req) => {
       }
     }
 
-    if (clientEmail) {
-      await base44.integrations.Core.SendEmail({
-        to: clientEmail,
-        subject: `Reminder: Invoice #${invoice.invoice_number} is outstanding`,
-        body: `Hi ${clientName || 'there'},\n\nThis is a friendly reminder that Invoice #${invoice.invoice_number} for $${invoice.amount} is currently outstanding${invoice.due_date ? ` (due ${invoice.due_date})` : ''}.\n\nPlease remit payment at your earliest convenience.\n\nThank you!`,
-      });
+    if (!clientEmail) {
+      return Response.json({ error: 'No client email found for this invoice.' }, { status: 400 });
     }
+
+    await base44.integrations.Core.SendEmail({
+      to: clientEmail,
+      subject: `Reminder: Invoice #${invoice.invoice_number} is outstanding`,
+      body: `Hi ${clientName || 'there'},\n\nThis is a friendly reminder that Invoice #${invoice.invoice_number} for $${invoice.amount} is currently outstanding${invoice.due_date ? ` (due ${invoice.due_date})` : ''}.\n\nPlease remit payment at your earliest convenience.\n\nThank you!`,
+    });
 
     // Also notify the user
     await base44.integrations.Core.SendEmail({

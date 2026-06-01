@@ -133,7 +133,7 @@ export default function ScopeSnapshotDetail() {
             <div className="flex items-center gap-3 mt-2 flex-wrap text-xs text-white/30">
               {project && <span className="text-primary/60 font-medium">{project.name}</span>}
               {client && <span>{client.name}</span>}
-              {snapshot.created_date && <span>{format(new Date(snapshot.created_date), "MMMM d, yyyy")}</span>}
+              {snapshot.created_date && !isNaN(new Date(snapshot.created_date)) && <span>{format(new Date(snapshot.created_date), "MMMM d, yyyy")}</span>}
             </div>
           </div>
           {snapshot.pdf_url && (
@@ -264,9 +264,9 @@ export default function ScopeSnapshotDetail() {
               </p>
               <p className="text-emerald-300/60 text-xs mt-0.5">
                 {isSigned && snapshot.client_signed_at
-                  ? `Signed on ${format(new Date(snapshot.client_signed_at), "MMM d, yyyy")}`
+                  ? `Signed on ${snapshot.client_signed_at && !isNaN(new Date(snapshot.client_signed_at)) ? format(new Date(snapshot.client_signed_at), "MMM d, yyyy") : ""}`
                   : isAcknowledged && snapshot.client_acknowledged_at
-                  ? `Acknowledged on ${format(new Date(snapshot.client_acknowledged_at), "MMM d, yyyy")}`
+                  ? `Acknowledged on ${!isNaN(new Date(snapshot.client_acknowledged_at)) ? format(new Date(snapshot.client_acknowledged_at), "MMM d, yyyy") : ""}`
                   : "You can now charge extra for any out-of-scope requests."}
               </p>
             </div>

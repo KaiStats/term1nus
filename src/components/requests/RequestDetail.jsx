@@ -110,7 +110,7 @@ export default function RequestDetail({ request, project, client, onClose, onDec
                 <SourceIcon className="w-3 h-3" />
                 {request.source?.replace(/_/g, " ")}
               </span>
-              {request.created_date && (
+              {request.created_date && !isNaN(new Date(request.created_date)) && (
                 <span>{format(new Date(request.created_date), "MMM d, yyyy 'at' h:mm a")}</span>
               )}
             </div>
@@ -189,7 +189,7 @@ export default function RequestDetail({ request, project, client, onClose, onDec
                 <p className="text-xs text-white/40">
                   Decision: <span className={`font-semibold ${DECISION_CONFIG[request.user_decision]?.cls}`}>{DECISION_CONFIG[request.user_decision]?.label}</span>
                 </p>
-                {request.decided_at && <p className="text-xs text-white/20 mt-0.5">{format(new Date(request.decided_at), "MMM d, yyyy")}</p>}
+                {request.decided_at && !isNaN(new Date(request.decided_at)) && <p className="text-xs text-white/20 mt-0.5">{format(new Date(request.decided_at), "MMM d, yyyy")}</p>}
               </div>
             )}
           </div>
