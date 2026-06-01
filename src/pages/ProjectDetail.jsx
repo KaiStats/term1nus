@@ -289,7 +289,7 @@ export default function ProjectDetail() {
                       {req.estimated_hours > 0 && <span className="text-white/30 text-xs">{req.estimated_hours}h</span>}
                       {req.estimated_value > 0 && <span className="text-amber-400 text-xs font-semibold">${req.estimated_value}</span>}
                       <span className="text-white/20 text-xs capitalize">{(req.user_decision || "pending").replace(/_/g, " ")}</span>
-                      {req.created_date && <span className="text-white/20 text-xs ml-auto">{format(new Date(req.created_date), "MMM d, yyyy")}</span>}
+                      {req.created_date && !isNaN(new Date(req.created_date)) && <span className="text-white/20 text-xs ml-auto">{format(new Date(req.created_date), "MMM d, yyyy")}</span>}
                     </div>
                   </div>
                 );
@@ -329,7 +329,7 @@ export default function ProjectDetail() {
               <div key={inv.id} className="bg-slate-900 border border-white/5 rounded-xl p-4 flex items-center justify-between gap-4">
                 <div>
                   <p className="text-white font-semibold text-sm">Invoice #{inv.invoice_number}</p>
-                  {inv.due_date && <p className="text-white/30 text-xs mt-0.5">Due {format(new Date(inv.due_date), "MMM d, yyyy")}</p>}
+                  {inv.due_date && !isNaN(new Date(inv.due_date)) && <p className="text-white/30 text-xs mt-0.5">Due {format(new Date(inv.due_date), "MMM d, yyyy")}</p>}
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="text-white font-bold text-sm">${(inv.amount || 0).toLocaleString()}</span>

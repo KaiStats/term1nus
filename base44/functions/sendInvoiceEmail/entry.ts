@@ -35,19 +35,18 @@ Deno.serve(async (req) => {
     const businessName = user.business_name || user.full_name || 'Term1nus';
     const dueStr = invoice.due_date ? ` due on ${invoice.due_date}` : '';
 
-    if (clientEmail) {
-      await base44.integrations.Core.SendEmail({
-        to: clientEmail,
-        from_name: businessName,
-        subject: `Invoice #${invoice.invoice_number} from ${businessName}`,
-        body: `Hi ${clientName || 'there'},\n\nPlease find your invoice #${invoice.invoice_number} for $${invoice.amount}${projectName ? ` (${projectName})` : ''}${dueStr}.\n\n${invoice.pdf_url ? `Download PDF: ${invoice.pdf_url}\n\n` : ''}Thank you for your business!\n\n${businessName}`,
-      });
+    if (!clientEmail) {
+      return Response.json({ error: 'No client email found for this invoice. Please link a client with an email address to this project.' }, { status: 400 });
     }
 
-    // Only mark sent if we actually emailed someone
-    if (clientEmail) {
-      await base44.entities.Invoice.update(invoice_id, { status: 'sent' });
-    }
+    await base44.integrations.Core.SendEmail({
+      to: clientEmail,
+      from_name: businessName,
+      subject: `Invoice #${invoice.invoice_number} from ${businessName}`,
+      body: `Hi ${clientName || 'there'},\n\nPlease find your invoice #${invoice.invoice_number} for $${invoice.amount}${projectName ? ` (${projectName})` : ''}${dueStr}.\n\n${invoice.pdf_url ? `Download PDF: ${invoice.pdf_url}\n\n` : ''}Thank you for your business!\n\n${businessName}`,
+    });
+
+    await base44.entities.Invoice.update(invoice_id, { status: 'sent' });
 
     return Response.json({ success: true, sent_to: clientEmail });
   } catch (error) {

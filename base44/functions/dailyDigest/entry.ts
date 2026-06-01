@@ -20,16 +20,11 @@ Deno.serve(async (req) => {
     for (const user of users) {
       if (!user.email) continue;
 
-      // Fetch data scoped to this user
-      const [snapshots, requests, projects] = await Promise.all([
-        base44.asServiceRole.entities.ScopeSnapshot.list('-created_date', 200),
-        base44.asServiceRole.entities.Request.list('-created_date', 200),
-        base44.asServiceRole.entities.Project.list('-created_date', 100),
+      // Fetch data scoped to this user via created_by filter
+      const [userSnapshots, userRequests] = await Promise.all([
+        base44.asServiceRole.entities.ScopeSnapshot.filter({ created_by: user.email }),
+        base44.asServiceRole.entities.Request.filter({ created_by: user.email }),
       ]);
-
-      // Filter to this user's data (created_by matches email)
-      const userSnapshots = snapshots.filter(s => s.created_by === user.email);
-      const userRequests = requests.filter(r => r.created_by === user.email);
 
       // Today's requests
       const todayRequests = userRequests.filter(r => r.created_date && new Date(r.created_date) >= today);
