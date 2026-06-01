@@ -40,7 +40,7 @@ export default function Footer() {
                 <span style={{ color: "#c9a55c" }}>♞</span> Term1nus
               </a>
               <p style={{ margin: "18px 0 12px", maxWidth: "36ch", fontSize: "0.92rem", fontFamily: "'Outfit', sans-serif", color: "#8b96a5", lineHeight: 1.55, fontWeight: 300 }}>
-                Scope protection for designers and freelancers. Client-signed scope, AI that flags every extra, zero awkward conversations.
+                Scope protection for freelancers. Client-signed scope, AI that flags every extra, zero awkward conversations.
               </p>
               <p style={{ fontFamily: "'Fraunces', serif", color: "#e0c489", fontStyle: "italic", fontSize: "1.05rem" }}>You fought for this client. Stop working for them free.</p>
             </div>

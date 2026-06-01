@@ -26,7 +26,7 @@ export default function Hero() {
                 <span style={{ display: "inline-grid", gridTemplateColumns: "repeat(2,5px)", gridTemplateRows: "repeat(2,5px)", gap: 1 }}>
                   {[1,2,3,4].map(n => <span key={n} style={{ display: "block", background: "#c9a55c", opacity: (n===2||n===3) ? 0.3 : 1 }} />)}
                 </span>
-                Scope protection for designers
+                Scope protection for freelancers
               </div>
 
               <h1 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(2.7rem, 5.6vw, 4.7rem)", fontWeight: 500, letterSpacing: "-0.025em", lineHeight: 1.05, color: "#f2ede1", margin: 0 }}>
