@@ -50,7 +50,8 @@ Deno.serve(async (req) => {
       // Fetch all prices for this product and pick the right one by interval
       const prices = await stripe.prices.list({ product: productId, active: true, limit: 10 });
       const interval = isAnnual ? 'year' : 'month';
-      const price = prices.data.find(p => p.recurring?.interval === interval) || prices.data[0];
+      // Only use a price if it has a matching recurring interval
+      const price = prices.data.find(p => p.recurring?.interval === interval);
 
       if (price) {
         lineItems = [{ price: price.id, quantity: 1 }];
