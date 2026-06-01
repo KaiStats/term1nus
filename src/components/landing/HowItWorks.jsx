@@ -1,71 +1,81 @@
 import React from "react";
 
-const S = { wrap: { maxWidth: 1140, margin: "0 auto", padding: "0 28px" } };
+const W = { maxWidth: 1160, margin: "0 auto", padding: "0 30px" };
 
 export default function HowItWorks() {
   return (
-    <div id="how" style={{ background: "#11100c", color: "#f4efe3", borderTop: "2px solid #11100c", borderBottom: "2px solid #11100c" }}>
-      <div style={S.wrap}>
-        {/* Head */}
-        <div style={{ padding: "64px 0 40px", borderBottom: "1px solid #34322b" }}>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: "0.7rem", fontWeight: 500, color: "#d6ff2e", display: "inline-block", marginBottom: 18 }}>Your moat</span>
-          <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(2.1rem, 4.2vw, 3.3rem)", fontWeight: 600, letterSpacing: "-0.02em", lineHeight: 1.02, maxWidth: "18ch", marginBottom: 18, color: "#f4efe3" }}>
-            Your scope gets teeth.
+    <div style={{ position: "relative", zIndex: 1 }}>
+      {/* Three Moves */}
+      <section id="how" style={{ padding: "108px 0", background: "#0e1216" }}>
+        <div style={W}>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", textTransform: "uppercase", letterSpacing: "0.22em", fontSize: "0.68rem", color: "#e0c489", display: "inline-block", marginBottom: 20 }}>How it works</span>
+          <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(2.1rem, 4.4vw, 3.4rem)", fontWeight: 500, letterSpacing: "-0.015em", lineHeight: 1.05, marginBottom: 20, color: "#f2ede1" }}>
+            Set it once. <em style={{ fontStyle: "italic", color: "#e0c489", fontWeight: 400 }}>Never argue it again.</em>
           </h2>
-          <p style={{ fontFamily: "'Spline Sans', sans-serif", fontSize: "1.12rem", color: "#bdb8a8", maxWidth: "54ch", lineHeight: 1.55 }}>
-            Most tools help you react to scope creep. Term1nus is built to prevent it, document it, and turn it into paid work — in three moves.
+          <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.14rem", color: "#aab4c0", fontWeight: 300, maxWidth: "56ch", lineHeight: 1.65, marginBottom: 50 }}>
+            Most tools help you react after the unpaid work is already done. Term1nus draws the line before the project starts — then holds it for you on every request that comes in.
           </p>
-        </div>
 
-        {/* Steps */}
-        <div>
-          {[
-            { n: "01", t: "Acknowledged & timestamped", chip: "2-min Scope Snapshot", p: "A short checklist of what IS and ISN'T included — from templates for your trade. Your client reads it, acknowledges it, and now you both have it dated in writing." },
-            { n: "02", t: "AI flags the boundary for you", chip: "checked in seconds", p: "Every inbound request gets checked against your snapshot. You see likely out of scope before you even reply — no re-reading the contract, no second-guessing, no guilt." },
-            { n: "03", t: "Change order → get paid", chip: "about a minute", p: "One click turns a flagged request into a professional PDF that references the snapshot you both agreed to — pre-written email included, with follow-ups if they go quiet." },
-          ].map((s, i) => (
-            <div key={i} style={{ display: "grid", gridTemplateColumns: "64px 1fr 1fr", gap: 30, alignItems: "start", padding: "42px 0", borderBottom: "1px solid #34322b" }}
-              className="mrow-responsive">
-              <div style={{ fontFamily: "'Fraunces', serif", fontWeight: 900, fontSize: "2rem", color: "#d6ff2e" }}>{s.n}</div>
-              <div>
-                <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: "1.55rem", color: "#f4efe3", marginBottom: 4 }}>{s.t}</h3>
-                <span style={{ display: "inline-block", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.64rem", letterSpacing: "0.12em", textTransform: "uppercase", background: "#26241d", border: "1px solid rgba(69,65,53,0.22)", padding: "5px 11px", borderRadius: 20, marginTop: 14, color: "#d6ff2e" }}>{s.chip}</span>
+          <div style={{ display: "grid", gap: 1, background: "#26303d", border: "1px solid #26303d", borderRadius: 8, overflow: "hidden" }}>
+            {[
+              { n: "01", role: "You — once · 2 minutes", t: "Agree what's included", p: 'A 2-minute checklist of exactly what\'s in the project and what isn\'t — "3 concepts, 2 revision rounds, final files" vs. "social templates, extra pages, copywriting." Built from a designer template. Your client reads it, signs it, and now it\'s dated and on the record.' },
+              { n: "02", role: "AI — every request", t: "The AI flags the extras", p: "Every new ask a client sends gets checked against what you both signed — in seconds. You see likely out of scope before you reply, so you're not re-reading the agreement, not second-guessing, not feeling guilty for charging. You just know." },
+              { n: "03", role: "One click · about a minute", t: "Send the change order", p: "One click turns the out-of-scope ask into a professional change order that points back to what you both signed — pre-written email included, automatic follow-ups if they go quiet. No awkward conversation. The extra work just becomes paid work." },
+            ].map((s, i) => (
+              <div key={i} style={{ display: "grid", gridTemplateColumns: "90px 1.1fr 1fr", gap: 34, alignItems: "center", padding: "44px 38px", background: "#161d27" }} className="t-prow">
+                <div style={{ fontFamily: "'Fraunces', serif", fontWeight: 900, fontSize: "2.4rem", color: "#c9a55c", opacity: 0.85, lineHeight: 1 }}>{s.n}</div>
+                <div>
+                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.62rem", letterSpacing: "0.14em", textTransform: "uppercase", color: "#8b96a5" }}>{s.role}</span>
+                  <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: "1.6rem", fontWeight: 600, color: "#f2ede1", marginTop: 5 }}>{s.t}</h3>
+                </div>
+                <p style={{ fontFamily: "'Outfit', sans-serif", color: "#aab4c0", fontSize: "1.04rem", fontWeight: 300, lineHeight: 1.65, margin: 0 }}>{s.p}</p>
               </div>
-              <p style={{ fontFamily: "'Spline Sans', sans-serif", color: "#cbc6b6", fontSize: "1.02rem", paddingTop: 6, lineHeight: 1.55 }}>{s.p}</p>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
+      </section>
 
-        {/* Engine explainer */}
-        <div style={{ paddingTop: 46 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 24 }} className="eng-grid-responsive">
-            <div style={{ border: "1px solid #3a372e", background: "#1a1813", padding: 28, borderRadius: 6 }}>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.66rem", letterSpacing: "0.14em", color: "#8e897a", textTransform: "uppercase" }}>Step 1</div>
-              <span style={{ display: "inline-block", margin: "8px 0 14px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.64rem", letterSpacing: "0.1em", padding: "4px 10px", borderRadius: 20, background: "#d6ff2e", color: "#11100c" }}>You — once</span>
-              <h4 style={{ fontFamily: "'Fraunces', serif", color: "#f4efe3", fontSize: "1.3rem", fontWeight: 600, marginBottom: 14 }}>You define the scope</h4>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                <div style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: "0.92rem", color: "#d6d2c4" }}>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.6rem", letterSpacing: "0.08em", padding: "3px 8px", borderRadius: 4, flexShrink: 0, marginTop: 1, background: "#1f3d12", color: "#d6ff2e", border: "1px solid #2f5c1c" }}>IS</span>
-                  <span>"3 page designs", "2 revision rounds", "mobile layout"</span>
-                </div>
-                <div style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: "0.92rem", color: "#d6d2c4" }}>
-                  <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.6rem", letterSpacing: "0.08em", padding: "3px 8px", borderRadius: 4, flexShrink: 0, marginTop: 1, background: "#3d1410", color: "#ff9b87", border: "1px solid #5c201c" }}>NOT</span>
-                  <span>"Copywriting", "SEO", "logo design", "backend dev"</span>
-                </div>
-              </div>
-            </div>
-            <div style={{ border: "1px solid #3a372e", background: "#1a1813", padding: 28, borderRadius: 6 }}>
-              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.66rem", letterSpacing: "0.14em", color: "#8e897a", textTransform: "uppercase" }}>Step 2</div>
-              <span style={{ display: "inline-block", margin: "8px 0 14px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.64rem", letterSpacing: "0.1em", padding: "4px 10px", borderRadius: 20, background: "#d8431f", color: "#fff" }}>AI — every time</span>
-              <h4 style={{ fontFamily: "'Fraunces', serif", color: "#f4efe3", fontSize: "1.3rem", fontWeight: 600, marginBottom: 14 }}>AI checks every request</h4>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {/* Engine */}
+      <section style={{ padding: "108px 0", background: "#121821", borderTop: "1px solid #26303d", borderBottom: "1px solid #26303d" }}>
+        <div style={W}>
+          <span style={{ fontFamily: "'JetBrains Mono', monospace", textTransform: "uppercase", letterSpacing: "0.22em", fontSize: "0.68rem", color: "#e0c489", display: "inline-block", marginBottom: 20 }}>Under the hood</span>
+          <h2 style={{ fontFamily: "'Fraunces', serif", fontSize: "clamp(2.1rem, 4.4vw, 3.4rem)", fontWeight: 500, letterSpacing: "-0.015em", lineHeight: 1.05, marginBottom: 20, color: "#f2ede1" }}>
+            You set the rules <em style={{ fontStyle: "italic", color: "#e0c489", fontWeight: 400 }}>once.</em> Term1nus enforces them on every request.
+          </h2>
+          <p style={{ fontFamily: "'Outfit', sans-serif", fontSize: "1.14rem", color: "#aab4c0", fontWeight: 300, maxWidth: "56ch", lineHeight: 1.65, marginBottom: 8 }}>
+            Two parts: you define what's included when you start the project, then AI checks every incoming ask against it.
+          </p>
+
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 22, marginTop: 28 }} className="t-eng-grid">
+            <div style={{ border: "1px solid #26303d", background: "#161d27", padding: 32, borderRadius: 8 }}>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.64rem", letterSpacing: "0.16em", color: "#8b96a5", textTransform: "uppercase" }}>Step 1</div>
+              <span style={{ display: "inline-block", margin: "10px 0 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.62rem", letterSpacing: "0.12em", padding: "5px 12px", borderRadius: 30, textTransform: "uppercase", background: "rgba(201,165,92,0.14)", color: "#e0c489", border: "1px solid rgba(201,165,92,0.3)" }}>You — once</span>
+              <h4 style={{ fontFamily: "'Fraunces', serif", fontSize: "1.35rem", fontWeight: 600, color: "#f2ede1", marginBottom: 16 }}>You define what's included</h4>
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {[
-                  { k: "IN", bg: "#1f3d12", col: "#d6ff2e", bdr: "#2f5c1c", txt: "No action needed — do the work." },
-                  { k: "OUT", bg: "#3d1410", col: "#ff9b87", bdr: "#5c201c", txt: "You're covered — charge for it." },
-                  { k: "REVIEW", bg: "#3d3410", col: "#ffe08a", bdr: "#5c4f1c", txt: "Edge case — your call." },
+                  { k: "INCLUDED", bg: "rgba(108,148,90,0.16)", col: "#a8c98e", bdr: "rgba(108,148,90,0.3)", txt: '"3 concepts", "2 revision rounds", "final files"' },
+                  { k: "NOT INCLUDED", bg: "rgba(192,73,47,0.16)", col: "#e08b75", bdr: "rgba(192,73,47,0.3)", txt: '"Social templates", "extra pages", "copywriting", "logo redesign"' },
                 ].map(r => (
-                  <div key={r.k} style={{ display: "flex", gap: 10, alignItems: "flex-start", fontSize: "0.92rem", color: "#d6d2c4" }}>
-                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.6rem", letterSpacing: "0.08em", padding: "3px 8px", borderRadius: 4, flexShrink: 0, marginTop: 1, background: r.bg, color: r.col, border: `1px solid ${r.bdr}` }}>{r.k}</span>
+                  <div key={r.k} style={{ display: "flex", gap: 12, alignItems: "flex-start", fontSize: "0.94rem", color: "#aab4c0", fontWeight: 300 }}>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.58rem", letterSpacing: "0.06em", padding: "4px 9px", borderRadius: 4, flexShrink: 0, marginTop: 2, background: r.bg, color: r.col, border: `1px solid ${r.bdr}` }}>{r.k}</span>
+                    <span>{r.txt}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ border: "1px solid #26303d", background: "#161d27", padding: 32, borderRadius: 8 }}>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.64rem", letterSpacing: "0.16em", color: "#8b96a5", textTransform: "uppercase" }}>Step 2</div>
+              <span style={{ display: "inline-block", margin: "10px 0 16px", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.62rem", letterSpacing: "0.12em", padding: "5px 12px", borderRadius: 30, textTransform: "uppercase", background: "rgba(192,73,47,0.14)", color: "#e08b75", border: "1px solid rgba(192,73,47,0.3)" }}>AI — every move</span>
+              <h4 style={{ fontFamily: "'Fraunces', serif", fontSize: "1.35rem", fontWeight: 600, color: "#f2ede1", marginBottom: 16 }}>AI checks every request</h4>
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                {[
+                  { k: "IN", bg: "rgba(108,148,90,0.16)", col: "#a8c98e", bdr: "rgba(108,148,90,0.3)", txt: "Covered by what you signed — do the work." },
+                  { k: "OUT", bg: "rgba(192,73,47,0.16)", col: "#e08b75", bdr: "rgba(192,73,47,0.3)", txt: "Outside scope — send a change order." },
+                  { k: "REVIEW", bg: "rgba(201,165,92,0.16)", col: "#e0c489", bdr: "rgba(201,165,92,0.3)", txt: "Borderline — your call." },
+                ].map(r => (
+                  <div key={r.k} style={{ display: "flex", gap: 12, alignItems: "flex-start", fontSize: "0.94rem", color: "#aab4c0", fontWeight: 300 }}>
+                    <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: "0.58rem", letterSpacing: "0.06em", padding: "4px 9px", borderRadius: 4, flexShrink: 0, marginTop: 2, background: r.bg, color: r.col, border: `1px solid ${r.bdr}` }}>{r.k}</span>
                     <span>{r.txt}</span>
                   </div>
                 ))}
@@ -73,30 +83,33 @@ export default function HowItWorks() {
             </div>
           </div>
 
-          <div style={{ marginTop: 26, padding: "24px 28px", border: "2px solid #d6ff2e", borderRadius: 6, background: "#1f2010" }}>
-            <b style={{ fontFamily: "'Fraunces', serif", fontSize: "1.2rem", color: "#d6ff2e", display: "block", marginBottom: 6 }}>Set the boundaries once. AI checks them on every request — forever.</b>
-            <p style={{ fontFamily: "'Spline Sans', sans-serif", color: "#cbc6b6", fontSize: "0.97rem", lineHeight: 1.55 }}>No more re-reading contracts. No more "was that in scope?" debates. Term1nus tells you instantly, with its reasoning attached.</p>
+          <div style={{ marginTop: 28, padding: "30px 34px", border: "1px solid rgba(201,165,92,0.35)", borderRadius: 8, background: "linear-gradient(165deg,rgba(201,165,92,0.07),transparent)" }}>
+            <b style={{ fontFamily: "'Fraunces', serif", fontSize: "1.3rem", color: "#e0c489", display: "block", marginBottom: 8, fontWeight: 500 }}>Set it once. AI checks every request against it — for the life of the project.</b>
+            <p style={{ fontFamily: "'Outfit', sans-serif", color: "#aab4c0", fontSize: "1rem", fontWeight: 300, lineHeight: 1.65, margin: 0 }}>No more re-reading the agreement. No more "wait, was that included?" doubt. Term1nus tells you instantly, with its reasoning attached — so the only thing left to decide is whether to charge for it.</p>
           </div>
-        </div>
 
-        {/* Multimodal */}
-        <div style={{ paddingTop: 46, paddingBottom: 64 }}>
-          <span style={{ fontFamily: "'JetBrains Mono', monospace", textTransform: "uppercase", letterSpacing: "0.14em", fontSize: "0.7rem", fontWeight: 500, color: "#d6ff2e", display: "inline-block", marginBottom: 18 }}>Multi-modal</span>
-          <h3 style={{ fontFamily: "'Fraunces', serif", color: "#f4efe3", fontSize: "1.7rem", marginBottom: 8 }}>Scope creep arrives in every format.</h3>
-          <p style={{ fontFamily: "'Spline Sans', sans-serif", color: "#bdb8a8", fontSize: "1.02rem", marginBottom: 24, lineHeight: 1.55, maxWidth: "54ch" }}>Catch it in all of them — each one checked against your signed snapshot automatically.</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
-            {[["📋","Paste text"],["✉️","Forward an email"],["🎙️","Drop a voice note"],["📸","Upload a screenshot"]].map(([ico, label]) => (
-              <span key={label} style={{ display: "flex", alignItems: "center", gap: 9, border: "2px solid #3a372e", background: "#1a1813", padding: "12px 18px", fontFamily: "'Spline Sans', sans-serif", fontWeight: 600, color: "#f4efe3", transition: "transform 0.12s, box-shadow 0.12s", boxShadow: "3px 3px 0 #3a372e", cursor: "default" }}
-                onMouseEnter={e => { e.currentTarget.style.transform = "translate(-2px,-2px)"; e.currentTarget.style.boxShadow = "5px 5px 0 #d8431f"; }}
-                onMouseLeave={e => { e.currentTarget.style.transform = ""; e.currentTarget.style.boxShadow = "3px 3px 0 #3a372e"; }}>
-                <span style={{ fontSize: "1.15rem" }}>{ico}</span> {label}
-              </span>
-            ))}
+          <div style={{ marginTop: 64 }}>
+            <span style={{ fontFamily: "'JetBrains Mono', monospace", textTransform: "uppercase", letterSpacing: "0.22em", fontSize: "0.68rem", color: "#e0c489", display: "inline-block", marginBottom: 10 }}>Every channel covered</span>
+            <h3 style={{ fontFamily: "'Fraunces', serif", fontSize: "1.7rem", fontWeight: 600, color: "#f2ede1", marginBottom: 8 }}>Scope creep arrives in every format.</h3>
+            <p style={{ fontFamily: "'Outfit', sans-serif", color: "#aab4c0", fontSize: "1.02rem", fontWeight: 300, maxWidth: "54ch", marginBottom: 22, lineHeight: 1.65 }}>Clients don't send extra requests in one neat place. Term1nus catches them everywhere — each one checked against what you signed.</p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 13 }}>
+              {[["📋","Paste text"],["✉️","Forward an email"],["🎙️","Drop a voice note"],["📸","Upload a screenshot"]].map(([ico, label]) => (
+                <span key={label} style={{ display: "flex", alignItems: "center", gap: 11, border: "1px solid #26303d", background: "#161d27", padding: "14px 20px", borderRadius: 5, fontFamily: "'Outfit', sans-serif", fontWeight: 400, color: "#aab4c0", transition: "all 0.2s", cursor: "default" }}
+                  onMouseEnter={e => { e.currentTarget.style.borderColor = "#c9a55c"; e.currentTarget.style.color = "#f2ede1"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+                  onMouseLeave={e => { e.currentTarget.style.borderColor = "#26303d"; e.currentTarget.style.color = "#aab4c0"; e.currentTarget.style.transform = ""; }}>
+                  <span style={{ fontSize: "1.1rem" }}>{ico}</span>{label}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
+
       <style>{`
-        @media(max-width:820px){.mrow-responsive{grid-template-columns:1fr !important;gap:14px !important}.eng-grid-responsive{grid-template-columns:1fr !important}}
+        @media(max-width:820px){
+          .t-prow{grid-template-columns:1fr !important;gap:14px !important;padding:34px 28px !important}
+          .t-eng-grid{grid-template-columns:1fr !important}
+        }
       `}</style>
     </div>
   );
