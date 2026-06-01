@@ -34,8 +34,8 @@ Deno.serve(async (req) => {
 
     if (!generate_invoice) return Response.json({ success: true });
 
-    // Generate unique invoice number for this user
-    const userInvoices = await base44.asServiceRole.entities.Invoice.filter({ created_by: user.email });
+    // Generate unique invoice number for this user (use user-scoped list for accurate count)
+    const userInvoices = await base44.entities.Invoice.list('-created_date', 500);
     const year = new Date().getFullYear();
     const num = String(userInvoices.length + 1).padStart(3, '0');
     const invoice_number = `INV-${year}-${num}`;

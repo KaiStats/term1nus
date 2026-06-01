@@ -168,8 +168,10 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
         email_body: emailBody,
       });
 
-      setSavedCO(co);
+      // Generate PDF then re-fetch CO so pdf_url is populated in local state
       await base44.functions.invoke("generateChangeOrderPDF", { change_order_id: co.id });
+      const refreshed = await base44.entities.ChangeOrder.filter({ id: co.id });
+      setSavedCO(refreshed[0] || co);
       setStep(4);
     } catch (err) {
       console.error(err);
@@ -196,7 +198,13 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
     if (!savedCO) return;
     const mailto = `mailto:${client?.email || ""}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
     window.open(mailto, "_blank");
-    await base44.entities.ChangeOrder.update(savedCO.id, { status: "sent", sent_at: new Date().toISOString() });
+    const sentAt = new Date().toISOString();
+    await base44.entities.ChangeOrder.update(savedCO.id, {
+      status: "sent",
+      sent_at: sentAt,
+      followup_1_at: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+      followup_2_at: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000).toISOString(),
+    });
     setDone(true);
     onCreated?.();
   };
