@@ -48,10 +48,11 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
           status: "paid",
           paid_date: new Date().toISOString().split("T")[0],
         });
-        const me = await base44.auth.me();
+        // Use cached user to avoid stale race condition
+        const currentTotal = user?.total_recovered || 0;
         await base44.auth.updateMe({
-          total_creep_recovered: (me.total_creep_recovered || 0) + (invoice.amount || 0),
-          total_recovered: (me.total_recovered || 0) + (invoice.amount || 0),
+          total_recovered: currentTotal + (invoice.amount || 0),
+          total_creep_recovered: (user?.total_creep_recovered || 0) + (invoice.amount || 0),
         });
       } else if (action === "cancel") {
         await base44.entities.Invoice.update(invoice.id, { status: "cancelled" });

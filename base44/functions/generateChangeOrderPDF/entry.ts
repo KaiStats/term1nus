@@ -192,7 +192,7 @@ Deno.serve(async (req) => {
       const snapshotDate = new Date(linkedSnapshot.created_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
       doc.setFillColor(254, 242, 242);
       const noteLines = doc.splitTextToSize(
-        `\u{1F4CC} NOTE: This item was explicitly listed in the "NOT INCLUDED" section of the Scope Snapshot dated ${snapshotDate} that the client acknowledged.`,
+        `NOTE: This item was explicitly listed in the "NOT INCLUDED" section of the Scope Snapshot dated ${snapshotDate} that the client acknowledged.`,
         W - margin * 2 - 24
       );
       const noteH = noteLines.length * 13 + 16;

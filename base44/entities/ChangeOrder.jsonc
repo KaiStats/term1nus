@@ -77,10 +77,31 @@
       "enum": [
         "friendly",
         "formal",
-        "soft"
+        "soft",
+        "snapshot"
       ],
       "default": "friendly",
       "description": "Email template used"
+    },
+    "followup_1_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Scheduled date for first follow-up (5 days after send)"
+    },
+    "followup_2_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Scheduled date for second follow-up (12 days after send)"
+    },
+    "followup_1_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the first follow-up has been sent"
+    },
+    "followup_2_sent": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the second follow-up has been sent"
     }
   },
   "required": [

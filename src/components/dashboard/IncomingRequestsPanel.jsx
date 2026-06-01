@@ -59,7 +59,7 @@ export default function IncomingRequestsPanel({ requests, projects }) {
                     )}
                     <span className="text-white/25 text-xs flex-shrink-0">{timeAgo}</span>
                   </div>
-                  <p className="text-white/65 text-sm leading-relaxed line-clamp-2">{snippet || "No text"}</p>
+                  <p className="text-white/60 text-sm leading-relaxed line-clamp-2">{snippet || "No text"}</p>
                 </div>
                 <div className="flex flex-col items-end gap-2 flex-shrink-0">
                   <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${badge.cls}`}>

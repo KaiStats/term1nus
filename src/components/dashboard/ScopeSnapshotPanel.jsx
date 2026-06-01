@@ -20,7 +20,9 @@ export default function ScopeSnapshotPanel({ snapshots, projects, clients }) {
   const projectMap = Object.fromEntries((projects || []).map(p => [p.id, p]));
   const clientMap = Object.fromEntries((clients || []).map(c => [c.id, c]));
 
-  const recent = (snapshots || []).slice(0, 5);
+  const recent = [...(snapshots || [])]
+    .sort((a, b) => new Date(b.created_date || 0) - new Date(a.created_date || 0))
+    .slice(0, 5);
 
   return (
     <div className="bg-slate-900 border border-white/5 rounded-2xl p-5 flex flex-col gap-4">

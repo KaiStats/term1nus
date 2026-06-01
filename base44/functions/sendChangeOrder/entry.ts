@@ -49,16 +49,17 @@ Deno.serve(async (req) => {
 
     const sentAt = new Date().toISOString();
 
-    // Update status + sent_at
+    // Schedule follow-up dates (stored on entity for automation to read)
+    const followUp1Date = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
+    const followUp2Date = new Date(Date.now() + 12 * 24 * 60 * 60 * 1000).toISOString();
+
+    // Update status + sent_at + follow-up dates
     await base44.entities.ChangeOrder.update(change_order_id, {
       status: 'sent',
       sent_at: sentAt,
+      followup_1_at: followUp1Date,
+      followup_2_at: followUp2Date,
     });
-
-    // Schedule follow-up 1: 5 days
-    const followUp1Date = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString();
-    // Schedule follow-up 2: 12 days
-    const followUp2Date = new Date(Date.now() + 12 * 24 * 60 * 60 * 1000).toISOString();
 
     const sentDateStr = new Date(sentAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 

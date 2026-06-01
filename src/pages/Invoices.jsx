@@ -80,11 +80,12 @@ export default function Invoices() {
   }, [invoices]);
 
   const avgDaysToPayment = useMemo(() => {
-    const paidWithBoth = (invoices || []).filter(i => i.status === "paid" && i.paid_date && i.created_date);
+    const paidWithBoth = (invoices || []).filter(i => i.status === "paid" && i.paid_date && (i.due_date || i.created_date));
     if (!paidWithBoth.length) return null;
     const avg = paidWithBoth.reduce((s, i) => {
-      const days = Math.round((new Date(i.paid_date) - new Date(i.created_date)) / (1000 * 60 * 60 * 24));
-      return s + days;
+      const from = i.due_date ? new Date(i.due_date) : new Date(i.created_date);
+      const days = Math.round((new Date(i.paid_date) - from) / (1000 * 60 * 60 * 24));
+      return s + Math.abs(days);
     }, 0) / paidWithBoth.length;
     return Math.round(avg);
   }, [invoices]);

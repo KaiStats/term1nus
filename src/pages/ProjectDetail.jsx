@@ -170,7 +170,7 @@ export default function ProjectDetail() {
                 </span>
               )}
               <span className="text-white/40 text-sm">${(project.contract_amount || 0).toLocaleString()}</span>
-              {project.start_date && project.end_date && (
+              {project.start_date && project.end_date && !isNaN(new Date(project.start_date)) && !isNaN(new Date(project.end_date)) && (
                 <span className="text-white/30 text-xs">
                   {format(new Date(project.start_date), "MMM d")} – {format(new Date(project.end_date), "MMM d, yyyy")}
                 </span>
