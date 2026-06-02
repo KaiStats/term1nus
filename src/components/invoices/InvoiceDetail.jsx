@@ -68,11 +68,17 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
     }
   };
 
-  const handlePayNow = () => {
-    if (!isStripeConnected) return;
-    // Would open Stripe payment link
-    const paymentLink = invoice.stripe_payment_link || `https://pay.stripe.com/placeholder/${invoice.id}`;
-    window.open(paymentLink, "_blank");
+  const handlePayNow = async () => {
+    setLoading("pay_now");
+    try {
+      const res = await base44.functions.invoke("createInvoicePaymentLink", { invoice_id: invoice.id });
+      const url = res.data?.url;
+      if (url) window.open(url, "_blank");
+    } catch (err) {
+      console.error("handlePayNow error:", err);
+    } finally {
+      setLoading(null);
+    }
   };
 
   return (
@@ -180,17 +186,16 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
                 <p className="text-white font-semibold text-sm">Online Payment</p>
                 {!isPro && <span className="text-[10px] bg-primary/15 text-primary px-2 py-0.5 rounded-full font-semibold border border-primary/20 ml-auto">PRO</span>}
               </div>
-              {isPro && isStripeConnected ? (
-                <button onClick={handlePayNow}
-                  className="w-full py-2.5 rounded-xl bg-[#635BFF]/20 hover:bg-[#635BFF]/30 border border-[#635BFF]/30 text-[#635BFF] font-semibold text-sm transition-all flex items-center justify-center gap-2">
-                  <CreditCard className="w-4 h-4" /> Pay Now — ${total.toLocaleString()}
+              {isPro ? (
+                <button onClick={handlePayNow} disabled={loading === "pay_now"}
+                  className="w-full py-2.5 rounded-xl bg-[#635BFF]/20 hover:bg-[#635BFF]/30 border border-[#635BFF]/30 text-[#635BFF] font-semibold text-sm transition-all flex items-center justify-center gap-2 disabled:opacity-50">
+                  {loading === "pay_now" ? <Loader2 className="w-4 h-4 animate-spin" /> : <CreditCard className="w-4 h-4" />}
+                  {loading === "pay_now" ? "Generating payment link…" : `Send Payment Link — $${total.toLocaleString()}`}
                 </button>
               ) : (
                 <div className="flex items-center gap-2">
                   <Lock className="w-3.5 h-3.5 text-white/30" />
-                  <p className="text-white/30 text-xs">
-                    {!isPro ? "Upgrade to Pro to enable online payments" : "Connect Stripe in Settings → Stripe to enable Pay Now"}
-                  </p>
+                  <p className="text-white/30 text-xs">Upgrade to Pro to enable online payments</p>
                 </div>
               )}
             </div>

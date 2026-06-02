@@ -48,6 +48,18 @@
       "type": "string",
       "maxLength": 1000,
       "description": "Optional description or notes for this invoice"
+    },
+    "stripe_payment_link": {
+      "type": "string",
+      "description": "Stripe Payment Link URL for client to pay online"
+    },
+    "stripe_payment_link_id": {
+      "type": "string",
+      "description": "Stripe Payment Link ID"
+    },
+    "stripe_payment_intent_id": {
+      "type": "string",
+      "description": "Stripe PaymentIntent ID once payment is made"
     }
   },
   "required": [

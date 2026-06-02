@@ -127,6 +127,38 @@ Deno.serve(async (req) => {
         break;
       }
 
+      // Client invoice payment via Payment Link
+      case 'payment_intent.succeeded': {
+        const pi = event.data.object;
+        const invoiceId = pi.metadata?.invoice_id;
+        const base44UserId = pi.metadata?.base44_user_id;
+
+        if (invoiceId) {
+          const invoices = await base44.asServiceRole.entities.Invoice.filter({ id: invoiceId });
+          if (invoices.length > 0 && invoices[0].status !== 'paid') {
+            await base44.asServiceRole.entities.Invoice.update(invoices[0].id, {
+              status: 'paid',
+              paid_date: new Date().toISOString().split('T')[0],
+              stripe_payment_intent_id: pi.id,
+            });
+            console.log(`Invoice ${invoiceId} marked as paid via Stripe`);
+
+            // Update freelancer's recovered total
+            if (base44UserId) {
+              const users = await base44.asServiceRole.entities.User.filter({ id: base44UserId });
+              if (users.length > 0) {
+                const u = users[0];
+                await base44.asServiceRole.entities.User.update(u.id, {
+                  total_recovered: (u.total_recovered || 0) + (invoices[0].amount || 0),
+                  total_creep_recovered: (u.total_creep_recovered || 0) + (invoices[0].amount || 0),
+                });
+              }
+            }
+          }
+        }
+        break;
+      }
+
       default:
         // Ignore unhandled event types
         break;
