@@ -43,6 +43,11 @@
     "pdf_url": {
       "type": "string",
       "description": "URL to the generated invoice PDF"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional description or notes for this invoice"
     }
   },
   "required": [

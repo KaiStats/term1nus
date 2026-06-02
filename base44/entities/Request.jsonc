@@ -77,6 +77,11 @@
       "type": "string",
       "format": "date-time",
       "description": "When the freelancer made their decision"
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Optional additional description or notes for this request"
     }
   },
   "required": [
