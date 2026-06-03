@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X, Clock, DollarSign, Mail, Mic, Camera, Type, Loader2, Shield } from "lucide-react";
+import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
 import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
@@ -49,6 +50,7 @@ export default function RequestDetail({ request, project, client, onClose, onDec
           user_decision: "billed",
           decided_at: new Date().toISOString(),
         });
+        toast.success("Request marked as billed", { description: "Creating change order..." });
         onDecision?.(decision);
       } catch (_) {}
       setShowChangeOrderWizard(true);
@@ -60,10 +62,15 @@ export default function RequestDetail({ request, project, client, onClose, onDec
         user_decision: decision,
         decided_at: new Date().toISOString(),
       });
+      toast.success("Decision saved", { 
+        description: decision === "approved" ? "Marked as in-scope" : 
+                     decision === "rejected" ? "Request rejected" : "Marked for review" 
+      });
       onDecision?.(decision);
       onClose();
     } catch (err) {
       console.error(err);
+      toast.error("Failed to save decision", { description: "Please try again" });
     } finally {
       setSaving(null);
     }

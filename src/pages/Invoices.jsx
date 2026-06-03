@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
 import { Search, CheckCircle2, Clock, AlertTriangle, Download } from "lucide-react";
+import { toast } from "sonner";
 import InvoiceDetail from "@/components/invoices/InvoiceDetail";
 import { SkeletonList } from "@/components/ui/SkeletonCard";
 import { EmptyInvoices } from "@/components/dashboard/EmptyStates";
@@ -110,12 +111,13 @@ export default function Invoices() {
         });
       }),
     ];
-    const csv = rows.map(r => r.join(",")).join("\n");
+    const csv = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = `invoices-${format(new Date(), "yyyy-MM-dd")}.csv`;
     a.click();
+    toast.success("CSV exported successfully", { description: `${filtered.length} invoices downloaded` });
   };
 
   const selProject = selected ? projectMap[selected.project_id] : null;

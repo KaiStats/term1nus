@@ -26,6 +26,10 @@
       "type": "number",
       "description": "Total cost for this change order"
     },
+    "additional_amount": {
+      "type": "number",
+      "description": "Additional amount beyond original scope (same as amount, kept for tracking)"
+    },
     "status": {
       "type": "string",
       "enum": [
