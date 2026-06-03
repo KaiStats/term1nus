@@ -76,10 +76,16 @@ export default function Landing() {
         [data-d="2"] { transition-delay: 0.16s; }
         [data-d="3"] { transition-delay: 0.24s; }
         
-        .nav-links { display: none; align-items: center; gap: 30px; font-size: 14.5px; color: var(--muted); font-weight: 500; }
-        .nav-links a { transition: 0.2s; }
+        nav { position: sticky; top: 0; z-index: 100; background: rgba(5,6,13,0.8); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+        nav .nav-in { display: flex; align-items: center; justify-content: space-between; max-width: 1180px; margin: 0 auto; padding: 16px 26px; gap: 40px; }
+        nav .brand { font-size: 22px; font-weight: 800; letter-spacing: -0.01em; }
+        nav .brand span { color: var(--cyan); }
+        .nav-links { display: none; align-items: center; gap: 40px; font-size: 15px; color: var(--muted); font-weight: 500; flex: 1; justify-content: center; }
+        .nav-links a { transition: 0.2s; position: relative; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--cyan); transition: width 0.3s; }
         .nav-links a:hover { color: var(--text); }
-        .nav-cta { display: flex; align-items: center; gap: 14px; }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-cta { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
         
         .hero { position: relative; padding: 78px 0 70px; overflow: hidden; }
         .board-floor { position: absolute; left: 50%; bottom: -6%; width: 170%; height: 62%; transform: translateX(-50%) perspective(620px) rotateX(64deg); background-image: linear-gradient(rgba(43,214,255,0.10) 1px, transparent 1px), linear-gradient(90deg, rgba(43,214,255,0.10) 1px, transparent 1px); background-size: 62px 62px; mask-image: radial-gradient(60% 80% at 50% 0%, #000 10%, transparent 75%); opacity: 0.7; z-index: 0; }
