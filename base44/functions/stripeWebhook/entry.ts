@@ -51,8 +51,20 @@ Deno.serve(async (req) => {
       return Response.json({ error: `Webhook signature failed: ${err.message}` }, { status: 400 });
     }
 
-    // Create base44 client AFTER webhook validation
+    // Idempotency check — prevent duplicate processing
     const base44 = createClientFromRequest(req);
+    const existingEvents = await base44.asServiceRole.entities.ProcessedWebhookEvent.filter({ event_id: event.id });
+    if (existingEvents.length > 0) {
+      console.log(`Duplicate event ${event.id} — skipping`);
+      return Response.json({ received: true, duplicate: true }, { status: 200 });
+    }
+
+    // Record event before processing (prevents race conditions)
+    await base44.asServiceRole.entities.ProcessedWebhookEvent.create({
+      event_id: event.id,
+      event_type: event.type,
+      processed_at: new Date().toISOString(),
+    });
 
     console.log(`Processing Stripe event: ${event.type}`);
 
