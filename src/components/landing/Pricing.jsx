@@ -15,9 +15,9 @@ export default function Pricing() {
   };
 
   const tiers = [
-    { piece: "♟", name: "Pawn", desc: "For freelancers starting out", price: annual ? "$9" : "$12", per: "per month", features: ["5 AI classifications/month", "1 active project", "Email support", "Basic change orders"] },
-    { piece: "♞", name: "Knight", desc: "Most popular for growing freelancers", price: annual ? "$19" : "$24", per: "per month", popular: true, features: ["50 AI classifications/month", "5 active projects", "Priority support", "Client-signed snapshots", "Automated follow-ups", "Stripe integration"] },
-    { piece: "♛", name: "Queen", desc: "For agencies & power freelancers", price: annual ? "$39" : "$49", per: "per month", features: ["Unlimited AI classifications", "Unlimited projects", "Dedicated support", "Custom templates", "API access", "Team collaboration", "Advanced analytics"] },
+    { piece: "♟", name: "Pawn", desc: "For freelancers starting out", price: annual ? "$9" : "$9", per: "per month", features: ["5 AI classifications/month", "1 active project", "Email support", "Basic change orders"] },
+    { piece: "♞", name: "Knight", desc: "Most popular for growing freelancers", price: annual ? "$19" : "$19", per: "per month", popular: true, features: ["50 AI classifications/month", "5 active projects", "Priority support", "Client-signed snapshots", "Automated follow-ups", "Stripe integration"] },
+    { piece: "♛", name: "Queen", desc: "For agencies & power freelancers", price: annual ? "$39" : "$39", per: "per month", features: ["Unlimited AI classifications", "Unlimited projects", "Dedicated support", "Custom templates", "API access", "Team collaboration", "Advanced analytics"] },
   ];
 
   return (
@@ -32,7 +32,7 @@ export default function Pricing() {
           <button className={!annual ? "on" : ""} onClick={() => setAnnual(false)}>Monthly</button>
           <button className={annual ? "on" : ""} onClick={() => setAnnual(true)}>Annual</button>
         </div>
-        {annual && <div className="save-tag reveal">Save 20% with annual billing</div>}
+        {annual && <div className="save-tag reveal">Same price - no markup</div>}
         <div className="tiers reveal">
           {tiers.map((tier, i) => (
             <div key={i} className={`tier ${tier.popular ? "pop" : ""}`} data-d={i + 1}>
