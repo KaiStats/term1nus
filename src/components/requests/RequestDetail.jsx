@@ -49,6 +49,7 @@ export default function RequestDetail({ request, project, client, onClose, onDec
           user_decision: "billed",
           decided_at: new Date().toISOString(),
         });
+        onDecision?.(decision);
       } catch (_) {}
       setShowChangeOrderWizard(true);
       return;

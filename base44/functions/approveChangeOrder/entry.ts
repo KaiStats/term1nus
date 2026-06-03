@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
 Deno.serve(async (req) => {
   try {
@@ -27,9 +27,10 @@ Deno.serve(async (req) => {
 
     const coAmount = co.amount || 0;
 
-    // Update user's lifetime total_recovered
+    // Update user's lifetime totals
     await base44.auth.updateMe({
       total_recovered: (user.total_recovered || 0) + coAmount,
+      total_creep_recovered: (user.total_creep_recovered || 0) + coAmount,
     });
 
     if (!generate_invoice) return Response.json({ success: true });

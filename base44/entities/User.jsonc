@@ -61,6 +61,11 @@
       "default": 0,
       "description": "Total amount recovered via change orders (lifetime)"
     },
+    "total_creep_recovered": {
+      "type": "number",
+      "default": 0,
+      "description": "Total amount recovered specifically from scope creep (subset of total_recovered)"
+    },
     "ai_classifications_this_month": {
       "type": "number",
       "default": 0,
@@ -114,6 +119,10 @@
     "referred_by": {
       "type": "string",
       "description": "Referral code used during signup"
+    },
+    "business_name": {
+      "type": "string",
+      "description": "Business/freelancer name for invoices and emails"
     }
   },
   "required": [

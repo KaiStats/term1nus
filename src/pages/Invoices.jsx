@@ -104,7 +104,10 @@ export default function Invoices() {
           inv.amount || 0,
           inv.status || "",
           inv.due_date || "",
-        ];
+        ].map(cell => {
+          const str = String(cell);
+          return str.includes(",") || str.includes('"') ? `"${str.replace(/"/g, '""')}"` : str;
+        });
       }),
     ];
     const csv = rows.map(r => r.join(",")).join("\n");

@@ -209,7 +209,8 @@ export default function Landing() {
         .fq .ind { font-size: 22px; color: var(--cyan); transition: 0.3s; flex: none; }
         .fitem.open .ind { transform: rotate(45deg); }
         .fa { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; color: var(--muted); font-size: 15px; }
-        .fa div { padding: 0 24px 22px; }
+        .fitem.open .fa { max-height: 500px; }
+        .fa div { padding: 0 24px 22px; line-height: 1.6; }
         
         .final { text-align: center; border-radius: 28px; padding: 80px 40px; position: relative; overflow: hidden; background: radial-gradient(90% 120% at 50% 0%, rgba(43,214,255,0.14), transparent 60%), radial-gradient(90% 120% at 50% 120%, rgba(255,122,24,0.16), transparent 60%), var(--panel); }
         .final .board-floor { height: 48%; opacity: 0.5; }

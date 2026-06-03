@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
 Deno.serve(async (req) => {
   try {
@@ -67,7 +67,7 @@ Deno.serve(async (req) => {
     await base44.integrations.Core.SendEmail({
       to: user.email,
       subject: `✅ Change order sent to ${clientName}`,
-      body: `Hi ${user.full_name || 'there'},\n\nYour change order for $${(co.amount || co.additional_amount || 0).toLocaleString()} was sent to ${clientName} on ${sentDateStr}.\n\nYou'll receive follow-up reminders at day 5 and day 12 if they haven't responded. You can also log in to Term1nus to track status and send a manual reminder.\n\n— Term1nus`,
+      body: `Hi ${user.full_name || 'there'},\n\nYour change order for $${(co.amount || 0).toLocaleString()} was sent to ${clientName} on ${sentDateStr}.\n\nYou'll receive follow-up reminders at day 5 and day 12 if they haven't responded. You can also log in to Term1nus to track status and send a manual reminder.\n\n— Term1nus`,
       from_name: 'Term1nus',
     });
 
