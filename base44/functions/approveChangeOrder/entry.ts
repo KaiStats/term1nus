@@ -19,6 +19,9 @@ Deno.serve(async (req) => {
     const co = cos?.[0];
     if (!co) return Response.json({ error: 'Change order not found' }, { status: 404 });
 
+    // Ownership check — prevent IDOR
+    if (co.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
+
     // Approve the change order
     await base44.entities.ChangeOrder.update(change_order_id, {
       status: 'approved',

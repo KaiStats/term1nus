@@ -20,6 +20,9 @@ Deno.serve(async (req) => {
     const co = cos[0];
     if (!co) return Response.json({ error: 'Change order not found', change_order_id }, { status: 404 });
 
+    // Ownership check — prevent IDOR
+    if (co.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
+
     // Resolve client email
     let clientEmail = null, clientName = 'Client';
     try {

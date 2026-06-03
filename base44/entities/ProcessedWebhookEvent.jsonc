@@ -1,0 +1,24 @@
+{
+  "name": "ProcessedWebhookEvent",
+  "type": "object",
+  "properties": {
+    "event_id": {
+      "type": "string",
+      "description": "Unique Stripe event ID"
+    },
+    "event_type": {
+      "type": "string",
+      "description": "Stripe event type (e.g., checkout.session.completed)"
+    },
+    "processed_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the event was processed"
+    }
+  },
+  "required": [
+    "event_id",
+    "event_type",
+    "processed_at"
+  ]
+}
