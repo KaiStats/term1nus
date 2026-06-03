@@ -1,61 +1,58 @@
 import React, { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { Check, Zap, Shield, AlertTriangle, ExternalLink, Loader2, CheckCircle2, Building2 } from "lucide-react";
+import { Check, Zap, Shield, AlertTriangle, ExternalLink, Loader2, CheckCircle2, Crown } from "lucide-react";
 
 const PLANS = [
   {
-    key: "free",
-    name: "Free",
-    tagline: "Dip your toes in",
-    monthlyPrice: 0,
-    annualPrice: 0,
+    key: "pawn",
+    name: "Pawn",
+    tagline: "For freelancers starting out",
+    monthlyPrice: 9,
+    annualPrice: 9,
     icon: Shield,
     color: "text-white/50",
     features: [
-      "2 active projects",
-      "1 Scope Snapshot per project",
-      "10 AI classifications/month",
-      "Basic change order generator",
-      "Email notifications",
+      "5 AI classifications/month",
+      "1 active project",
+      "Email support",
+      "Basic change orders",
     ],
   },
   {
-    key: "core",
-    name: "Core",
-    tagline: "For growing freelancers",
-    monthlyPrice: 12,
-    annualPrice: 8,
+    key: "knight",
+    name: "Knight",
+    tagline: "Most popular for growing freelancers",
+    monthlyPrice: 19,
+    annualPrice: 19,
     icon: Zap,
     color: "text-primary",
+    popular: true,
     features: [
-      "Unlimited projects",
-      "Unlimited Scope Snapshots",
       "50 AI classifications/month",
-      "Digital client signatures",
-      "Voice & screenshot logging",
-      "PDF change orders + invoices",
-      "Email templates library",
-      "CSV export",
+      "5 active projects",
+      "Priority support",
+      "Client-signed snapshots",
+      "Automated follow-ups",
+      "Stripe integration",
     ],
   },
   {
-    key: "pro",
-    name: "Pro",
-    tagline: "For freelancers who mean business",
-    monthlyPrice: 24,
-    annualPrice: 16,
-    icon: Building2,
+    key: "queen",
+    name: "Queen",
+    tagline: "For agencies & power freelancers",
+    monthlyPrice: 39,
+    annualPrice: 39,
+    icon: Crown,
     color: "text-secondary",
-    popular: true,
     features: [
-      "Everything in Core",
       "Unlimited AI classifications",
-      "Stripe online payments (Pay Now)",
-      "AI Diplomat reply drafts",
-      "Advanced automation sequences",
-      "Analytics & Creep Dashboard",
-      "Priority support",
+      "Unlimited projects",
+      "Dedicated support",
+      "Custom templates",
+      "API access",
+      "Team collaboration",
+      "Advanced analytics",
     ],
   },
 ];
@@ -67,7 +64,7 @@ export default function Billing() {
   const [successBanner, setSuccessBanner] = useState(false);
 
   const { data: user, refetch: refetchUser } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
-  const currentPlan = user?.plan_tier || "free";
+  const currentPlan = user?.plan_tier || "pawn";
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -102,7 +99,7 @@ export default function Billing() {
     }
   };
 
-  const planOrder = ["free", "core", "pro"];
+  const planOrder = ["pawn", "knight", "queen"];
   const currentPlanIndex = planOrder.indexOf(currentPlan);
 
   return (
@@ -122,7 +119,7 @@ export default function Billing() {
       )}
 
       {/* Current plan banner for paid users */}
-      {currentPlan !== "free" && (
+      {currentPlan !== "pawn" && (
         <div className="bg-primary/10 border border-primary/25 rounded-2xl p-4 flex items-center gap-4">
           <Zap className="w-6 h-6 text-primary flex-shrink-0" />
           <div className="flex-1">
@@ -137,29 +134,29 @@ export default function Billing() {
         </div>
       )}
 
-      {currentPlan === "free" && (
+      {currentPlan === "pawn" && (
         <div className="bg-amber-500/10 border border-amber-500/20 rounded-2xl p-4 flex items-center gap-4">
           <AlertTriangle className="w-5 h-5 text-amber-400 flex-shrink-0" />
           <div>
-            <p className="text-white font-semibold text-sm">You're on the Free plan</p>
-            <p className="text-white/40 text-sm">Upgrade to Core or Pro to unlock the full feature set.</p>
+            <p className="text-white font-semibold text-sm">You're on the Pawn plan</p>
+            <p className="text-white/40 text-sm">Upgrade to Knight or Queen to unlock the full feature set.</p>
           </div>
         </div>
       )}
 
       {/* AI usage meter */}
-      {currentPlan !== "pro" && currentPlan !== "agency" && (
+      {currentPlan !== "queen" && (
         <div className="bg-slate-900 border border-white/5 rounded-2xl p-4">
           <div className="flex items-center justify-between mb-2">
             <p className="text-white/60 text-sm font-medium">AI Classifications this month</p>
             <p className="text-white text-sm font-bold">
-              {user?.ai_classifications_this_month || 0} / {currentPlan === "core" ? 50 : 10}
+              {user?.ai_classifications_this_month || 0} / {currentPlan === "knight" ? 50 : 5}
             </p>
           </div>
           <div className="h-2 bg-white/5 rounded-full overflow-hidden">
             <div
               className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${Math.min(((user?.ai_classifications_this_month || 0) / (currentPlan === "core" ? 50 : 10)) * 100, 100)}%` }}
+              style={{ width: `${Math.min(((user?.ai_classifications_this_month || 0) / (currentPlan === "knight" ? 50 : 5)) * 100, 100)}%` }}
             />
           </div>
           <p className="text-white/25 text-xs mt-1.5">Resets on the 1st of each month</p>
@@ -179,7 +176,7 @@ export default function Billing() {
           className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${billing === "annual" ? "bg-white/10 text-white" : "text-white/30 hover:text-white/60"}`}
         >
           Annual
-          <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">2 months free</span>
+          <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">Same price</span>
         </button>
       </div>
 
@@ -210,7 +207,7 @@ export default function Billing() {
               <p className={`font-extrabold text-3xl mb-1 ${plan.color}`}>
                 {price === 0 ? "$0" : `$${price}`}
                 <span className="text-white/30 text-sm font-normal">
-                  {price === 0 ? " forever" : billing === "annual" ? "/mo, billed annually" : "/month"}
+                  {price === 0 ? " forever" : "/mo"}
                 </span>
               </p>
 
@@ -227,10 +224,6 @@ export default function Billing() {
                 <div className="w-full py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold text-center">
                   ✓ Active
                 </div>
-              ) : plan.key === "free" ? (
-                <div className="w-full py-2 rounded-xl bg-white/5 border border-white/5 text-white/20 text-xs font-semibold text-center">
-                  {isDowngrade ? "Downgrade via portal" : "Current"}
-                </div>
               ) : (
                 <button
                   onClick={() => handleUpgrade(plan.key)}
@@ -246,7 +239,7 @@ export default function Billing() {
       </div>
 
       {/* Billing portal */}
-      {currentPlan !== "free" && (
+      {currentPlan !== "pawn" && (
         <div className="bg-slate-900 border border-white/5 rounded-2xl p-5 space-y-3">
           <p className="text-white font-bold">Payment & Billing History</p>
           <p className="text-white/40 text-sm">View invoices, update your payment method, or cancel your subscription via the Stripe customer portal.</p>

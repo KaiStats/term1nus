@@ -12,12 +12,10 @@ Deno.serve(async (req) => {
     const hourlyRate = user.hourly_rate || 100;
 
     // --- Monthly AI classification limit enforcement ---
-    // Normalize plan tier — backend stores core/pro/agency; aliases knight→core, queen→pro for safety
-    const PLAN_ALIASES = { knight: 'core', queen: 'pro', pawn: 'free' };
-    const PLAN_LIMITS = { free: 10, core: 50, pro: Infinity, agency: Infinity };
+    // Plan limits: Pawn=5, Knight=50, Queen=Unlimited
+    const PLAN_LIMITS = { pawn: 5, knight: 50, queen: Infinity, free: 5 };
     const rawPlan = user.plan_tier || 'free';
-    const userPlan = PLAN_ALIASES[rawPlan] || rawPlan;
-    const limit = PLAN_LIMITS[userPlan] ?? 10;
+    const limit = PLAN_LIMITS[rawPlan] ?? 5;
 
     if (limit !== Infinity) {
       const today = new Date().toISOString().slice(0, 10);
@@ -31,7 +29,7 @@ Deno.serve(async (req) => {
         return Response.json({
           error: `You've used all ${limit} AI classifications for this month. Upgrade your plan to get more.`,
           limit_reached: true,
-          plan: userPlan,
+          plan: rawPlan,
           limit,
         }, { status: 429 });
       }

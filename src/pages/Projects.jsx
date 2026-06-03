@@ -31,12 +31,17 @@ export default function Projects() {
 
   const clientMap = Object.fromEntries((clients || []).map(c => [c.id, c]));
 
-  const isPaid = user?.plan_tier === "core" || user?.plan_tier === "pro" || user?.plan_tier === "agency";
   const activeProjects = (projects || []).filter(p => p.status === "active").length;
-  const atFreeLimit = !isPaid && activeProjects >= 2;
+  const planLimits = { pawn: 1, knight: 5, queen: Infinity, free: 1 };
+  const userPlan = user?.plan_tier || "free";
+  const projectLimit = planLimits[userPlan] || 1;
+  const atPlanLimit = projectLimit !== Infinity && activeProjects >= projectLimit;
 
   const handleNewProject = () => {
-    if (atFreeLimit) { setUpgradeModalOpen(true); return; }
+    if (atPlanLimit) {
+      setUpgradeModalOpen(true);
+      return;
+    }
     setNewProjectOpen(true);
   };
 
@@ -106,7 +111,7 @@ export default function Projects() {
       )}
 
       {newProjectOpen && <NewProjectModal onClose={() => { setNewProjectOpen(false); refetch(); }} />}
-      {upgradeModalOpen && <UpgradeModal onClose={() => setUpgradeModalOpen(false)} reason="Upgrade to Pro to protect unlimited projects with Scope Snapshots." />}
+      {upgradeModalOpen && <UpgradeModal onClose={() => setUpgradeModalOpen(false)} reason={`Upgrade to Knight or Queen to protect more projects. You're limited to ${projectLimit} active project${projectLimit === 1 ? '' : 's'} on your current plan.`} />}
     </div>
   );
 }
