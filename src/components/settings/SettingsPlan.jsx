@@ -1,42 +1,42 @@
 import React, { useState } from "react";
-import { Check, Zap, Building2, Shield } from "lucide-react";
+import { Check, Zap, Shield, Crown } from "lucide-react";
 
 const PLANS = [
   {
-    key: "free",
-    name: "Free",
-    price: "$0",
-    period: "forever",
+    key: "pawn",
+    name: "Pawn",
+    price: "$9",
+    period: "/month",
     icon: Shield,
     color: "text-white/50",
-    features: ["1 active project", "10 requests/month", "Basic AI classification", "Email forwarding"],
-    missing: ["Unlimited projects", "Stripe payments", "Custom templates", "Zapier + Slack", "Team members"],
+    features: ["5 AI classifications/month", "1 active project", "Email support", "Basic change orders"],
+    missing: ["Unlimited projects", "Client-signed snapshots", "Automated follow-ups", "Stripe integration"],
   },
   {
-    key: "pro",
-    name: "Pro",
+    key: "knight",
+    name: "Knight",
     price: "$19",
     period: "/month",
     icon: Zap,
     color: "text-primary",
     popular: true,
-    features: ["Unlimited projects", "Unlimited requests", "AI classification + voice", "Stripe payments", "Custom templates", "Zapier + Slack", "Invoice reminders"],
-    missing: ["Team members", "Custom webhook", "Agency analytics"],
+    features: ["50 AI classifications/month", "5 active projects", "Priority support", "Client-signed snapshots", "Automated follow-ups", "Stripe integration"],
+    missing: ["Unlimited AI classifications", "Unlimited projects", "Custom templates", "API access"],
   },
   {
-    key: "agency",
-    name: "Agency",
-    price: "$49",
+    key: "queen",
+    name: "Queen",
+    price: "$39",
     period: "/month",
-    icon: Building2,
+    icon: Crown,
     color: "text-secondary",
-    features: ["Everything in Pro", "Up to 10 team members", "Per-member project access", "Custom webhook URL", "Team analytics", "White-label invoices", "Priority support"],
+    features: ["Unlimited AI classifications", "Unlimited projects", "Dedicated support", "Custom templates", "API access", "Team collaboration", "Advanced analytics"],
     missing: [],
   },
 ];
 
 export default function SettingsPlan({ user }) {
-  const currentPlan = user?.plan_tier || "free";
+  const currentPlan = user?.plan_tier || "pawn";
   const [upgradeLoading, setUpgradeLoading] = useState(null);
 
   const handleUpgrade = (plan) => {
@@ -83,7 +83,7 @@ export default function SettingsPlan({ user }) {
                 ))}
               </div>
 
-              {!isCurrent && plan.key !== "free" && (
+              {!isCurrent && (
                 <button
                   onClick={() => handleUpgrade(plan.key)}
                   disabled={upgradeLoading === plan.key}
@@ -92,8 +92,8 @@ export default function SettingsPlan({ user }) {
                   {upgradeLoading === plan.key ? "Loading…" : `Upgrade to ${plan.name}`}
                 </button>
               )}
-              {isCurrent && plan.key !== "free" && (
-                <button className="w-full mt-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white/30 text-xs font-medium">
+              {isCurrent && plan.key !== "pawn" && (
+                <button onClick={() => window.location.href = '/billing'} className="w-full mt-4 py-2 rounded-xl bg-white/5 border border-white/10 text-white/30 text-xs font-medium">
                   Manage subscription
                 </button>
               )}
