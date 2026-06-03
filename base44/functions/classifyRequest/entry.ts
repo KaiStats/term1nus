@@ -95,15 +95,21 @@ CLASSIFICATION RULES (in priority order):
    - Semantic equivalence (e.g., client says "change the interface colors" and snapshot says "color theming excluded")
    - Superset match (e.g., client asks for "redesign" and snapshot excludes "design changes")
 
-2. EXACT MATCH with 'IS INCLUDED' section → in_scope (confidence: 0.95-1.0)
+2. VAGUE LANGUAGE WITH ACTION VERBS → needs_review (confidence: 0.75-0.85)
+   - CRITICAL: Phrases like "quick favor", "just quickly", "tweak", "minor change", "small adjustment" with action verbs
+   - These sound small but often expand into scope creep
+   - DO NOT classify as out_of_scope — the vagueness requires human judgment
+   - Examples: "Quick favor - can you just quickly adjust...", "Minor change to...", "Can we tweak..."
+
+3. EXACT MATCH with 'IS INCLUDED' section → in_scope (confidence: 0.95-1.0)
    - Clear alignment with included deliverables
 
-3. CLEARLY OUTSIDE PROJECT SCOPE → out_of_scope (confidence: 0.90-0.97)
+4. CLEARLY OUTSIDE PROJECT SCOPE → out_of_scope (confidence: 0.90-0.97)
    - Unrelated to project domain entirely
    - Would require different skills/tools
    - Contradicts project objectives
 
-4. AMBIGUOUS/UNCLEAR → needs_review (confidence: 0.50-0.85)
+5. AMBIGUOUS/UNCLEAR → needs_review (confidence: 0.50-0.85)
    - Could reasonably fit either way
    - Depends on interpretation
    - Requires freelancer judgment
