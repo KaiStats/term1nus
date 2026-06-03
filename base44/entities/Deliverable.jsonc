@@ -31,5 +31,87 @@
   },
   "required": [
     "name"
-  ]
+  ],
+  "rls": {
+    "create": {
+      "$or": [
+        {
+          "data.project_id": {
+            "_filter": {
+              "entities_name": "Project",
+              "field_name": "id",
+              "query": {
+                "data.user_id": "{{user.id}}"
+              }
+            }
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "read": {
+      "$or": [
+        {
+          "data.project_id": {
+            "_filter": {
+              "entities_name": "Project",
+              "field_name": "id",
+              "query": {
+                "data.user_id": "{{user.id}}"
+              }
+            }
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "data.project_id": {
+            "_filter": {
+              "entities_name": "Project",
+              "field_name": "id",
+              "query": {
+                "data.user_id": "{{user.id}}"
+              }
+            }
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.project_id": {
+            "_filter": {
+              "entities_name": "Project",
+              "field_name": "id",
+              "query": {
+                "data.user_id": "{{user.id}}"
+              }
+            }
+          }
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
 }
