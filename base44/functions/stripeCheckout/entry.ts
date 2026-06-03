@@ -1,17 +1,17 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import Stripe from 'npm:stripe@14.21.0';
 
-const MONTHLY_AMOUNTS = { core: 1200, pro: 2400, agency: 4900 };
-const ANNUAL_AMOUNTS  = { core: 9600, pro: 19200, agency: 39200 };
+const MONTHLY_AMOUNTS = { pawn: 900, knight: 1900, queen: 3900 };
+const ANNUAL_AMOUNTS  = { pawn: 10800, knight: 22800, queen: 46800 };
 
-// Map plan+interval to product ID env var
+// Map plan+interval to product ID env var (legacy support for core/pro/agency)
 const PRODUCT_ENV_KEYS = {
-  core_monthly:   'STRIPE_PRODUCT_CORE_MONTHLY',
-  core_annual:    'STRIPE_PRODUCT_CORE_ANNUAL',
-  pro_monthly:    'STRIPE_PRODUCT_PRO_MONTHLY',
-  pro_annual:     'STRIPE_PRODUCT_PRO_ANNUAL',
-  agency_monthly: 'STRIPE_PRODUCT_AGENCY',
-  agency_annual:  'STRIPE_PRODUCT_AGENCY', // same product, no annual variant
+  pawn_monthly:   'STRIPE_PRODUCT_CORE_MONTHLY',
+  pawn_annual:    'STRIPE_PRODUCT_CORE_ANNUAL',
+  knight_monthly: 'STRIPE_PRODUCT_PRO_MONTHLY',
+  knight_annual:  'STRIPE_PRODUCT_PRO_ANNUAL',
+  queen_monthly:  'STRIPE_PRODUCT_AGENCY',
+  queen_annual:   'STRIPE_PRODUCT_AGENCY',
 };
 
 Deno.serve(async (req) => {
@@ -21,9 +21,9 @@ Deno.serve(async (req) => {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { plan, billing } = await req.json();
-    const validPlans = ['core', 'pro', 'agency'];
+    const validPlans = ['pawn', 'knight', 'queen'];
     if (!plan || !validPlans.includes(plan)) {
-      return Response.json({ error: 'Invalid plan. Must be one of: core, pro, agency' }, { status: 400 });
+      return Response.json({ error: 'Invalid plan. Must be one of: pawn, knight, queen' }, { status: 400 });
     }
 
     const isAnnual = billing === 'annual';

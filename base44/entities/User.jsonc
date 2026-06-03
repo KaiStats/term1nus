@@ -35,12 +35,12 @@
     "plan_tier": {
       "type": "string",
       "enum": [
-        "free",
-        "core",
-        "pro",
-        "agency"
+        "pawn",
+        "knight",
+        "queen",
+        "free"
       ],
-      "default": "free",
+      "default": "pawn",
       "description": "Subscription plan tier"
     },
     "onboarding_complete": {

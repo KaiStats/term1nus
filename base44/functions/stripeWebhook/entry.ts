@@ -14,19 +14,25 @@ function getPlanFromSubscription(subscription) {
     const combined = nickname + ' ' + productName;
 
     // Name-based matching (most reliable)
-    if (combined.includes('agency')) return 'agency';
-    if (combined.includes('pro')) return 'pro';
-    if (combined.includes('core')) return 'core';
+    if (combined.includes('queen')) return 'queen';
+    if (combined.includes('knight')) return 'knight';
+    if (combined.includes('pawn')) return 'pawn';
+    // Legacy fallback
+    if (combined.includes('agency') || combined.includes('pro')) return 'queen';
+    if (combined.includes('core')) return 'knight';
 
     // Amount-based matching (fallback)
-    // Monthly: core=$12, pro=$24, agency=$49
-    // Annual:  core=$96 ($8×12), pro=$192 ($16×12), agency=$392 ($32.67×12 approx)
-    if (amount === 4900 || amount === 39200 || amount === 58800) return 'agency';
-    if (amount === 2400 || amount === 19200 || amount === 28800) return 'pro';
-    if (amount === 1200 || amount === 9600 || amount === 14400) return 'core';
+    // Monthly: pawn=$9, knight=$19, queen=$39
+    if (amount === 900 || amount === 10800) return 'pawn';
+    if (amount === 1900 || amount === 22800) return 'knight';
+    if (amount === 3900 || amount === 46800) return 'queen';
+    // Legacy fallback
+    if (amount === 4900 || amount === 39200 || amount === 58800) return 'queen';
+    if (amount === 2400 || amount === 19200 || amount === 28800) return 'knight';
+    if (amount === 1200 || amount === 9600 || amount === 14400) return 'pawn';
   }
-  // Default to core for any unknown paid subscription (safe — don't downgrade to free)
-  return 'core';
+  // Default to knight for any unknown paid subscription (safe — don't downgrade to free/pawn)
+  return 'knight';
 }
 
 Deno.serve(async (req) => {

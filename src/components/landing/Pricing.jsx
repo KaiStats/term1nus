@@ -7,7 +7,7 @@ export default function Pricing() {
   const handleSelect = async (plan) => {
     const authed = await base44.auth.isAuthenticated();
     if (authed) {
-      const res = await base44.functions.invoke("stripeCheckout", { plan, interval: annual ? "year" : "month" });
+      const res = await base44.functions.invoke("stripeCheckout", { plan, billing: annual ? "annual" : "monthly" });
       if (res.data?.url) window.location.href = res.data.url;
     } else {
       base44.auth.redirectToLogin("/billing");
