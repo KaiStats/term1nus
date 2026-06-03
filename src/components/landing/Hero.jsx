@@ -19,23 +19,23 @@ export default function Hero() {
       <div className="wrap">
         <div className="hero-grid">
           <div>
-            <span className="eyebrow">Scope protection for freelancers</span>
+            <span className="eyebrow">Revenue recovery platform</span>
             <h1>
-              Stop working <span className="grad">for free</span>.<br />
-              Start billing for <span className="fire-grad">scope creep</span>.
+              Stop Doing <span className="grad">Free Work</span>.<br />
+              Get Paid for <span className="fire-grad">Every Request</span>.
             </h1>
             <p className="lede">
-              Client-signed scope snapshots. AI that flags every out-of-scope request.
-              One-click change orders that get <b>approved in 48 hours</b>.
+              Term1nus automatically detects out-of-scope client requests, generates change orders,
+              and helps freelancers recover revenue that would otherwise be given away for free.
             </p>
             <div className="hero-cta">
-              <button className="btn btn-primary">Start free trial</button>
+              <button className="btn btn-primary">Start Free Trial</button>
               <button className="btn btn-ghost">See how it works</button>
             </div>
             <div className="pills">
-              <span className="pill"><span className="pc">✓</span> No card required</span>
-              <span className="pill"><span className="pc">✓</span> 14-day free trial</span>
-              <span className="pill"><span className="pc">✓</span> Cancel anytime</span>
+              <span className="pill"><span className="pc">✓</span> Recover lost revenue</span>
+              <span className="pill"><span className="pc">✓</span> No awkward conversations</span>
+              <span className="pill"><span className="pc">✓</span> Free trial — no card</span>
             </div>
           </div>
           <div>

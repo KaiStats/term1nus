@@ -13,14 +13,14 @@ export default function FinalCTA() {
         <div className="final">
           <div className="board-floor" />
           <h2>
-            Stop giving your work away.<br />
-            Start charging for the <span className="fire-grad">extras</span>.
+            Your scope creep is someone else's <span className="grad">revenue stream</span>.<br />
+            <span className="fire-grad">Start collecting</span>.
           </h2>
           <p>
-            Agree the scope once. Let the AI flag every extra. Turn the free work into paid work.
+            Join 500+ freelancers who stopped giving work away. Average recovery: $1,240 in the first month.
           </p>
           <button onClick={handleStart} className="btn btn-primary">
-            Get started free — no card
+            Start recovering revenue — free
           </button>
         </div>
       </div>

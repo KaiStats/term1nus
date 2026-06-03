@@ -1,10 +1,11 @@
 import React, { useEffect } from "react";
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
+import ProblemSection from "@/components/landing/ProblemSection";
 import Stats from "@/components/landing/Stats";
 import Compare from "@/components/landing/Compare";
 import Scenarios from "@/components/landing/Scenarios";
-import Steps from "@/components/landing/Steps";
+import SolutionSection from "@/components/landing/SolutionSection";
 import Quote from "@/components/landing/Quote";
 import Pricing from "@/components/landing/Pricing";
 import FAQ from "@/components/landing/FAQ";
@@ -265,10 +266,11 @@ export default function Landing() {
 
       <Navbar />
       <Hero />
+      <ProblemSection />
       <Stats />
       <Compare />
       <Scenarios />
-      <Steps />
+      <SolutionSection />
       <Quote />
       <Pricing />
       <FAQ />

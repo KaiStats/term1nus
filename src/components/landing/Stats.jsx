@@ -2,18 +2,18 @@ import React from "react";
 
 export default function Stats() {
   const stats = [
-    { num: "$127K", lab: "Average recovered per freelancer", meta: "From scope creep billing" },
-    { num: "94%", lab: "Change orders approved", meta: "With client-signed snapshots" },
-    { num: "3.2x", lab: "ROI in first 90 days", meta: "Based on 500+ freelancers" },
+    { num: "$1,240", lab: "Average recovered in first 30 days", meta: "From identifying out-of-scope requests" },
+    { num: "94%", lab: "Change orders approved", meta: "When backed by signed snapshots" },
+    { num: "17", lab: "Out-of-scope requests caught", meta: "Per freelancer per month on average" },
   ];
 
   return (
     <section>
       <div className="wrap">
         <div className="sec-head center reveal">
-          <span className="eyebrow">By the numbers</span>
-          <h2>Freelancers recover <span className="grad">thousands</span> in unpaid work</h2>
-          <p>Real data from 500+ freelancers using Term1nus to bill scope creep</p>
+          <span className="eyebrow">Proof it works</span>
+          <h2>Real freelancers. <span className="grad">Real recoveries</span>.</h2>
+          <p>Data from 500+ freelancers using Term1nus to stop giving work away for free</p>
         </div>
         <div className="stats reveal">
           {stats.map((stat, i) => (
