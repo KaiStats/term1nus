@@ -1,9 +1,19 @@
 import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
 
 export default function Hero() {
-  const [scanning, setScanning] = useState(false);
   const [activeChip, setActiveChip] = useState(1);
+  const [scanning, setScanning] = useState(false);
   const [verdict, setVerdict] = useState(null);
+
+  const handleStart = async () => {
+    const authed = await base44.auth.isAuthenticated();
+    if (authed) {
+      window.location.href = "/onboarding";
+    } else {
+      base44.auth.redirectToLogin("/");
+    }
+  };
 
   const runScan = () => {
     setScanning(true);
@@ -11,31 +21,42 @@ export default function Hero() {
     setTimeout(() => {
       setScanning(false);
       setVerdict(activeChip === 1 ? "out" : "in");
-    }, 1000);
+    }, 1200);
   };
+
+  const chips = [
+    { id: 1, text: "Add dark mode", verdict: "out", hours: "6–8", value: "$1,200–1,600" },
+    { id: 2, text: "Mobile responsive", verdict: "in", hours: null, value: null },
+    { id: 3, text: "SEO optimization", verdict: "out", hours: "4–5", value: "$800–1,000" },
+  ];
+
+  const activeData = chips.find(c => c.id === activeChip);
 
   return (
     <section className="hero">
       <div className="wrap">
         <div className="hero-grid">
           <div>
-            <span className="eyebrow">Revenue recovery platform</span>
             <h1>
-              Stop Doing <span className="grad">Free Work</span>.<br />
-              Get Paid for <span className="fire-grad">Every Request</span>.
+              You didn't quote 40 hours of free work.
+              <br />
+              So stop <span className="fire-grad">delivering it</span>.
             </h1>
             <p className="lede">
-              Term1nus automatically detects out-of-scope client requests, generates change orders,
-              and helps freelancers recover revenue that would otherwise be given away for free.
+              Term1nus catches every out-of-scope request the moment it lands, turns it into a signed change order in one click, and gets you paid — without the conversation you've been avoiding.
             </p>
             <div className="hero-cta">
-              <button className="btn btn-primary">Start Free Trial</button>
-              <button className="btn btn-ghost">See how it works</button>
+              <button className="btn btn-primary" onClick={handleStart}>
+                Catch My First Scope Creep — Free
+              </button>
+              <button className="btn btn-ghost">
+                See the 90-second demo →
+              </button>
             </div>
             <div className="pills">
-              <span className="pill"><span className="pc">✓</span> Recover lost revenue</span>
-              <span className="pill"><span className="pc">✓</span> No awkward conversations</span>
-              <span className="pill"><span className="pc">✓</span> Free trial — no card</span>
+              <span className="pill"><span className="pc">✓</span> No card required</span>
+              <span className="pill"><span className="pc">✓</span> Free for 3 months (beta)</span>
+              <span className="pill"><span className="pc">✓</span> Cancel anytime</span>
             </div>
           </div>
           <div>
@@ -46,11 +67,7 @@ export default function Hero() {
                   <span style={{ fontFamily: "var(--mono)", fontSize: "10.5px", color: "var(--dim)" }}>PROJECT: Website Redesign</span>
                 </div>
                 <div className="req-chips">
-                  {[
-                    { id: 1, text: "Add dark mode" },
-                    { id: 2, text: "Mobile responsive" },
-                    { id: 3, text: "SEO optimization" },
-                  ].map((chip) => (
+                  {chips.map((chip) => (
                     <button
                       key={chip.id}
                       className={`chip ${activeChip === chip.id ? "active" : ""}`}
@@ -70,8 +87,15 @@ export default function Hero() {
                   </p>
                 </div>
                 <div style={{ display: "flex", gap: "9px", marginTop: "14px" }}>
-                  <button className="v-btn slide" onClick={() => { setActiveChip(activeChip === 1 ? 2 : 1); setVerdict(null); }}>
-                    {activeChip === 1 ? "Try \"Mobile responsive\"" : "Try \"Dark mode\""}
+                  <button 
+                    className="v-btn slide" 
+                    onClick={() => { 
+                      const next = activeChip === 3 ? 1 : activeChip + 1;
+                      setActiveChip(next); 
+                      setVerdict(null); 
+                    }}
+                  >
+                    Try another
                   </button>
                   <button className="v-btn go" onClick={runScan} disabled={scanning}>
                     {scanning ? "Scanning..." : "Run scope check"}
@@ -86,13 +110,13 @@ export default function Hero() {
                     <p className="v-sub">
                       {verdict === "out" ? (
                         <>
-                          <b>Dark mode</b> wasn't in the signed snapshot.
+                          <b>{activeData.text}</b> wasn't in the signed snapshot.
                           <br />
-                          Estimated: <b>6–8 hours</b> · <b>$1,200–1,600</b>
+                          Estimated: <b>{activeData.hours} hours</b> · <b>{activeData.value}</b>
                         </>
                       ) : (
                         <>
-                          <b>Mobile responsive</b> was included in the original scope.
+                          <b>{activeData.text}</b> was included in the original scope.
                           <br />
                           No additional charge.
                         </>

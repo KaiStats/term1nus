@@ -2,48 +2,93 @@ import React from "react";
 import { base44 } from "@/api/base44Client";
 
 export default function Footer() {
-  const handleStart = async () => {
-    const authed = await base44.auth.isAuthenticated();
-    if (authed) {
-      window.location.href = "/dashboard";
-    } else {
-      base44.auth.redirectToLogin("/dashboard");
-    }
-  };
-
-  const handleSignIn = () => base44.auth.redirectToLogin();
-
   return (
     <footer>
       <div className="wrap">
         <div className="foot-grid">
-          <div>
-            <a href="#top" className="brand">
-              <span>♞</span>
-              <b>Term<span>1</span>nus</b>
-            </a>
-            <p>Scope protection for freelancers. Client-signed scope, AI that flags every extra, zero awkward conversations.</p>
-            <p className="punch">You fought for this client. Stop working for them free.</p>
+          <div className="fcol">
+            <div className="brand">Term<span style={{ color: "var(--cyan)" }}>1</span>nus</div>
+            <p>Scope protection for freelancers.</p>
+            <p className="punch">You fought to win the client. Now fight to get paid.</p>
           </div>
           <div className="fcol">
             <h4>Product</h4>
-            <a href="#how">How it works</a>
             <a href="#pricing">Pricing</a>
-            <button onClick={handleSignIn} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, font: "inherit", color: "inherit", textAlign: "left" }}>Sign in</button>
-            <button onClick={handleStart} style={{ background: "none", border: "none", cursor: "pointer", padding: 0, font: "inherit", color: "inherit", textAlign: "left" }}>Sign up free</button>
+            <a href="/about">About</a>
+            <a href="/contact">Contact</a>
           </div>
           <div className="fcol">
             <h4>Company</h4>
-            <a href="#">Terms</a>
-            <a href="#">Privacy</a>
-            <a href="/about">About</a>
-            <a href="/contact">Contact</a>
+            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">Twitter</a>
+            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+            <a href="mailto:hello@term1nus.app">hello@term1nus.app</a>
           </div>
         </div>
         <div className="foot-bot">
           © {new Date().getFullYear()} Term1nus. All rights reserved.
         </div>
       </div>
+      <style>{`
+        footer { 
+          border-top: 1px solid var(--line); 
+          padding: 60px 0 40px; 
+          margin-top: 30px; 
+        }
+        .foot-grid { 
+          display: grid; 
+          grid-template-columns: 1.6fr 1fr 1fr; 
+          gap: 40px; 
+          margin-bottom: 42px; 
+        }
+        .fcol .brand { 
+          font-size: 22px; 
+          font-weight: 800; 
+          letter-spacing: -0.01em; 
+          margin-bottom: 16px; 
+        }
+        .fcol p { 
+          font-size: 14px; 
+          color: var(--muted); 
+          max-width: 340px; 
+          margin-bottom: 14px; 
+        }
+        .fcol .punch { 
+          color: var(--text); 
+          font-family: var(--body); 
+          font-weight: 600; 
+          font-size: 15px; 
+        }
+        .fcol h4 { 
+          font-family: var(--body); 
+          font-size: 12px; 
+          letter-spacing: 0.08em; 
+          text-transform: uppercase; 
+          color: var(--dim); 
+          margin-bottom: 16px; 
+          font-weight: 700; 
+        }
+        .fcol a { 
+          display: block; 
+          font-size: 14.5px; 
+          color: var(--muted); 
+          margin-bottom: 11px; 
+          transition: 0.2s; 
+        }
+        .fcol a:hover { 
+          color: var(--cyan); 
+        }
+        .foot-bot { 
+          border-top: 1px solid var(--line); 
+          padding-top: 26px; 
+          font-size: 13px; 
+          color: var(--dim); 
+          font-family: var(--body); 
+          letter-spacing: 0.02em; 
+        }
+        @media (max-width: 900px) {
+          .foot-grid { grid-template-columns: 1fr; gap: 32px; }
+        }
+      `}</style>
     </footer>
   );
 }
