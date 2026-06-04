@@ -5,17 +5,17 @@ export default function Scenarios() {
     {
       ctx: "Web redesign",
       title: "\"Add basic SEO\"",
-      desc: "Snapshot covered design only. → $2,400 change order, paid.",
+      desc: "Snapshot covered design only. Client approved the change order.",
     },
     {
       ctx: "Mobile app",
       title: "Quoted iOS. Client wanted Android.",
-      desc: "Snapshot proved it. → +$18,000, approved in 48 hours.",
+      desc: "Snapshot proved it wasn't in scope. Separate project quoted.",
     },
     {
       ctx: "Brand identity",
       title: "Logo in, social kit out.",
-      desc: "→ +$3,200, paid that week.",
+      desc: "Client signed the snapshot. Social media billed separately.",
     },
   ];
 
@@ -23,8 +23,9 @@ export default function Scenarios() {
     <section className="scenarios-section">
       <div className="wrap">
         <div className="sec-head center reveal">
-          <span className="eyebrow fire">Receipts</span>
-          <h2>Real <span className="fire-grad">recoveries</span></h2>
+          <span className="eyebrow fire">Examples</span>
+          <h2>Common <span className="fire-grad">scope disputes</span></h2>
+          <p>These scenarios happen daily. Term1nus catches them before they become unpaid work.</p>
         </div>
         <div className="scen">
           {receipts.map((r, i) => (
