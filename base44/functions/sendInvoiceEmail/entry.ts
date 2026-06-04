@@ -16,6 +16,9 @@ Deno.serve(async (req) => {
     const invoice = invoices?.[0];
     if (!invoice) return Response.json({ error: 'Invoice not found' }, { status: 404 });
 
+    // Ownership check — prevent IDOR
+    if (invoice.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
+
     let clientEmail = null;
     let clientName = null;
     let projectName = null;
