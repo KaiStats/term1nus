@@ -6,32 +6,32 @@ export default function FAQ() {
   const faqs = [
     {
       q: "Client won't sign the snapshot?",
-      a: "Then you've learned something important before you've done the work. You can still run Term1nus manually, but the signature is the leverage — we'd push to only take clients who'll sign."
+      a: "Most do. Framed as \"I want to make sure we're both on the same page,\" it reads as professionalism, not distrust. The client who refuses just told you something important before you've worked a single hour."
     },
     {
       q: "Can I import active projects?",
-      a: "Yes. Snapshot anything mid-flight, anytime."
+      a: "Yes — you can create a Scope Snapshot for a project already in progress. It captures the boundary from this point forward."
     },
     {
       q: "How accurate is the AI?",
-      a: "Sharp when your snapshot is specific. It never sends anything alone — it flags, you decide."
+      a: "Three-way classification: in scope, out of scope, or needs review. Ambiguous requests go to needs review so the final call is always yours. It won't confidently misfire on a genuine edge case."
     },
     {
       q: "Hit my monthly limit?",
-      a: "Upgrade in one click or buy a top-up. You'll never miss a flag."
+      a: "You'll see a warning before you hit it. Upgrade anytime — your data stays intact."
     },
     {
       q: "Do clients pay online?",
-      a: "Every change order ships with a Stripe link. They tap, you're paid."
+      a: "Yes on Knight and Queen. Stripe payment links are included in every change order so clients can approve and pay in one step."
     },
     {
       q: "Have to connect email?",
-      a: "No — but linking Gmail/Outlook makes capture automatic, so nothing slips by."
+      a: "No. You can paste text, forward an email, drop a voice note, or upload a screenshot. Term1nus reads all of them."
     }
   ];
 
   return (
-    <section className="faq-section">
+    <section className="faq-section" id="faq">
       <div className="wrap">
         <div className="sec-head center reveal">
           <span className="eyebrow">FAQ</span>

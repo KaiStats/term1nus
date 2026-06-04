@@ -10,6 +10,8 @@ export default function Quote() {
             A client once asked for "just one small thing." Forty hours later I was working for free — again — and still afraid to bring up money.
             <br /><br />
             I was done choosing between being the nice freelancer and the paid one. Term1nus kills that choice. You get the signed record and an AI that watches the boundary so you don't have to play bad cop.
+            <br /><br />
+            We're in beta. No inflated stats, no invented recovery stories. What we can tell you: one recovered change order at your rate covers a year of Knight. Try it free and run the number yourself.
           </p>
           <div className="sig">— Kai, Founder</div>
         </div>

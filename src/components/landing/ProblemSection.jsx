@@ -2,10 +2,10 @@ import React from "react";
 
 export default function ProblemSection() {
   const scripts = [
-    "Can we add one more page?",
-    "Quick revision?",
-    "While you're in there…",
-    "This'll only take a sec.",
+    "\"Can we add one more page?\"",
+    "\"Quick revision?\"",
+    "\"While you're in there…\"",
+    "\"This'll only take a sec.\"",
   ];
 
   return (
@@ -30,7 +30,7 @@ export default function ProblemSection() {
             <div className="script-cards">
               {scripts.map((script, i) => (
                 <div key={i} className="script-card" data-d={i + 1}>
-                  <span className="script-text">"{script}"</span>
+                  <span className="script-text">{script}</span>
                 </div>
               ))}
             </div>
