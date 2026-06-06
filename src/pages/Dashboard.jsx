@@ -234,6 +234,7 @@ export default function Dashboard() {
                 projects={activeProjects}
                 clients={clients}
                 snapshots={snapshots}
+                requests={requests}
               />
             )
           }
