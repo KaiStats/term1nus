@@ -28,13 +28,14 @@ Deno.serve(async (req) => {
       approved_at: new Date().toISOString(),
     });
 
-    const coAmount = co.amount || 0;
-
-    // Update user's lifetime totals
-    await base44.auth.updateMe({
-      total_recovered: (user.total_recovered || 0) + coAmount,
-      total_creep_recovered: (user.total_creep_recovered || 0) + coAmount,
-    });
+    if (!co.recovered_counted) {
+      const coAmount = co.amount || 0;
+      await base44.auth.updateMe({
+        total_recovered: (user.total_recovered || 0) + coAmount,
+        total_creep_recovered: (user.total_creep_recovered || 0) + coAmount,
+      });
+      await base44.entities.ChangeOrder.update(co.id, { recovered_counted: true });
+    }
 
     // Audit log — approved
     await base44.asServiceRole.entities.AuditLog.create({

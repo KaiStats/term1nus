@@ -161,15 +161,20 @@ Deno.serve(async (req) => {
             });
             console.log(`Invoice ${invoiceId} marked as paid via Stripe`);
 
-            // Update freelancer's recovered total
-            if (base44UserId) {
-              const users = await base44.asServiceRole.entities.User.filter({ id: base44UserId });
-              if (users.length > 0) {
-                const u = users[0];
-                await base44.asServiceRole.entities.User.update(u.id, {
-                  total_recovered: (u.total_recovered || 0) + (invoices[0].amount || 0),
-                  total_creep_recovered: (u.total_creep_recovered || 0) + (invoices[0].amount || 0),
-                });
+            // Update freelancer's recovered total (guarded by recovered_counted to prevent double-count)
+            if (base44UserId && invoices.length > 0) {
+              const cos = await base44.asServiceRole.entities.ChangeOrder.filter({ id: invoices[0].change_order_id });
+              const co = cos?.[0];
+              if (co && !co.recovered_counted) {
+                const users = await base44.asServiceRole.entities.User.filter({ id: base44UserId });
+                if (users.length > 0) {
+                  const u = users[0];
+                  await base44.asServiceRole.entities.User.update(u.id, {
+                    total_recovered: (u.total_recovered || 0) + (invoices[0].amount || 0),
+                    total_creep_recovered: (u.total_creep_recovered || 0) + (invoices[0].amount || 0),
+                  });
+                  await base44.asServiceRole.entities.ChangeOrder.update(co.id, { recovered_counted: true });
+                }
               }
             }
           }
