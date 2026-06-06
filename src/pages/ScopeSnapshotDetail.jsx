@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
-import { ArrowLeft, Shield, CheckCircle2, XCircle, Send, Copy, Check, Loader2, ExternalLink, Edit2 } from "lucide-react";
+import { ArrowLeft, Shield, CheckCircle2, XCircle, Send, Copy, Check, Loader2, ExternalLink, Edit2, FileDown } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function ScopeSnapshotDetail() {
@@ -13,6 +13,18 @@ export default function ScopeSnapshotDetail() {
   const [sendError, setSendError] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleVal, setTitleVal] = useState("");
+  const [generatingPdf, setGeneratingPdf] = useState(false);
+
+  const handleGeneratePdf = async () => {
+    setGeneratingPdf(true);
+    try {
+      const res = await base44.functions.invoke('generateSnapshotPDF', { snapshot_id: SNAPSHOT_ID });
+      qc.invalidateQueries({ queryKey: ["snapshot-detail", SNAPSHOT_ID] });
+      if (res.data?.pdf_url) window.open(res.data.pdf_url, '_blank');
+    } finally {
+      setGeneratingPdf(false);
+    }
+  };
 
   const qc = useQueryClient();
 
@@ -136,12 +148,19 @@ export default function ScopeSnapshotDetail() {
               {snapshot.created_date && !isNaN(new Date(snapshot.created_date)) && <span>{format(new Date(snapshot.created_date), "MMMM d, yyyy")}</span>}
             </div>
           </div>
-          {snapshot.pdf_url && (
-            <a href={snapshot.pdf_url} target="_blank" rel="noreferrer"
-              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/50 text-sm font-medium transition-colors flex-shrink-0">
-              <ExternalLink className="w-4 h-4" /> View PDF
-            </a>
-          )}
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {snapshot.pdf_url && (
+              <a href={snapshot.pdf_url} target="_blank" rel="noreferrer"
+                className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/50 text-sm font-medium transition-colors">
+                <ExternalLink className="w-4 h-4" /> View PDF
+              </a>
+            )}
+            <button onClick={handleGeneratePdf} disabled={generatingPdf}
+              className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary text-sm font-semibold transition-colors disabled:opacity-50">
+              {generatingPdf ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
+              {generatingPdf ? "Generating…" : snapshot.pdf_url ? "Regenerate PDF" : "Generate PDF"}
+            </button>
+          </div>
         </div>
 
         {/* Status badges */}
