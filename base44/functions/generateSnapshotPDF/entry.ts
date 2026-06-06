@@ -35,6 +35,10 @@ Deno.serve(async (req) => {
     // Ownership check — prevent IDOR
     if (snapshot.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
 
+    // Increment version number on each regeneration
+    const newVersion = (snapshot.pdf_version || 0) + 1;
+    await base44.entities.ScopeSnapshot.update(snapshot_id, { pdf_version: newVersion });
+
     let project = null, client = null;
     if (snapshot.project_id) {
       const projs = await base44.entities.Project.filter({ id: snapshot.project_id });
@@ -50,9 +54,9 @@ Deno.serve(async (req) => {
     try { includedItems = JSON.parse(snapshot.is_included_items || '[]'); } catch (_) {}
     try { excludedItems = JSON.parse(snapshot.is_not_included_items || '[]'); } catch (_) {}
 
-    // Version derived from created_date + snapshot_id suffix
+    // Version string — now uses real incrementing version number
     const createdDate = snapshot.created_date ? new Date(snapshot.created_date) : new Date();
-    const versionStr = `v1.0 — ${createdDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`;
+    const versionStr = `v${newVersion} — ${createdDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`;
     const generatedAt = new Date().toLocaleString('en-US', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const docId = snapshot_id.slice(-8).toUpperCase();
 
@@ -75,7 +79,7 @@ Deno.serve(async (req) => {
 
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
-    doc.setTextColor(148, 163, 184); // slate-400
+    doc.setTextColor(148, 163, 184);
     doc.text('Scope Protection for Freelancers', margin, 51);
     doc.text(user.full_name || user.email || '', margin, 64);
 
@@ -94,7 +98,6 @@ Deno.serve(async (req) => {
     doc.setTextColor(30, 30, 30);
 
     // ── META BLOCK ───────────────────────────────────────────────────
-    // Left: billed to / client
     doc.setFontSize(8);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(120, 120, 120);
@@ -119,6 +122,7 @@ Deno.serve(async (req) => {
     const metaRight = [
       ['Project', project?.name || '—'],
       ['Contract Value', project?.contract_amount ? `$${project.contract_amount.toLocaleString()}` : '—'],
+      ['Version', `v${newVersion}`],
       ['Generated', generatedAt],
     ];
     let ry = 110;
@@ -160,8 +164,8 @@ Deno.serve(async (req) => {
 
     y += 12;
 
-    // ── WHAT IS INCLUDED ─────────────────────────────────────────────
-    y = drawSectionHeader(doc, '✓  DELIVERABLES — WHAT IS INCLUDED', y, W, margin, [22, 163, 74]);
+    // ── SECTION 1: DELIVERABLES — WHAT IS INCLUDED ───────────────────
+    y = drawSectionHeader(doc, '1  DELIVERABLES — WHAT IS INCLUDED', y, W, margin, [22, 163, 74]);
     if (includedItems.length === 0) {
       doc.setFontSize(9);
       doc.setFont('helvetica', 'italic');
@@ -186,8 +190,8 @@ Deno.serve(async (req) => {
     }
     y += 14;
 
-    // ── WHAT IS NOT INCLUDED ─────────────────────────────────────────
-    y = drawSectionHeader(doc, '✕  EXCLUSIONS — WHAT IS NOT INCLUDED', y, W, margin, [220, 38, 38]);
+    // ── SECTION 2: EXCLUSIONS — WHAT IS NOT INCLUDED ─────────────────
+    y = drawSectionHeader(doc, '2  EXCLUSIONS — WHAT IS NOT INCLUDED', y, W, margin, [220, 38, 38]);
     if (excludedItems.length === 0) {
       doc.setFontSize(9);
       doc.setFont('helvetica', 'italic');
@@ -212,11 +216,8 @@ Deno.serve(async (req) => {
     }
     y += 14;
 
-    // ── ASSUMPTIONS ──────────────────────────────────────────────────
-    y = drawSectionHeader(doc, '⚑  ASSUMPTIONS & NOTES', y, W, margin, [100, 116, 139]);
-    doc.setFontSize(9);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(51, 65, 85);
+    // ── SECTION 3: ASSUMPTIONS & NOTES ───────────────────────────────
+    y = drawSectionHeader(doc, '3  ASSUMPTIONS & NOTES', y, W, margin, [100, 116, 139]);
     const assumptions = [
       'Any work not listed above will be considered out of scope and subject to a separate change order.',
       'Additional revision rounds beyond what is listed above will be billed at the agreed hourly rate.',
@@ -238,41 +239,37 @@ Deno.serve(async (req) => {
     });
     y += 18;
 
-    // ── CLIENT ACKNOWLEDGMENT ─────────────────────────────────────────
-    // New page if not enough room
+    // ── SECTION 4: CLIENT ACKNOWLEDGMENT ─────────────────────────────
     if (y > 620) {
       doc.addPage();
       y = margin;
     }
 
-    y = drawSectionHeader(doc, '✍  CLIENT ACKNOWLEDGMENT', y, W, margin, [79, 70, 229]);
+    y = drawSectionHeader(doc, '4  CLIENT ACKNOWLEDGMENT', y, W, margin, [79, 70, 229]);
 
     doc.setFillColor(245, 247, 255);
-    doc.roundedRect(margin, y, W - margin * 2, 130, 4, 4, 'F');
+    doc.roundedRect(margin, y, W - margin * 2, 140, 4, 4, 'F');
     doc.setDrawColor(199, 210, 254);
     doc.setLineWidth(0.5);
-    doc.roundedRect(margin, y, W - margin * 2, 130, 4, 4, 'S');
+    doc.roundedRect(margin, y, W - margin * 2, 140, 4, 4, 'S');
 
     y += 14;
     doc.setFontSize(9);
     doc.setFont('helvetica', 'normal');
     doc.setTextColor(51, 65, 85);
-    const ackText = 'By signing below, the client acknowledges they have read and understood the scope of work defined in this document. Any work not explicitly listed in the "IS INCLUDED" section above is considered out of scope. Changes to the scope will require a written change order.';
+    const ackText = 'By signing below, the client acknowledges they have read and understood the scope of work defined in this document (version ' + `v${newVersion}` + '). Any work not explicitly listed in Section 1 above is considered out of scope. Changes to scope will require a written change order and may incur additional fees.';
     y = drawWrappedText(doc, ackText, margin + 12, y, W - margin * 2 - 24, 13);
     y += 18;
 
     const sigY = y;
-    const sigLineLen = 160;
-    const colGap = 30;
     const col1 = margin + 12;
-    const col2 = col1 + sigLineLen + colGap;
-    const col3 = col2 + sigLineLen + colGap;
+    const col2 = col1 + 170 + 20;
+    const col3 = col2 + 110 + 20;
 
-    // Signature line labels
     doc.setDrawColor(150, 150, 150);
     doc.setLineWidth(0.75);
-    doc.line(col1, sigY + 24, col1 + sigLineLen, sigY + 24);
-    doc.line(col2, sigY + 24, col2 + 100, sigY + 24);
+    doc.line(col1, sigY + 24, col1 + 170, sigY + 24);
+    doc.line(col2, sigY + 24, col2 + 110, sigY + 24);
     doc.line(col3, sigY + 24, col3 + 80, sigY + 24);
 
     doc.setFontSize(8);
@@ -288,12 +285,12 @@ Deno.serve(async (req) => {
       doc.setFont('helvetica', 'italic');
       doc.setFontSize(9);
       doc.setTextColor(22, 163, 74);
-      doc.text('Signed', col1, sigY + 18);
+      doc.text('Electronically Signed', col1, sigY + 18);
       doc.text(client?.name || '', col2, sigY + 18);
       doc.text(signedDate, col3, sigY + 18);
     }
 
-    y = sigY + 50;
+    y = sigY + 55;
 
     // ── FOOTER ───────────────────────────────────────────────────────
     const footerY = 742;
@@ -314,11 +311,11 @@ Deno.serve(async (req) => {
     doc.text('Not legal advice. Consult your contracts and legal counsel.', W - margin, footerY + 16, { align: 'right' });
 
     const pdfBytes = doc.output('arraybuffer');
-    const pdfFile = new File([pdfBytes], `scope-snapshot-${snapshot_id}.pdf`, { type: 'application/pdf' });
+    const pdfFile = new File([pdfBytes], `scope-snapshot-${snapshot_id}-v${newVersion}.pdf`, { type: 'application/pdf' });
     const { file_url } = await base44.integrations.Core.UploadFile({ file: pdfFile });
     await base44.entities.ScopeSnapshot.update(snapshot_id, { pdf_url: file_url });
 
-    return Response.json({ pdf_url: file_url });
+    return Response.json({ pdf_url: file_url, version: newVersion });
   } catch (error) {
     console.error('generateSnapshotPDF error:', error);
     return Response.json({ error: error.message }, { status: 500 });

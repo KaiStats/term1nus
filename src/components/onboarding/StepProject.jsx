@@ -68,7 +68,7 @@ export default function StepProject({ client, onNext, onProjectCreated }) {
             value={form.name}
             onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))}
             onBlur={(e) => validate("name", e.target.value)}
-            placeholder="Website Redesign"
+            placeholder="e.g. Homepage redesign — 3 pages, mobile responsive"
             className={inputCls("name")}
           />
           {errors.name && <p className="text-destructive text-xs mt-1">{errors.name}</p>}
@@ -81,7 +81,7 @@ export default function StepProject({ client, onNext, onProjectCreated }) {
             value={form.contractAmount}
             onChange={(e) => setForm(f => ({ ...f, contractAmount: e.target.value }))}
             onBlur={(e) => validate("contractAmount", e.target.value)}
-            placeholder="5000"
+            placeholder="e.g. 4500"
             className={inputCls("contractAmount")}
           />
           {errors.contractAmount && <p className="text-destructive text-xs mt-1">{errors.contractAmount}</p>}
@@ -92,7 +92,7 @@ export default function StepProject({ client, onNext, onProjectCreated }) {
           <textarea
             value={form.description}
             onChange={(e) => setForm(f => ({ ...f, description: e.target.value }))}
-            placeholder="Design 5 pages, mobile responsive, up to 3 revision rounds..."
+            placeholder="e.g. Design 3 pages (Home, About, Contact), mobile responsive, up to 2 revision rounds. Excludes copywriting and stock photos."
             rows={3}
             className="w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm placeholder-white/20 focus:outline-none focus:ring-2 focus:ring-primary/50 resize-none"
           />

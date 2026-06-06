@@ -61,7 +61,7 @@ export default function StepClient({ onNext, onClientCreated }) {
             value={form.name}
             onChange={(e) => setForm(f => ({ ...f, name: e.target.value }))}
             onBlur={(e) => validate("name", e.target.value)}
-            placeholder="Sarah Johnson"
+            placeholder="e.g. Sarah Johnson"
             className={inputCls("name")}
           />
           {errors.name && <p className="text-destructive text-xs mt-1">{errors.name}</p>}
@@ -74,7 +74,7 @@ export default function StepClient({ onNext, onClientCreated }) {
             value={form.email}
             onChange={(e) => setForm(f => ({ ...f, email: e.target.value }))}
             onBlur={(e) => validate("email", e.target.value)}
-            placeholder="client@example.com"
+            placeholder="e.g. sarah@studioclient.com"
             className={inputCls("email")}
           />
           {errors.email && <p className="text-destructive text-xs mt-1">{errors.email}</p>}
@@ -86,7 +86,7 @@ export default function StepClient({ onNext, onClientCreated }) {
             type="text"
             value={form.company}
             onChange={(e) => setForm(f => ({ ...f, company: e.target.value }))}
-            placeholder="Acme Corp"
+            placeholder="e.g. Studio North, Acme Corp"
             className={inputCls("company")}
           />
         </div>
