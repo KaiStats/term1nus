@@ -42,11 +42,46 @@ Deno.serve(async (req) => {
 
     if (!clientEmail) return Response.json({ error: 'No client email found for this change order', change_order_id }, { status: 400 });
 
+    // Create a Stripe Payment Link directly for the change order amount
+    let paymentLinkUrl = null;
+    try {
+      const Stripe = (await import('npm:stripe@14.21.0')).default;
+      const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
+      const amountCents = Math.round((co.amount || 0) * 100);
+      if (amountCents > 0) {
+        const paymentLink = await stripe.paymentLinks.create({
+          line_items: [{
+            price_data: {
+              currency: user.currency?.toLowerCase() || 'usd',
+              product_data: { name: `Change Order: ${co.title}` },
+              unit_amount: amountCents,
+            },
+            quantity: 1,
+          }],
+          payment_intent_data: {
+            metadata: { change_order_id: change_order_id, base44_user_id: user.id },
+          },
+          after_completion: {
+            type: 'hosted_confirmation',
+            hosted_confirmation: { custom_message: `Thank you! Your payment for "${co.title}" has been received.` },
+          },
+        });
+        paymentLinkUrl = paymentLink.url;
+        await base44.entities.ChangeOrder.update(change_order_id, { pdf_url: co.pdf_url || null });
+      }
+    } catch (stripeErr) {
+      console.warn('Stripe payment link creation failed (non-fatal):', stripeErr.message);
+    }
+
+    const paymentSection = paymentLinkUrl
+      ? `\n\n💳 Pay online now:\n${paymentLinkUrl}`
+      : '';
+
     // Send the main email
     await base44.integrations.Core.SendEmail({
       to: clientEmail,
       subject: co.email_subject || `Change Order: ${co.title}`,
-      body: co.email_body || `Hi ${clientName},\n\nPlease review the attached change order.\n\nTotal: $${co.amount || co.additional_amount}\n\nBest,\n${user.full_name || 'Your Freelancer'}`,
+      body: (co.email_body || `Hi ${clientName},\n\nPlease review the attached change order.\n\nTotal: $${co.amount || co.additional_amount}\n\nBest,\n${user.full_name || 'Your Freelancer'}`) + paymentSection,
       from_name: user.full_name || 'Term1nus',
     });
 
