@@ -64,6 +64,17 @@ Deno.serve(async (req) => {
       followup_2_at: followUp2Date,
     });
 
+    // Audit log — sent
+    await base44.asServiceRole.entities.AuditLog.create({
+      entity_type: 'ChangeOrder',
+      entity_id: change_order_id,
+      user_id: user.id,
+      user_name: user.full_name || user.email || 'Unknown',
+      action: 'sent',
+      detail: `Change order emailed to ${clientName} (${clientEmail})`,
+      project_id: co.project_id || null,
+    });
+
     const sentDateStr = new Date(sentAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 
     // Send one confirmation to the freelancer noting follow-ups will come via the changeOrderFollowup automation

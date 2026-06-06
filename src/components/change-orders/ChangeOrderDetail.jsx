@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { X, Download, Send, CheckCircle2, XCircle, RotateCcw, Loader2, FileText } from "lucide-react";
+import { X, Download, Send, CheckCircle2, XCircle, RotateCcw, Loader2, FileText, Clock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
+import ChangeOrderAuditLog from "./ChangeOrderAuditLog";
 
 const STATUS_CONFIG = {
   draft: { label: "Draft", cls: "bg-white/5 text-white/40 border-white/10" },
@@ -48,6 +49,17 @@ export default function ChangeOrderDetail({ co, project, client, onClose, onUpda
     setRejecting(true);
     try {
       await base44.entities.ChangeOrder.update(co.id, { status: "rejected" });
+      // Audit log
+      const user = await base44.auth.me();
+      await base44.entities.AuditLog.create({
+        entity_type: "ChangeOrder",
+        entity_id: co.id,
+        user_id: user?.id,
+        user_name: user?.full_name || user?.email || "Unknown",
+        action: "rejected",
+        detail: `Change order marked as rejected`,
+        project_id: co.project_id || null,
+      });
       onUpdated?.();
       onClose();
     } catch (err) {
@@ -170,6 +182,15 @@ export default function ChangeOrderDetail({ co, project, client, onClose, onUpda
               <p className="text-white/50 text-xs leading-relaxed whitespace-pre-wrap line-clamp-6">{co.email_body}</p>
             </div>
           )}
+
+          {/* Audit log */}
+          <div className="border-t border-white/5 pt-4">
+            <div className="flex items-center gap-2 mb-3">
+              <Clock className="w-3.5 h-3.5 text-white/25" />
+              <p className="text-white/25 text-xs font-semibold uppercase tracking-wide">Activity log</p>
+            </div>
+            <ChangeOrderAuditLog changeOrderId={co.id} />
+          </div>
         </div>
 
         {/* Actions */}

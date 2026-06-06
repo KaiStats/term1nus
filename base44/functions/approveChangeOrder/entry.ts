@@ -36,6 +36,17 @@ Deno.serve(async (req) => {
       total_creep_recovered: (user.total_creep_recovered || 0) + coAmount,
     });
 
+    // Audit log — approved
+    await base44.asServiceRole.entities.AuditLog.create({
+      entity_type: 'ChangeOrder',
+      entity_id: change_order_id,
+      user_id: user.id,
+      user_name: user.full_name || user.email || 'Unknown',
+      action: 'approved',
+      detail: `Change order approved for $${coAmount.toLocaleString()}`,
+      project_id: co.project_id || null,
+    });
+
     if (!generate_invoice) return Response.json({ success: true });
 
     // Generate unique invoice number for this user (use user-scoped list for accurate count)
@@ -57,6 +68,17 @@ Deno.serve(async (req) => {
       amount: coAmount,
       status: 'draft',
       due_date: dueDate.toISOString().slice(0, 10),
+    });
+
+    // Audit log — invoice created
+    await base44.asServiceRole.entities.AuditLog.create({
+      entity_type: 'ChangeOrder',
+      entity_id: change_order_id,
+      user_id: user.id,
+      user_name: user.full_name || user.email || 'Unknown',
+      action: 'invoice_created',
+      detail: `Invoice ${invoice_number} created for $${coAmount.toLocaleString()}`,
+      project_id: co.project_id || null,
     });
 
     // Generate PDF (non-blocking — don't fail if PDF generation fails)

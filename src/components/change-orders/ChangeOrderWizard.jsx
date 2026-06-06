@@ -172,6 +172,28 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
       await base44.functions.invoke("generateChangeOrderPDF", { change_order_id: co.id });
       const refreshed = await base44.entities.ChangeOrder.filter({ id: co.id });
       setSavedCO(refreshed[0] || co);
+
+      // Audit log — created + pdf generated
+      const me = await base44.auth.me();
+      await base44.entities.AuditLog.create({
+        entity_type: "ChangeOrder",
+        entity_id: co.id,
+        user_id: me?.id,
+        user_name: me?.full_name || me?.email || "Unknown",
+        action: "created",
+        detail: `Change order created: "${title}" for $${totalAmount.toLocaleString()}`,
+        project_id: projectId || null,
+      });
+      await base44.entities.AuditLog.create({
+        entity_type: "ChangeOrder",
+        entity_id: co.id,
+        user_id: me?.id,
+        user_name: me?.full_name || me?.email || "Unknown",
+        action: "pdf_generated",
+        detail: "PDF generated and ready to send",
+        project_id: projectId || null,
+      });
+
       setStep(4);
     } catch (err) {
       console.error(err);
