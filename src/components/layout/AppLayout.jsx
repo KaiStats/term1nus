@@ -137,6 +137,11 @@ export default function AppLayout() {
             <Plus className="w-4 h-4" />
             Log a request
           </button>
+
+          {/* Legal disclaimer */}
+          <p className="text-white/20 text-[10px] leading-relaxed mt-4 px-1">
+            Term1nus helps document agreed scope and reduce disputes. Not legal advice. Consult your own contracts and legal counsel.
+          </p>
         </aside>
 
         {/* Mobile sidebar overlay */}

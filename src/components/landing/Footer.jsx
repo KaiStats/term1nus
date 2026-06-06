@@ -24,6 +24,9 @@ export default function Footer() {
             <a href="mailto:hello@term1nus.app">hello@term1nus.app</a>
           </div>
         </div>
+        <div className="foot-disclaimer">
+          Term1nus helps document agreed scope and reduce disputes. It is not legal advice. Always consult your own contracts and legal counsel.
+        </div>
         <div className="foot-bot">
           © {new Date().getFullYear()} Term1nus. All rights reserved.
         </div>
@@ -76,6 +79,15 @@ export default function Footer() {
         }
         .fcol a:hover { 
           color: var(--cyan); 
+        }
+        .foot-disclaimer {
+          font-size: 12px;
+          color: var(--dim);
+          font-family: var(--body);
+          max-width: 680px;
+          margin-bottom: 20px;
+          line-height: 1.6;
+          opacity: 0.7;
         }
         .foot-bot { 
           border-top: 1px solid var(--line); 
