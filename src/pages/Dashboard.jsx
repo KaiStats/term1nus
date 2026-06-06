@@ -18,6 +18,7 @@ import WinShareCard from "@/components/ui/WinShareCard";
 import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { EmptyProjects } from "@/components/dashboard/EmptyStates";
 import SnapshotReminderBanner from "@/components/dashboard/SnapshotReminderBanner";
+import NewUserChecklist from "@/components/dashboard/NewUserChecklist";
 import PullToRefresh from "@/components/ui/PullToRefresh";
 import InstallBanner from "@/components/pwa/InstallBanner";
 
@@ -152,6 +153,19 @@ export default function Dashboard() {
         <p className="text-white/40 text-sm mt-1">Your scope protection at a glance.</p>
       </div>
 
+      {/* New user checklist — shown until all 4 steps done */}
+      {!isLoading && (projects || []).length < 3 && (
+        <NewUserChecklist
+          hasProjects={(projects || []).length > 0}
+          hasSnapshots={(snapshots || []).length > 0}
+          hasRequests={(requests || []).length > 0}
+          hasChangeOrders={(changeOrders || []).length > 0}
+          hasRecovered={lifetimeRecovered >= 500}
+          onNewProject={() => setNewProjectOpen(true)}
+          onLogRequest={() => setQuickLogOpen(true)}
+        />
+      )}
+
       {/* Snapshot reminder banners */}
       {!isLoading && snapshots && (
         <SnapshotReminderBanner
@@ -228,7 +242,7 @@ export default function Dashboard() {
         <div className="space-y-3">
           <h2 className="text-white font-semibold text-base">Your active projects</h2>
           {activeProjects.length === 0
-            ? <EmptyProjects onNewProject={() => setNewProjectOpen(true)} />
+            ? <EmptyProjects onNewProject={() => setNewProjectOpen(true)} hasProjects={(projects || []).length > 0} />
             : (
               <ProjectsGrid
                 projects={activeProjects}
