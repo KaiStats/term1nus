@@ -1,4 +1,5 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
+import * as Sentry from "@sentry/react";
 import { base44 } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
 import { createAxiosClient } from '@base44/sdk/dist/utils/axios-client';
@@ -98,6 +99,15 @@ export const AuthProvider = ({ children }) => {
       setIsAuthenticated(true);
       setIsLoadingAuth(false);
       setAuthChecked(true);
+      
+      // Set Sentry user context for error tracking
+      if (currentUser) {
+        Sentry.setUser({
+          id: currentUser.id,
+          email: currentUser.email,
+          plan: currentUser.plan_tier || 'unknown'
+        });
+      }
     } catch (error) {
       console.error('User auth check failed:', error);
       setIsLoadingAuth(false);
@@ -117,6 +127,9 @@ export const AuthProvider = ({ children }) => {
   const logout = (shouldRedirect = true) => {
     setUser(null);
     setIsAuthenticated(false);
+    
+    // Clear Sentry user context
+    Sentry.setUser(null);
     
     if (shouldRedirect) {
       // Use the SDK's logout method which handles token cleanup and redirect

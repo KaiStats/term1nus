@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import * as Sentry from "@sentry/react";
 import { X, Download, Send, CheckCircle2, XCircle, Bell, Loader2, CreditCard, Lock } from "lucide-react";
 import { hasStripeAccess } from "@/lib/planAccess";
 import { base44 } from "@/api/base44Client";
@@ -81,6 +82,10 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
       onUpdated?.();
     } catch (err) {
       console.error("InvoiceDetail action error:", err);
+      Sentry.captureException(err, {
+        tags: { action: "invoice_payment" },
+        extra: { invoiceId: invoice?.id, userEmail: user?.email }
+      });
     } finally {
       setLoading(null);
     }
@@ -94,6 +99,10 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
       if (url) window.open(url, "_blank");
     } catch (err) {
       console.error("handlePayNow error:", err);
+      Sentry.captureException(err, {
+        tags: { action: "invoice_payment_link" },
+        extra: { invoiceId: invoice?.id, userEmail: user?.email }
+      });
     } finally {
       setLoading(null);
     }

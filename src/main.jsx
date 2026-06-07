@@ -1,13 +1,33 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import * as Sentry from "@sentry/react"
 import App from '@/App.jsx'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import '@/index.css'
 
+Sentry.init({
+  dsn: import.meta.env.VITE_SENTRY_DSN || "",
+  environment: import.meta.env.MODE || "production",
+  tracesSampleRate: 0.1,
+  beforeSend(event) {
+    if (import.meta.env.MODE === "development") return null;
+    return event;
+  }
+});
+
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <ErrorBoundary>
-    <App />
-  </ErrorBoundary>
+  <Sentry.ErrorBoundary fallback={
+    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+      <div className="bg-slate-900 border border-red-500/20 rounded-2xl p-6 max-w-md">
+        <h2 className="text-white font-bold text-lg mb-2">Something went wrong</h2>
+        <p className="text-white/40 text-sm">Please refresh the page or try again later.</p>
+      </div>
+    </div>
+  }>
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  </Sentry.ErrorBoundary>
 )
 
 if ('serviceWorker' in navigator) {

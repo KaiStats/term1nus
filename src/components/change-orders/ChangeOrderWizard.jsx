@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import * as Sentry from "@sentry/react";
 import { X, ChevronLeft, Loader2, CheckCircle2, FileText, Eye, Send, Mail, Shield } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
@@ -200,6 +201,10 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
       setStep(4);
     } catch (err) {
       console.error(err);
+      Sentry.captureException(err, {
+        tags: { action: "generate_co_pdf" },
+        extra: { userEmail: user?.email }
+      });
       setError("Failed to generate the change order PDF. Please try again.");
     } finally {
       setGenerating(false);
@@ -216,6 +221,10 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
       onCreated?.();
     } catch (err) {
       console.error(err);
+      Sentry.captureException(err, {
+        tags: { action: "send_change_order" },
+        extra: { changeOrderId: savedCO?.id, userEmail: user?.email }
+      });
       setError("Failed to send. Check the client's email address and try again.");
     } finally {
       setSending(false);
