@@ -43,6 +43,7 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
   const [sending, setSending] = useState(false);
   const [savedCO, setSavedCO] = useState(null);
   const [done, setDone] = useState(false);
+  const [error, setError] = useState(null);
 
   // Determine the primary triggering request id
   const primaryRequestId = requestId || (requestIds.length > 0 ? requestIds[0] : null);
@@ -128,6 +129,7 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
 
   const handleNextStep = () => {
     if (step === 2) buildEmail();
+    setError(null);
     setStep(s => s + 1);
   };
 
@@ -147,6 +149,7 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
   const removeItem = (idx) => setItems(prev => prev.filter((_, i) => i !== idx));
 
   const handleSaveAndGenerate = async () => {
+    setError(null);
     setGenerating(true);
     try {
       const coNum = String((allCOs?.length || 0) + 1).padStart(3, "0");
@@ -197,6 +200,7 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
       setStep(4);
     } catch (err) {
       console.error(err);
+      setError("Failed to generate the change order PDF. Please try again.");
     } finally {
       setGenerating(false);
     }
@@ -204,6 +208,7 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
 
   const handleSend = async () => {
     if (!savedCO) return;
+    setError(null);
     setSending(true);
     try {
       await base44.functions.invoke("sendChangeOrder", { change_order_id: savedCO.id });
@@ -211,6 +216,7 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
       onCreated?.();
     } catch (err) {
       console.error(err);
+      setError("Failed to send. Check the client's email address and try again.");
     } finally {
       setSending(false);
     }
@@ -512,6 +518,11 @@ export default function ChangeOrderWizard({ projectId, requestId, requestIds = [
         {/* Footer */}
         {!done && (
           <div className="px-5 py-4 border-t border-white/5 flex-shrink-0">
+            {error && (
+              <div className="mb-3 flex items-start gap-2 bg-red-500/10 border border-red-500/25 rounded-xl px-4 py-3">
+                <span className="text-red-400 text-sm leading-snug">{error}</span>
+              </div>
+            )}
             {step === 0 && (
               <button onClick={handleNextStep}
                 className="w-full bg-primary hover:bg-primary/90 text-white font-bold rounded-xl py-3 text-sm transition-all">
