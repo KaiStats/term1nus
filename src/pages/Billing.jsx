@@ -8,13 +8,13 @@ const PLANS = [
     key: "pawn",
     name: "Pawn",
     tagline: "For freelancers starting out",
-    monthlyPrice: 9,
-    annualPrice: 9,
+    monthlyPrice: 12,
+    annualPrice: 10,
     icon: Shield,
     color: "text-white/50",
     features: [
-      "5 AI classifications/month",
-      "1 active project",
+      "15 AI classifications/month",
+      "2 active projects",
       "Email support",
       "Basic change orders",
     ],
@@ -23,14 +23,14 @@ const PLANS = [
     key: "knight",
     name: "Knight",
     tagline: "Most popular for growing freelancers",
-    monthlyPrice: 19,
-    annualPrice: 19,
+    monthlyPrice: 29,
+    annualPrice: 24,
     icon: Zap,
     color: "text-primary",
     popular: true,
     features: [
-      "50 AI classifications/month",
-      "5 active projects",
+      "100 AI classifications/month",
+      "10 active projects",
       "Priority support",
       "Client-signed snapshots",
       "Automated follow-ups",
@@ -41,8 +41,8 @@ const PLANS = [
     key: "queen",
     name: "Queen",
     tagline: "For agencies & power freelancers",
-    monthlyPrice: 39,
-    annualPrice: 39,
+    monthlyPrice: 79,
+    annualPrice: 66,
     icon: Crown,
     color: "text-secondary",
     features: [
@@ -150,13 +150,13 @@ export default function Billing() {
           <div className="flex items-center justify-between mb-2">
             <p className="text-white/60 text-sm font-medium">AI Classifications this month</p>
             <p className="text-white text-sm font-bold">
-              {user?.ai_classifications_this_month || 0} / {currentPlan === "knight" ? 50 : 5}
+              {user?.ai_classifications_this_month || 0} / {currentPlan === "knight" ? 100 : 15}
             </p>
           </div>
           <div className="h-2 bg-white/5 rounded-full overflow-hidden">
             <div
               className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${Math.min(((user?.ai_classifications_this_month || 0) / (currentPlan === "knight" ? 50 : 5)) * 100, 100)}%` }}
+              style={{ width: `${Math.min(((user?.ai_classifications_this_month || 0) / (currentPlan === "knight" ? 100 : 15)) * 100, 100)}%` }}
             />
           </div>
           <p className="text-white/25 text-xs mt-1.5">Resets on the 1st of each month</p>
@@ -176,7 +176,7 @@ export default function Billing() {
           className={`px-5 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2 ${billing === "annual" ? "bg-white/10 text-white" : "text-white/30 hover:text-white/60"}`}
         >
           Annual
-          <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">Same price</span>
+          <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-2 py-0.5 rounded-full font-bold">2 months free</span>
         </button>
       </div>
 
