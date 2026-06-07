@@ -72,7 +72,7 @@ export default function ChangeOrderDetail({ co, project, client, onClose, onUpda
   const handleSendReminder = async () => {
     setSending(true);
     try {
-      await base44.functions.invoke("sendChangeOrder", { change_order_id: co.id });
+      await base44.functions.invoke("sendChangeOrderReminder", { change_order_id: co.id });
       onUpdated?.();
     } catch (err) {
       console.error(err);
