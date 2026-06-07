@@ -226,6 +226,9 @@ export default function Landing() {
         .tier.pop li .pc { color: var(--gold); }
         .tier .btn { width: 100%; justify-content: center; }
         
+        .pricing-cta { text-align: center; margin-top: 42px; padding: 28px 40px; border-radius: 16px; background: linear-gradient(170deg, rgba(43,214,255,0.08), rgba(255,122,24,0.06)); border: 1px solid rgba(43,214,255,0.2); }
+        .pricing-cta p { font-family: var(--body); font-size: 16px; color: var(--text); font-weight: 500; margin: 0; line-height: 1.5; }
+        
         .faq { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
         .fitem { border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,0.025); overflow: hidden; transition: 0.25s; }
         .fitem.open { border-color: rgba(43,214,255,0.35); background: rgba(43,214,255,0.04); }

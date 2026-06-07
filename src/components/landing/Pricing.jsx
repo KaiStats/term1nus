@@ -36,16 +36,16 @@ export default function Pricing() {
       piece: "♟", 
       name: "Pawn", 
       desc: "Testing the waters", 
-      monthlyPrice: 9, 
-      annualPrice: 7,
+      monthlyPrice: 12, 
+      annualPrice: 10,
       features: ["5 classifications/mo", "1 project"] 
     },
     { 
       piece: "♞", 
       name: "Knight", 
       desc: "Working freelancers", 
-      monthlyPrice: 19, 
-      annualPrice: 15,
+      monthlyPrice: 29, 
+      annualPrice: 23,
       popular: true, 
       features: ["50 classifications", "5 projects", "Snapshots", "Stripe", "Follow-ups"] 
     },
@@ -53,8 +53,8 @@ export default function Pricing() {
       piece: "♛", 
       name: "Queen", 
       desc: "Agencies & power users", 
-      monthlyPrice: 39, 
-      annualPrice: 31,
+      monthlyPrice: 79, 
+      annualPrice: 63,
       features: ["Unlimited everything", "API", "Team"] 
     },
   ];
@@ -93,6 +93,9 @@ export default function Pricing() {
               </div>
             );
           })}
+        </div>
+        <div className="pricing-cta reveal">
+          <p>The average freelancer loses $8,400/year to uncompensated scope creep. Term1nus pays for itself the first time you use it.</p>
         </div>
       </div>
     </section>
