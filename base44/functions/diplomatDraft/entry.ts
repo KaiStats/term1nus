@@ -6,8 +6,8 @@ Deno.serve(async (req) => {
     const user = await base44.auth.me();
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-    // Enforce Pro-only feature
-    const allowedTiers = ['pro', 'agency'];
+    // Enforce Knight+ feature
+    const allowedTiers = ['knight', 'queen', 'pro', 'agency'];
     if (!allowedTiers.includes(user.plan_tier)) {
       return Response.json({ error: 'AI Diplomat is a Pro feature. Please upgrade to access it.' }, { status: 403 });
     }

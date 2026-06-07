@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { X, Download, Send, CheckCircle2, XCircle, Bell, Loader2, CreditCard, Lock } from "lucide-react";
+import { hasStripeAccess } from "@/lib/planAccess";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -35,7 +36,7 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
   const total = subtotal + taxAmount;
 
   const isStripeConnected = user?.stripe_connected || false;
-  const isPro = user?.plan_tier === "pro" || user?.plan_tier === "agency";
+  const isPro = hasStripeAccess(user?.plan_tier);
 
   const handleAction = async (action) => {
     setLoading(action);
@@ -48,12 +49,29 @@ export default function InvoiceDetail({ invoice, project, client, onClose, onUpd
           status: "paid",
           paid_date: new Date().toISOString().split("T")[0],
         });
-        // Use cached user to avoid stale race condition
-        const currentTotal = user?.total_recovered || 0;
-        await base44.auth.updateMe({
-          total_recovered: currentTotal + (invoice.amount || 0),
-          total_creep_recovered: (user?.total_creep_recovered || 0) + (invoice.amount || 0),
-        });
+
+        // Guard against double-counting when Stripe webhook also fires.
+        // Check the linked ChangeOrder's recovered_counted flag first.
+        let shouldIncrement = false;
+        if (invoice.change_order_id) {
+          const cos = await base44.entities.ChangeOrder.filter({ id: invoice.change_order_id });
+          const co = cos?.[0];
+          if (co && !co.recovered_counted) {
+            shouldIncrement = true;
+            await base44.entities.ChangeOrder.update(co.id, { recovered_counted: true });
+          }
+        } else {
+          // No linked CO — use a flag on the invoice itself (recovered_counted stored via description field workaround is not ideal;
+          // instead we simply always increment when there's no CO, since no webhook path would have already counted it)
+          shouldIncrement = true;
+        }
+
+        if (shouldIncrement) {
+          await base44.auth.updateMe({
+            total_recovered: (user?.total_recovered || 0) + (invoice.amount || 0),
+            total_creep_recovered: (user?.total_creep_recovered || 0) + (invoice.amount || 0),
+          });
+        }
       } else if (action === "cancel") {
         await base44.entities.Invoice.update(invoice.id, { status: "cancelled" });
       } else if (action === "reminder") {
