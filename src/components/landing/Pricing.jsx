@@ -4,7 +4,7 @@ import { base44 } from "@/api/base44Client";
 export default function Pricing() {
   const [annual, setAnnual] = useState(true);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -16,7 +16,7 @@ export default function Pricing() {
       { threshold: 0.1, rootMargin: "-50px" }
     );
 
-    document.querySelectorAll(".tier").forEach((el) => observer.observe(el));
+    document.querySelectorAll(".tier, .toggle, .sec-head").forEach((el) => observer.observe(el));
 
     return () => observer.disconnect();
   }, []);
@@ -36,14 +36,16 @@ export default function Pricing() {
       piece: "♟", 
       name: "Pawn", 
       desc: "Testing the waters", 
-      price: "$9", 
+      monthlyPrice: 9, 
+      annualPrice: 7,
       features: ["5 classifications/mo", "1 project"] 
     },
     { 
       piece: "♞", 
       name: "Knight", 
       desc: "Working freelancers", 
-      price: "$19", 
+      monthlyPrice: 19, 
+      annualPrice: 15,
       popular: true, 
       features: ["50 classifications", "5 projects", "Snapshots", "Stripe", "Follow-ups"] 
     },
@@ -51,7 +53,8 @@ export default function Pricing() {
       piece: "♛", 
       name: "Queen", 
       desc: "Agencies & power users", 
-      price: "$39", 
+      monthlyPrice: 39, 
+      annualPrice: 31,
       features: ["Unlimited everything", "API", "Team"] 
     },
   ];
@@ -69,24 +72,27 @@ export default function Pricing() {
           <button className={annual ? "on" : ""} onClick={() => setAnnual(true)}>Annual</button>
         </div>
         <div className="tiers reveal">
-          {tiers.map((tier, i) => (
-            <div key={i} className={`tier ${tier.popular ? "pop" : ""}`} data-d={i + 1}>
-              {tier.popular && <div className="popular">Most popular</div>}
-              <div className="piece">{tier.piece}</div>
-              <div className="tname">{tier.name}</div>
-              <div className="tdesc">{tier.desc}</div>
-              <div className="price">{tier.price}<small>/mo</small></div>
-              <div className="per">{annual ? "billed annually" : "billed monthly"}</div>
-              <ul>
-                {tier.features.map((f, j) => (
-                  <li key={j}><span className="pc">▸</span>{f}</li>
-                ))}
-              </ul>
-              <button className="btn btn-primary" onClick={() => handleSelect(tier.name.toLowerCase())}>
-                {tier.popular ? "Start Free — Most pick Knight" : "Get started"}
-              </button>
-            </div>
-          ))}
+          {tiers.map((tier, i) => {
+            const price = annual ? tier.annualPrice : tier.monthlyPrice;
+            return (
+              <div key={i} className={`tier ${tier.popular ? "pop" : ""}`} data-d={i + 1}>
+                {tier.popular && <div className="popular">Most popular</div>}
+                <div className="piece">{tier.piece}</div>
+                <div className="tname">{tier.name}</div>
+                <div className="tdesc">{tier.desc}</div>
+                <div className="price">${price}<small>/mo</small></div>
+                <div className="per">{annual ? "billed annually" : "billed monthly"}</div>
+                <ul>
+                  {tier.features.map((f, j) => (
+                    <li key={j}><span className="pc">▸</span>{f}</li>
+                  ))}
+                </ul>
+                <button className="btn btn-primary" onClick={() => handleSelect(tier.name.toLowerCase())}>
+                  {tier.popular ? "Start Free — Most pick Knight" : "Get started"}
+                </button>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
