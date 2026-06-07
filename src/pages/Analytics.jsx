@@ -14,6 +14,7 @@ export default function Analytics() {
   const { data: snapshots, isLoading: loadingSnapshots } = useQuery({ queryKey: ["scope-snapshots"], queryFn: () => base44.entities.ScopeSnapshot.list("-created_date", 200) });
   const { data: clients } = useQuery({ queryKey: ["clients"], queryFn: () => base44.entities.Client.list() });
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: () => base44.entities.Project.list() });
+  const { data: currentUser } = useQuery({ queryKey: ["me"], queryFn: () => base44.auth.me() });
 
   const isLoading = loadingRequests || loadingCOs || loadingSnapshots;
 
@@ -76,7 +77,7 @@ export default function Analytics() {
     ? Math.round(approvedCOs.reduce((s, co) => s + (co.amount || co.additional_amount || 0), 0) / approvedCOs.length)
     : 0;
 
-  const totalRecovered = approvedCOs.reduce((s, co) => s + (co.amount || co.additional_amount || 0), 0);
+  const totalRecovered = currentUser?.total_recovered || 0;
   const totalCOs = (changeOrders || []).length;
   const approvalRate = totalCOs > 0 ? Math.round((approvedCOs.length / totalCOs) * 100) : 0;
 
