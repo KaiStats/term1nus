@@ -1,8 +1,8 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import Stripe from 'npm:stripe@14.21.0';
 
-const MONTHLY_AMOUNTS = { pawn: 900, knight: 1900, queen: 3900 };
-const ANNUAL_AMOUNTS  = { pawn: 10800, knight: 22800, queen: 46800 };
+const MONTHLY_AMOUNTS = { pawn: 1200, knight: 2900, queen: 7900 };
+const ANNUAL_AMOUNTS  = { pawn: 12000, knight: 27600, queen: 75600 };
 
 // Map plan+interval to product ID env var (legacy support for core/pro/agency)
 const PRODUCT_ENV_KEYS = {
