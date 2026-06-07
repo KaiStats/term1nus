@@ -4,15 +4,18 @@ import { base44 } from "@/api/base44Client";
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar, Cell, PieChart, Pie } from "recharts";
 import { format, startOfMonth, subMonths } from "date-fns";
 import { TrendingUp, AlertTriangle, FileText, Shield } from "lucide-react";
+import { SkeletonMetricCards } from "@/components/ui/SkeletonCard";
 
 const CHART_TOOLTIP_STYLE = { background: "#1e293b", border: "1px solid rgba(255,255,255,0.08)", borderRadius: "12px", color: "#fff", fontSize: 12 };
 
 export default function Analytics() {
-  const { data: requests } = useQuery({ queryKey: ["requests"], queryFn: () => base44.entities.Request.list("-created_date", 500) });
-  const { data: changeOrders } = useQuery({ queryKey: ["all-change-orders"], queryFn: () => base44.entities.ChangeOrder.list("-created_date", 200) });
-  const { data: snapshots } = useQuery({ queryKey: ["scope-snapshots"], queryFn: () => base44.entities.ScopeSnapshot.list("-created_date", 200) });
+  const { data: requests, isLoading: loadingRequests } = useQuery({ queryKey: ["requests"], queryFn: () => base44.entities.Request.list("-created_date", 500) });
+  const { data: changeOrders, isLoading: loadingCOs } = useQuery({ queryKey: ["all-change-orders"], queryFn: () => base44.entities.ChangeOrder.list("-created_date", 200) });
+  const { data: snapshots, isLoading: loadingSnapshots } = useQuery({ queryKey: ["scope-snapshots"], queryFn: () => base44.entities.ScopeSnapshot.list("-created_date", 200) });
   const { data: clients } = useQuery({ queryKey: ["clients"], queryFn: () => base44.entities.Client.list() });
   const { data: projects } = useQuery({ queryKey: ["projects"], queryFn: () => base44.entities.Project.list() });
+
+  const isLoading = loadingRequests || loadingCOs || loadingSnapshots;
 
   const clientMap = useMemo(() => { const m = {}; (clients || []).forEach(c => { m[c.id] = c; }); return m; }, [clients]);
   const projectMap = useMemo(() => { const m = {}; (projects || []).forEach(p => { m[p.id] = p; }); return m; }, [projects]);
@@ -91,6 +94,22 @@ export default function Analytics() {
       </div>
     </div>
   );
+
+  if (isLoading) {
+    return (
+      <div className="p-4 md:p-6 pb-24 md:pb-6 space-y-6 max-w-6xl mx-auto">
+        <div>
+          <h1 className="text-white font-extrabold text-2xl">Analytics</h1>
+          <p className="text-white/30 text-sm mt-0.5">Scope protection and revenue recovery at a glance</p>
+        </div>
+        <SkeletonMetricCards />
+        <div className="grid md:grid-cols-2 gap-4">
+          <div className="bg-slate-900 border border-white/5 rounded-2xl p-5 h-56 animate-pulse" />
+          <div className="bg-slate-900 border border-white/5 rounded-2xl p-5 h-56 animate-pulse" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 md:p-6 pb-24 md:pb-6 space-y-6 max-w-6xl mx-auto">

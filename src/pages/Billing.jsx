@@ -13,7 +13,7 @@ const PLANS = [
     icon: Shield,
     color: "text-white/50",
     features: [
-      "15 AI classifications/month",
+      "5 AI classifications/month",
       "2 active projects",
       "Email support",
       "Basic change orders",
@@ -150,13 +150,13 @@ export default function Billing() {
           <div className="flex items-center justify-between mb-2">
             <p className="text-white/60 text-sm font-medium">AI Classifications this month</p>
             <p className="text-white text-sm font-bold">
-              {user?.ai_classifications_this_month || 0} / {currentPlan === "knight" ? 100 : 15}
+              {user?.ai_classifications_this_month || 0} / {currentPlan === "knight" ? 100 : 5}
             </p>
           </div>
           <div className="h-2 bg-white/5 rounded-full overflow-hidden">
             <div
               className="h-full rounded-full bg-primary transition-all"
-              style={{ width: `${Math.min(((user?.ai_classifications_this_month || 0) / (currentPlan === "knight" ? 100 : 15)) * 100, 100)}%` }}
+              style={{ width: `${Math.min(((user?.ai_classifications_this_month || 0) / (currentPlan === "knight" ? 100 : 5)) * 100, 100)}%` }}
             />
           </div>
           <p className="text-white/25 text-xs mt-1.5">Resets on the 1st of each month</p>
