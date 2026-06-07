@@ -28,6 +28,8 @@ const STEP_CONTEXT = [
   { emoji: "🚀", title: "Send it to your client", sub: "One click. They acknowledge. You're protected." },
 ];
 
+const STORAGE_KEY = "term1nus_onboarding_progress";
+
 export default function Onboarding() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
@@ -41,15 +43,35 @@ export default function Onboarding() {
   const [project, setProject] = useState(null);
   const [snapshot, setSnapshot] = useState(null);
 
-  // Redirect guard: if already onboarded, go to dashboard
+  // Redirect guard + restore saved progress
   useEffect(() => {
     base44.auth.me().then(user => {
       if (user?.onboarding_complete) {
         navigate("/dashboard");
+        return;
       }
+      // Restore progress from localStorage
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        if (saved.step) setStep(saved.step);
+        if (saved.profession) setProfession(saved.profession);
+        if (saved.rate) setRate(saved.rate);
+        if (saved.currency) setCurrency(saved.currency);
+        if (saved.client) setClient(saved.client);
+        if (saved.project) setProject(saved.project);
+        if (saved.snapshot) setSnapshot(saved.snapshot);
+      } catch (_) {}
       setLoading(false);
     }).catch(() => setLoading(false));
   }, []);
+
+  // Persist progress on every relevant change
+  useEffect(() => {
+    if (loading) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ step, profession, rate, currency, client, project, snapshot }));
+    } catch (_) {}
+  }, [step, profession, rate, currency, client, project, snapshot]);
 
   if (loading) {
     return (
@@ -63,6 +85,7 @@ export default function Onboarding() {
     setFinishing(true);
     try {
       await base44.auth.updateMe({ onboarding_complete: true, profession, hourly_rate: rate, currency });
+      localStorage.removeItem(STORAGE_KEY);
     } catch (_) {}
     setFinishing(false);
     setShowWelcome(true);

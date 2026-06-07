@@ -131,6 +131,29 @@ For out_of_scope and needs_review, estimate:
 - estimated_hours: realistic hours needed (0.5 to 40)
 - estimated_value: estimated_hours × ${hourlyRate}
 
+FEW-SHOT EXAMPLES (use these to calibrate your reasoning):
+
+EXAMPLE 1 — IN SCOPE:
+Snapshot includes: "Homepage design with 5 sections", "Contact form", "Mobile responsive layout"
+Snapshot excludes: "Blog", "E-commerce / shop", "Third-party integrations"
+Client request: "Can you add a hover animation to the nav links?"
+→ classification: "in_scope", confidence: 0.91, was_in_snapshot: "in_included"
+→ reasoning: "Hover animations are a standard part of the homepage design already included in scope. This is a minor polish request within the agreed deliverable."
+
+EXAMPLE 2 — OUT OF SCOPE:
+Snapshot includes: "Brand identity kit (logo, colors, fonts)", "Style guide PDF"
+Snapshot excludes: "Website design", "Social media graphics", "Print materials"
+Client request: "While you're at it, can you design a banner for our Instagram launch?"
+→ classification: "out_of_scope", confidence: 0.97, was_in_snapshot: "in_not_included"
+→ reasoning: "Social media graphics are explicitly listed in the NOT INCLUDED section. This is a clear scope addition that warrants a change order."
+
+EXAMPLE 3 — NEEDS REVIEW:
+Snapshot includes: "SEO copywriting for 10 pages", "Keyword research"
+Snapshot excludes: "Paid ad copy", "Email newsletter copy"
+Client request: "Can you quickly tweak the copy on the About page? Just a minor adjustment."
+→ classification: "needs_review", confidence: 0.72, was_in_snapshot: "not_in_snapshot"
+→ reasoning: "The About page is in scope but 'tweak' is vague — it could mean fixing a typo (trivial) or a full rewrite (out of scope). Needs freelancer judgment on extent of work."
+
 Return ONLY valid JSON, no text outside the JSON object.`;
 
     const result = await base44.integrations.Core.InvokeLLM({

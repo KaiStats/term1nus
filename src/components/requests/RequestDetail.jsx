@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from "react";
-import { X, Clock, DollarSign, Mail, Mic, Camera, Type, Loader2, Shield } from "lucide-react";
+import { X, Clock, DollarSign, Mail, Mic, Camera, Type, Loader2, Shield, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
 import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
+import * as Sentry from "@sentry/react";
 
 const CLASSIFICATION_CONFIG = {
   out_of_scope: { label: "Out of scope", cls: "bg-red-500/15 text-red-400 border-red-500/20", dot: "bg-red-400" },
@@ -26,6 +27,7 @@ export default function RequestDetail({ request, project, client, onClose, onDec
   const [saving, setSaving] = useState(null);
   const [snapshot, setSnapshot] = useState(null);
   const [showChangeOrderWizard, setShowChangeOrderWizard] = useState(false);
+  const [lowConfirmChecked, setLowConfirmChecked] = useState(false);
 
   useEffect(() => {
     if (request?.scope_snapshot_id) {
@@ -42,9 +44,10 @@ export default function RequestDetail({ request, project, client, onClose, onDec
   const isProtected = request?.was_in_snapshot === "in_not_included";
   const confidencePct = Math.round((request?.ai_confidence || 0) * 100);
 
+  const isLowConfidence = (request?.ai_confidence || 0) < 0.50;
+
   const handleDecision = async (decision) => {
     if (decision === "billed") {
-      // First save the decision, then open wizard
       try {
         await base44.entities.Request.update(request.id, {
           user_decision: "billed",
@@ -52,7 +55,9 @@ export default function RequestDetail({ request, project, client, onClose, onDec
         });
         toast.success("Request marked as billed", { description: "Creating change order..." });
         onDecision?.(decision);
-      } catch (_) {}
+      } catch (err) {
+        Sentry.captureException(err, { tags: { action: "request_decision_billed" } });
+      }
       setShowChangeOrderWizard(true);
       return;
     }
@@ -69,7 +74,7 @@ export default function RequestDetail({ request, project, client, onClose, onDec
       onDecision?.(decision);
       onClose();
     } catch (err) {
-      console.error(err);
+      Sentry.captureException(err, { tags: { action: "request_decision" } });
       toast.error("Failed to save decision", { description: "Please try again" });
     } finally {
       setSaving(null);
@@ -206,22 +211,42 @@ export default function RequestDetail({ request, project, client, onClose, onDec
         {/* Action buttons */}
         {!alreadyDecided && (
           <div className="p-4 border-t border-white/5 flex flex-col gap-3 flex-shrink-0">
-            {/* Low-confidence warning */}
-            {(request?.ai_confidence || 0) < 0.70 && (
+            {/* Sub-50% confidence — require acknowledgment before any action */}
+            {isLowConfidence && (
+              <div className="bg-red-500/10 border border-red-500/25 rounded-xl px-4 py-3 space-y-2">
+                <div className="flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-red-400 flex-shrink-0 mt-0.5" />
+                  <p className="text-red-400 text-xs leading-snug">
+                    <strong>Very low confidence ({Math.round((request?.ai_confidence || 0) * 100)}%).</strong> The AI is not confident about this classification. Review carefully before taking action.
+                  </p>
+                </div>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={lowConfirmChecked}
+                    onChange={e => setLowConfirmChecked(e.target.checked)}
+                    className="w-4 h-4 accent-red-500 rounded"
+                  />
+                  <span className="text-red-300/80 text-xs">I've reviewed this and understand the AI is uncertain</span>
+                </label>
+              </div>
+            )}
+            {/* 50–70% warning (no block) */}
+            {!isLowConfidence && (request?.ai_confidence || 0) < 0.70 && (
               <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-3">
-                <span className="text-amber-400 text-xs leading-snug">⚠️ Low confidence ({Math.round((request?.ai_confidence || 0) * 100)}%). We recommend reviewing this carefully before creating a change order — the AI is uncertain about this classification.</span>
+                <span className="text-amber-400 text-xs leading-snug">⚠️ Low confidence ({Math.round((request?.ai_confidence || 0) * 100)}%). Review carefully before creating a change order.</span>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2">
-            <button onClick={() => handleDecision("approved")} disabled={!!saving}
+            <button onClick={() => handleDecision("approved")} disabled={!!saving || (isLowConfidence && !lowConfirmChecked)}
               className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/20 text-emerald-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
               {saving === "approved" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "✓"} This is in-scope
             </button>
-            <button onClick={() => handleDecision("billed")} disabled={!!saving}
+            <button onClick={() => handleDecision("billed")} disabled={!!saving || (isLowConfidence && !lowConfirmChecked)}
               className="py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/20 text-amber-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
               {saving === "billed" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "$"} Bill as extra work
             </button>
-            <button onClick={() => handleDecision("rejected")} disabled={!!saving}
+            <button onClick={() => handleDecision("rejected")} disabled={!!saving || (isLowConfidence && !lowConfirmChecked)}
               className="py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/40 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
               {saving === "rejected" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "✕"} Reject / ignore
             </button>
@@ -230,7 +255,6 @@ export default function RequestDetail({ request, project, client, onClose, onDec
               {saving === "pending" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "?"} I need to review
             </button>
           </div>
-            {/* AI disclaimer */}
             <p className="text-white/30 text-xs text-center mt-1">AI classifications are suggestions, not legal determinations. Always review before sending to a client.</p>
           </div>
         )}
