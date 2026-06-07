@@ -85,10 +85,11 @@ export default function NewProjectModal({ onClose }) {
               <textarea
                 value={form.description}
                 onChange={e => update("description", e.target.value)}
-                placeholder="Brief scope description…"
+                placeholder="e.g. Build 3-page website (Home, About, Contact). Includes 2 revision rounds. Excludes copywriting, stock photos, and ongoing maintenance."
                 rows={3}
                 className={`${inputCls} resize-none`}
               />
+              <p className="text-white/30 text-xs mt-1">This helps the AI classify future client requests accurately.</p>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

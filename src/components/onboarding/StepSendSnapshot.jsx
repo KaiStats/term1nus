@@ -15,9 +15,9 @@ export default function StepSendSnapshot({ snapshot, project, client, onFinish, 
   const emailSubject = `Project Scope — Let's make sure we're on the same page`;
   const emailBody = `Hi ${clientName},
 
-Attached is the scope snapshot for ${projectName}. This outlines exactly what's included and what's not included.
+Please review the scope details for ${projectName} below. I'll follow up with a formal scope document shortly.
 
-Please review and let me know if you have any questions. Once you confirm, we'll be ready to start.
+Let me know if you have any questions. Once you confirm, we'll be ready to start.
 
 Best,
 [Your name]`;

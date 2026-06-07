@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Shield, Clock } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import StepProfession from "@/components/onboarding/StepProfession";
 import StepRate from "@/components/onboarding/StepRate";
@@ -28,16 +29,35 @@ const STEP_CONTEXT = [
 ];
 
 export default function Onboarding() {
+  const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [showWelcome, setShowWelcome] = useState(false);
   const [finishing, setFinishing] = useState(false);
-
+  const [loading, setLoading] = useState(true);
   const [profession, setProfession] = useState("");
   const [rate, setRate] = useState(75);
   const [currency, setCurrency] = useState("USD");
   const [client, setClient] = useState(null);
   const [project, setProject] = useState(null);
   const [snapshot, setSnapshot] = useState(null);
+
+  // Redirect guard: if already onboarded, go to dashboard
+  useEffect(() => {
+    base44.auth.me().then(user => {
+      if (user?.onboarding_complete) {
+        navigate("/dashboard");
+      }
+      setLoading(false);
+    }).catch(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin"></div>
+      </div>
+    );
+  }
 
   const handleFinish = async () => {
     setFinishing(true);
