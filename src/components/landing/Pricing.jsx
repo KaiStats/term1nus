@@ -55,7 +55,7 @@ export default function Pricing() {
       desc: "Agencies & power users", 
       monthlyPrice: 79, 
       annualPrice: 63,
-      features: ["Unlimited everything", "API", "Team"] 
+      features: ["Unlimited everything", "Priority support", "Unlimited clients"] 
     },
   ];
 
@@ -95,7 +95,7 @@ export default function Pricing() {
           })}
         </div>
         <div className="pricing-cta reveal">
-          <p>The average freelancer loses $8,400/year to uncompensated scope creep. Term1nus pays for itself the first time you use it.</p>
+          <p>Freelancers report losing thousands of dollars per year to uncompensated scope creep. Term1nus pays for itself the first time you use it.</p>
         </div>
       </div>
     </section>

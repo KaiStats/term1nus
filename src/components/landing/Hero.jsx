@@ -55,7 +55,7 @@ export default function Hero() {
             </div>
             <div className="pills">
               <span className="pill"><span className="pc">✓</span> No card required</span>
-              <span className="pill"><span className="pc">✓</span> Free for 3 months (beta)</span>
+              <span className="pill"><span className="pc">✓</span> Free trial on Knight — no credit card required to start</span>
               <span className="pill"><span className="pc">✓</span> Cancel anytime</span>
             </div>
           </div>
