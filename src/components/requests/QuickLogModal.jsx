@@ -181,6 +181,19 @@ export default function QuickLogModal({ onClose }) {
       if (result?.id) {
         await base44.entities.Request.update(result.id, { user_decision: decision, decided_at: new Date().toISOString() });
       }
+
+      // #12 — Disagreement tracking
+      const aiClass = result?.classification;
+      const decisionToClass = { approved: "in_scope", billed: "out_of_scope", rejected: "out_of_scope" };
+      const effectiveClass = decisionToClass[decision];
+      if (effectiveClass && aiClass && effectiveClass !== aiClass) {
+        Sentry.captureMessage("classification_disagreement", {
+          level: "info",
+          tags: { ai_classification: aiClass, user_decision: decision, effective_class: effectiveClass },
+          extra: { request_id: result?.id, ai_confidence: result?.confidence, was_in_snapshot: result?.was_in_snapshot },
+        });
+      }
+
       setStep("saved");
       setTimeout(() => onClose(), 1200);
     } catch (err) {

@@ -181,7 +181,7 @@ export default function ProjectDetail() {
             </div>
           </div>
 
-          <button onClick={() => { setWizardRequestIds([]); setWizardOpen(true); }} className="bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2 transition-all flex-shrink-0">
+          <button onClick={() => { setWizardRequestIds([]); setWizardOpen(true); }} className="bg-primary/15 hover:bg-primary/25 border border-primary/30 text-primary text-sm font-semibold px-4 min-h-[44px] py-2.5 rounded-xl flex items-center gap-2 transition-all flex-shrink-0">
             <FileText className="w-4 h-4" />
             Send change order
           </button>
@@ -194,7 +194,7 @@ export default function ProjectDetail() {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`flex-1 min-w-max px-3 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
+            className={`flex-1 min-w-max px-3 min-h-[44px] py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${
               activeTab === tab
                 ? "bg-primary/20 text-primary"
                 : "text-white/40 hover:text-white/70"
@@ -264,7 +264,7 @@ export default function ProjectDetail() {
               <button
                 key={f}
                 onClick={() => setReqFilter(f)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
+                className={`px-3 min-h-[44px] py-2 rounded-full text-xs font-medium transition-all whitespace-nowrap ${
                   reqFilter === f ? "bg-primary/20 text-primary" : "bg-white/5 text-white/40 hover:text-white/70"
                 }`}
               >

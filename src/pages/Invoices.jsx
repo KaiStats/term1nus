@@ -131,7 +131,7 @@ export default function Invoices() {
           <h1 className="text-white font-extrabold text-2xl">Invoices</h1>
           <p className="text-white/30 text-sm mt-0.5">All invoices generated from approved change orders</p>
         </div>
-        <button onClick={exportCSV} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/50 text-sm font-medium transition-colors">
+        <button onClick={exportCSV} className="flex items-center gap-2 px-3 min-h-[44px] py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white/50 text-sm font-medium transition-colors">
           <Download className="w-4 h-4" /> Export CSV
         </button>
       </div>

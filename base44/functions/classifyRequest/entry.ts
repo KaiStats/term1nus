@@ -1,5 +1,18 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+// In-memory cache: key → { result, expiresAt }
+// Scoped to the function instance; resets on cold start (acceptable for cost saving)
+const classifyCache = new Map();
+const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+async function hashKey(text) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(text.toLowerCase().trim());
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -38,6 +51,14 @@ Deno.serve(async (req) => {
         ai_classifications_this_month: currentCount + 1,
         ai_classifications_reset_date: needsReset ? today : resetDate,
       });
+    }
+
+    // #13 — Check cache before running LLM (cache key = hash of raw_text + project_id)
+    const cacheKey = await hashKey(`${raw_text}::${project_id || ''}`);
+    const cached = classifyCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      console.log(`Cache hit for key ${cacheKey.slice(0, 8)}…`);
+      return Response.json({ ...cached.result, cached: true });
     }
 
     // Fetch project context — wrapped in try/catch so invalid IDs don't crash
@@ -173,9 +194,12 @@ Return ONLY valid JSON, no text outside the JSON object.`;
       }
     });
 
-    return Response.json({
-      classification: result.classification || "needs_review",
-      confidence: result.confidence || 0.5,
+    const classification = result.classification || "needs_review";
+    const confidence = result.confidence || 0.5;
+
+    const payload = {
+      classification,
+      confidence,
       reasoning: result.reasoning || "Could not auto-classify this request.",
       estimated_hours: result.estimated_hours || 0,
       estimated_value: result.estimated_value || 0,
@@ -184,7 +208,12 @@ Return ONLY valid JSON, no text outside the JSON object.`;
       scope_snapshot_id: latestSnapshot?.id || null,
       scope_snapshot_title: latestSnapshot?.title || null,
       scope_snapshot_sent_at: latestSnapshot?.created_date || null,
-    });
+    };
+
+    // #13 — Store in cache with 7-day TTL
+    classifyCache.set(cacheKey, { result: payload, expiresAt: Date.now() + CACHE_TTL_MS });
+
+    return Response.json(payload);
 
   } catch (error) {
     console.error("classifyRequest error:", error);

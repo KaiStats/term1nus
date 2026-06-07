@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
@@ -7,6 +7,7 @@ import ChangeOrderWizard from "@/components/change-orders/ChangeOrderWizard";
 import ChangeOrderDetail from "@/components/change-orders/ChangeOrderDetail";
 import { SkeletonList } from "@/components/ui/SkeletonCard";
 import { EmptyChangeOrders } from "@/components/dashboard/EmptyStates";
+import QuickLogModal from "@/components/requests/QuickLogModal";
 
 const STATUS_BADGE = {
   draft: "bg-white/5 text-white/40 border-white/10",
@@ -21,6 +22,7 @@ export default function ChangeOrders() {
   const [search, setSearch] = useState("");
   const [wizardOpen, setWizardOpen] = useState(false);
   const [selectedCO, setSelectedCO] = useState(null);
+  const [logOpen, setLogOpen] = useState(false);
 
   const qc = useQueryClient();
 
@@ -68,7 +70,7 @@ export default function ChangeOrders() {
         </div>
         <button
           onClick={() => setWizardOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary text-sm font-semibold transition-colors"
+          className="flex items-center gap-2 px-4 min-h-[44px] py-2.5 rounded-xl bg-primary/20 hover:bg-primary/30 border border-primary/30 text-primary text-sm font-semibold transition-colors"
         >
           <Plus className="w-4 h-4" /> New change order
         </button>
@@ -115,7 +117,7 @@ export default function ChangeOrders() {
       {isLoading ? (
         <SkeletonList rows={4} />
       ) : filtered.length === 0 && (changeOrders || []).length === 0 ? (
-        <EmptyChangeOrders />
+        <EmptyChangeOrders onLogRequest={() => setLogOpen(true)} />
       ) : filtered.length === 0 ? (
         <div className="text-center py-16 text-white/20">
           <p className="text-lg font-semibold">No change orders match your filters</p>
@@ -157,6 +159,8 @@ export default function ChangeOrders() {
           onCreated={() => { setWizardOpen(false); qc.invalidateQueries({ queryKey: ["all-change-orders"] }); }}
         />
       )}
+
+      {logOpen && <QuickLogModal onClose={() => setLogOpen(false)} onSaved={() => setLogOpen(false)} />}
 
       {selectedCO && (
         <ChangeOrderDetail

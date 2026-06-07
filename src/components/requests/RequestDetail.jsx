@@ -67,6 +67,24 @@ export default function RequestDetail({ request, project, client, onClose, onDec
         user_decision: decision,
         decided_at: new Date().toISOString(),
       });
+
+      // #12 — Classification accuracy tracking: log disagreements as labeled examples
+      const aiClass = request?.ai_classification;
+      const decisionToClass = { approved: "in_scope", billed: "out_of_scope", rejected: "out_of_scope" };
+      const effectiveClass = decisionToClass[decision];
+      if (effectiveClass && aiClass && effectiveClass !== aiClass) {
+        Sentry.captureMessage("classification_disagreement", {
+          level: "info",
+          tags: { ai_classification: aiClass, user_decision: decision, effective_class: effectiveClass },
+          extra: {
+            request_id: request.id,
+            ai_confidence: request?.ai_confidence,
+            was_in_snapshot: request?.was_in_snapshot,
+            raw_text_length: request?.raw_text?.length,
+          },
+        });
+      }
+
       toast.success("Decision saved", { 
         description: decision === "approved" ? "Marked as in-scope" : 
                      decision === "rejected" ? "Request rejected" : "Marked for review" 
