@@ -205,7 +205,14 @@ export default function RequestDetail({ request, project, client, onClose, onDec
 
         {/* Action buttons */}
         {!alreadyDecided && (
-          <div className="p-4 border-t border-white/5 grid grid-cols-2 gap-2 flex-shrink-0">
+          <div className="p-4 border-t border-white/5 flex flex-col gap-3 flex-shrink-0">
+            {/* Low-confidence warning */}
+            {(request?.ai_confidence || 0) < 0.70 && (
+              <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/25 rounded-xl px-4 py-3">
+                <span className="text-amber-400 text-xs leading-snug">⚠️ Low confidence ({Math.round((request?.ai_confidence || 0) * 100)}%). We recommend reviewing this carefully before creating a change order — the AI is uncertain about this classification.</span>
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
             <button onClick={() => handleDecision("approved")} disabled={!!saving}
               className="py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/20 text-emerald-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
               {saving === "approved" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "✓"} This is in-scope
@@ -222,6 +229,9 @@ export default function RequestDetail({ request, project, client, onClose, onDec
               className="py-2.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/20 text-blue-400 text-sm font-semibold transition-all disabled:opacity-40 flex items-center justify-center gap-1.5">
               {saving === "pending" ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "?"} I need to review
             </button>
+          </div>
+            {/* AI disclaimer */}
+            <p className="text-white/30 text-xs text-center mt-1">AI classifications are suggestions, not legal determinations. Always review before sending to a client.</p>
           </div>
         )}
       </div>
