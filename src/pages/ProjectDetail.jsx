@@ -50,10 +50,12 @@ export default function ProjectDetail() {
 
   const qc = useQueryClient();
 
-  const { data: project, isLoading } = useQuery({
+  const { data: project, isLoading, isError } = useQuery({
     queryKey: ["project", PROJECT_ID],
     queryFn: () => base44.entities.Project.filter({ id: PROJECT_ID }).then(r => r[0]),
     enabled: !!PROJECT_ID,
+    retry: 2,
+    staleTime: 30000,
   });
 
   const { data: client } = useQuery({
@@ -102,10 +104,28 @@ export default function ProjectDetail() {
     );
   }
 
-  if (isLoading || !project) {
+  if (isLoading) {
     return (
       <div className="p-6 flex justify-center">
         <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (isError || (!project && !isLoading)) {
+    return (
+      <div className="p-6 text-center space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto">
+          <AlertTriangle className="w-7 h-7 text-red-400" />
+        </div>
+        <div>
+          <p className="text-white font-semibold text-base">Project not found</p>
+          <p className="text-white/40 text-sm mt-1">This project may have been deleted or the URL is invalid.</p>
+        </div>
+        <Link to="/projects" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-white text-sm font-medium transition-all">
+          <ArrowLeft className="w-4 h-4" />
+          Back to Projects
+        </Link>
       </div>
     );
   }
