@@ -202,24 +202,19 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* TESTIMONIAL */}
-      <section className="py-24 px-6 max-w-2xl mx-auto text-center">
+      {/* FOUNDER MESSAGE */}
+      <section className="py-24 px-6 max-w-3xl mx-auto text-center">
         <Reveal>
-          <div className="p-10 rounded-2xl bg-white/[0.03] border border-white/10">
-            <div className="flex justify-center gap-1 mb-6">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-5 h-5 fill-violet-400 text-violet-400" />
-              ))}
-            </div>
-            <blockquote className="text-2xl sm:text-3xl font-bold leading-snug text-white mb-8">
-              "I used to let things slide because confronting clients felt awkward. Term1nus sends the change order. I just send the invoice."
+          <div className="p-12 rounded-2xl bg-white/[0.03] border border-white/10">
+            <blockquote className="text-2xl sm:text-3xl font-bold leading-relaxed text-white mb-8 text-left">
+              A client once asked for "just one small thing." Forty hours later I was working for free — again — and still afraid to bring up money.
+              <br /><br />
+              I was done choosing between being the nice freelancer and the paid one. Term1nus kills that choice. You get the signed record and an AI that watches the boundary so you don't have to play bad cop.
+              <br /><br />
+              We're in beta. No inflated stats, no invented recovery stories. What we can tell you: one recovered change order at your rate covers a year of Knight. Try it free and run the number yourself.
             </blockquote>
-            <div className="flex items-center justify-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-violet-500/20 flex items-center justify-center text-violet-400 font-black text-sm">AM</div>
-              <div className="text-left">
-                <p className="font-semibold text-white text-sm">Alex M.</p>
-                <p className="text-gray-500 text-xs">Freelance product designer, 4 years independent</p>
-              </div>
+            <div className="text-left">
+              <p className="font-bold text-violet-400 text-lg">— KAI, FOUNDER</p>
             </div>
           </div>
         </Reveal>
