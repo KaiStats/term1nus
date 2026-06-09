@@ -10,18 +10,35 @@ Deno.serve(async (req) => {
     if (!image_url) return Response.json({ error: 'image_url is required' }, { status: 400 });
 
     const result = await base44.integrations.Core.InvokeLLM({
-      prompt: `Look at this screenshot. It shows a conversation (Slack, iMessage, email, etc.) between a client and a freelancer. Extract ONLY the client's message or request text verbatim. If there are multiple client messages, combine them into one coherent request. Return ONLY the extracted client message text, nothing else — no labels, no explanation.`,
+      model: "gemini_2_5_flash",
+      prompt: `Extract all text from this screenshot exactly as written. 
+Return JSON:
+{
+  "extracted_text": "full raw text from image",
+  "sender_name": "string or null",
+  "request_summary": "one sentence description of what client is asking",
+  "confidence": 0.0-1.0
+}
+Return only JSON. No preamble.`,
       file_urls: [image_url],
       response_json_schema: {
         type: "object",
         properties: {
-          extracted_text: { type: "string" }
+          extracted_text: { type: "string" },
+          sender_name: { type: "string" },
+          request_summary: { type: "string" },
+          confidence: { type: "number" }
         },
         required: ["extracted_text"]
       }
     });
 
-    return Response.json({ extracted_text: result.extracted_text || "" });
+    return Response.json({
+      extracted_text: result.extracted_text || "",
+      sender_name: result.sender_name || null,
+      request_summary: result.request_summary || "",
+      confidence: result.confidence || 0,
+    });
   } catch (error) {
     console.error("extractScreenshot error:", error);
     return Response.json({ error: error.message }, { status: 500 });
