@@ -1,14 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
-import Anthropic from 'npm:@anthropic-ai/sdk@0.52.0';
 
 /**
  * Daily digest — scheduled function.
- * Uses Anthropic Batch API (50% discount) — all user prompts submitted in one batch,
- * polled to completion, then emails sent. Model: claude-haiku-4-5.
+ * Collects all eligible users, runs all LLM calls concurrently (Promise.all),
+ * then sends emails. Model: claude_haiku_4_5.
  */
-
-const BATCH_POLL_INTERVAL_MS = 5000;
-const BATCH_POLL_TIMEOUT_MS = 4 * 60 * 1000; // 4 min max
 
 function buildPromptData(user, userProjects, userSnapshots, userRequests, userChangeOrders, now, today, monthStart, sevenDaysAgo) {
   const userProjectIds = new Set(userProjects.map(p => p.id));
@@ -33,7 +29,6 @@ function buildPromptData(user, userProjects, userSnapshots, userRequests, userCh
   return {
     todayRequests,
     todayOutOfScope,
-    todayUnprotected,
     totalCreepValue,
     agingCOs,
     unprotectedProjects,
@@ -47,8 +42,45 @@ function buildPromptData(user, userProjects, userSnapshots, userRequests, userCh
   };
 }
 
-function buildPrompt(promptData) {
-  return `You are a project intelligence assistant for a freelance scope management tool. Generate a daily digest email for a freelancer.
+Deno.serve(async (req) => {
+  try {
+    const base44 = createClientFromRequest(req);
+
+    const now = new Date();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
+
+    const users = await base44.asServiceRole.entities.User.list('-created_date', 500);
+
+    // Phase 1 — fetch all user data and filter eligible users
+    const eligibleWithData = (await Promise.all(users.map(async (user) => {
+      if (!user.email) return null;
+      const daysSinceSignup = user.created_date
+        ? Math.floor((now - new Date(user.created_date)) / (1000 * 60 * 60 * 24))
+        : 0;
+
+      const [userProjects, userSnapshots, userRequests, userChangeOrders] = await Promise.all([
+        base44.asServiceRole.entities.Project.filter({ user_id: user.id }),
+        base44.asServiceRole.entities.ScopeSnapshot.filter({ created_by: user.email }),
+        base44.asServiceRole.entities.Request.filter({ created_by: user.email }),
+        base44.asServiceRole.entities.ChangeOrder.list('-created_date', 200),
+      ]);
+
+      const computed = buildPromptData(user, userProjects, userSnapshots, userRequests, userChangeOrders, now, today, monthStart, sevenDaysAgo);
+
+      if (computed.todayRequests.length === 0 && daysSinceSignup < 3) return null;
+
+      return { user, computed };
+    }))).filter(Boolean);
+
+    if (eligibleWithData.length === 0) {
+      return Response.json({ success: true, digests_sent: 0, users_checked: users.length });
+    }
+
+    // Phase 2 — run all LLM calls concurrently
+    const prompt = (promptData) => `You are a project intelligence assistant for a freelance scope management tool. Generate a daily digest email for a freelancer.
 
 Data:
 ${JSON.stringify(promptData)}
@@ -67,93 +99,29 @@ Return JSON:
   "urgent_count": number
 }
 Return only JSON.`;
-}
 
-async function pollBatch(anthropic, batchId) {
-  const deadline = Date.now() + BATCH_POLL_TIMEOUT_MS;
-  while (Date.now() < deadline) {
-    const batch = await anthropic.messages.batches.retrieve(batchId);
-    if (batch.processing_status === 'ended') return batch;
-    await new Promise(r => setTimeout(r, BATCH_POLL_INTERVAL_MS));
-  }
-  throw new Error(`Batch ${batchId} did not complete within timeout`);
-}
+    const llmResults = await Promise.all(eligibleWithData.map(({ computed }) =>
+      base44.asServiceRole.integrations.Core.InvokeLLM({
+        model: "claude_haiku_4_5",
+        prompt: prompt(computed.promptData),
+        response_json_schema: {
+          type: "object",
+          properties: {
+            subject: { type: "string" },
+            body: { type: "string" },
+            urgent_count: { type: "number" },
+          },
+          required: ["subject", "body"],
+        },
+      }).catch(() => null)
+    ));
 
-Deno.serve(async (req) => {
-  try {
-    const base44 = createClientFromRequest(req);
-    const anthropic = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
-
-    const now = new Date();
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
-    const sevenDaysAgo = new Date(now - 7 * 24 * 60 * 60 * 1000);
-
-    const users = await base44.asServiceRole.entities.User.list('-created_date', 500);
-
-    // Collect eligible users and their data
-    const eligible = [];
-    for (const user of users) {
-      if (!user.email) continue;
-      const daysSinceSignup = user.created_date
-        ? Math.floor((now - new Date(user.created_date)) / (1000 * 60 * 60 * 24))
-        : 0;
-
-      const [userProjects, userSnapshots, userRequests, userChangeOrders] = await Promise.all([
-        base44.asServiceRole.entities.Project.filter({ user_id: user.id }),
-        base44.asServiceRole.entities.ScopeSnapshot.filter({ created_by: user.email }),
-        base44.asServiceRole.entities.Request.filter({ created_by: user.email }),
-        base44.asServiceRole.entities.ChangeOrder.list('-created_date', 200),
-      ]);
-
-      const computed = buildPromptData(user, userProjects, userSnapshots, userRequests, userChangeOrders, now, today, monthStart, sevenDaysAgo);
-
-      // Skip brand-new users with nothing to report
-      if (computed.todayRequests.length === 0 && daysSinceSignup < 3) continue;
-
-      eligible.push({ user, computed });
-    }
-
-    if (eligible.length === 0) {
-      return Response.json({ success: true, digests_sent: 0, users_checked: users.length });
-    }
-
-    // Build batch requests — one per eligible user
-    const batchRequests = eligible.map(({ user, computed }) => ({
-      custom_id: user.id,
-      params: {
-        model: 'claude-haiku-4-5',
-        max_tokens: 512,
-        messages: [{ role: 'user', content: buildPrompt(computed.promptData) }],
-      },
-    }));
-
-    // Submit batch
-    const batch = await anthropic.messages.batches.create({ requests: batchRequests });
-    console.log(`Batch submitted: ${batch.id}, ${batchRequests.length} requests`);
-
-    // Poll until done
-    await pollBatch(anthropic, batch.id);
-
-    // Collect results keyed by user_id
-    const results = {};
-    for await (const result of await anthropic.messages.batches.results(batch.id)) {
-      if (result.result.type === 'succeeded') {
-        const text = result.result.message.content[0]?.text || '{}';
-        try {
-          results[result.custom_id] = JSON.parse(text);
-        } catch (_) {
-          results[result.custom_id] = null;
-        }
-      }
-    }
-
-    // Send emails
+    // Phase 3 — send emails
+    const dateStr = today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
     let digestsSent = 0;
-    for (const { user, computed } of eligible) {
-      const aiResult = results[user.id];
-      const dateStr = today.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+    await Promise.all(eligibleWithData.map(async ({ user, computed }, i) => {
+      const aiResult = llmResults[i];
       const firstName = user.full_name?.split(' ')[0] || 'there';
 
       const subject = aiResult?.subject || `Your Term1nus digest — ${dateStr}`;
@@ -166,9 +134,9 @@ Deno.serve(async (req) => {
         from_name: 'Term1nus',
       });
       digestsSent++;
-    }
+    }));
 
-    return Response.json({ success: true, digests_sent: digestsSent, users_checked: users.length, batch_id: batch.id });
+    return Response.json({ success: true, digests_sent: digestsSent, users_checked: users.length });
   } catch (error) {
     console.error('dailyDigest error:', error);
     return Response.json({ error: error.message }, { status: 500 });
