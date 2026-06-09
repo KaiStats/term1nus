@@ -60,6 +60,20 @@
       "type": "string",
       "format": "date-time",
       "description": "When the client signed the snapshot"
+    },
+    "signing_token": {
+      "type": "string",
+      "description": "Secure single-use token for client signing link"
+    },
+    "signing_token_expires_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the signing link token expires (72h from generation)"
+    },
+    "signing_token_used": {
+      "type": "boolean",
+      "default": false,
+      "description": "True once the client has consumed the signing link \u2014 prevents reuse"
     }
   },
   "required": [

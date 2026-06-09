@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { format } from "date-fns";
-import { ArrowLeft, Shield, CheckCircle2, XCircle, Send, Copy, Check, Loader2, ExternalLink, Edit2, FileDown } from "lucide-react";
+import { ArrowLeft, Shield, CheckCircle2, XCircle, Send, Copy, Check, Loader2, ExternalLink, Edit2, FileDown, Link2 } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function ScopeSnapshotDetail() {
@@ -14,6 +14,9 @@ export default function ScopeSnapshotDetail() {
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleVal, setTitleVal] = useState("");
   const [generatingPdf, setGeneratingPdf] = useState(false);
+  const [generatingLink, setGeneratingLink] = useState(false);
+  const [signingLink, setSigningLink] = useState("");
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const handleGeneratePdf = async () => {
     setGeneratingPdf(true);
@@ -93,6 +96,22 @@ export default function ScopeSnapshotDetail() {
     });
     qc.invalidateQueries({ queryKey: ["snapshot-detail", SNAPSHOT_ID] });
     qc.invalidateQueries({ queryKey: ["scope-snapshots"] });
+  };
+
+  const handleGenerateSigningLink = async () => {
+    setGeneratingLink(true);
+    setSigningLink("");
+    const res = await base44.functions.invoke("generateSigningLink", { snapshot_id: SNAPSHOT_ID });
+    setGeneratingLink(false);
+    if (res.data?.signing_url) {
+      setSigningLink(res.data.signing_url);
+    }
+  };
+
+  const handleCopySigningLink = () => {
+    navigator.clipboard.writeText(signingLink);
+    setLinkCopied(true);
+    setTimeout(() => setLinkCopied(false), 2000);
   };
 
   const handleSaveTitle = async () => {
@@ -255,6 +274,31 @@ export default function ScopeSnapshotDetail() {
             )}
             {sendError && <p className="text-red-400 text-xs">{sendError}</p>}
             {sent && <p className="text-emerald-400 text-xs">✓ Email sent to {clientEmail}</p>}
+
+            {/* Signing link */}
+            <div className="pt-1 border-t border-white/5">
+              {!signingLink ? (
+                <button onClick={handleGenerateSigningLink} disabled={generatingLink}
+                  className="w-full flex items-center justify-center gap-2 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/20 text-emerald-400 font-semibold rounded-xl py-2.5 text-sm transition-all disabled:opacity-50">
+                  {generatingLink ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />}
+                  {generatingLink ? "Generating link…" : "Generate secure signing link"}
+                </button>
+              ) : (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 bg-slate-800 border border-white/10 rounded-xl px-3 py-2">
+                    <p className="text-white/40 text-xs flex-1 truncate font-mono">{signingLink}</p>
+                    <button onClick={handleCopySigningLink} className="text-white/40 hover:text-white/70 flex-shrink-0 transition-colors">
+                      {linkCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <p className="text-white/20 text-xs">Single-use · Expires in 72 hours · 404s after signing</p>
+                  <button onClick={handleGenerateSigningLink} disabled={generatingLink}
+                    className="text-white/30 hover:text-white/50 text-xs transition-colors">
+                    Regenerate link
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
