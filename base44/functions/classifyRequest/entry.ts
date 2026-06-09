@@ -178,7 +178,7 @@ Client request: "Can you quickly tweak the copy on the About page? Just a minor 
 Return ONLY valid JSON, no text outside the JSON object.`;
 
     const result = await base44.integrations.Core.InvokeLLM({
-      model: "claude_haiku_4_5",
+      model: "gemini_3_flash",
       prompt,
       response_json_schema: {
         type: "object",

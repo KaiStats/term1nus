@@ -46,7 +46,7 @@ RULES:
 
 Write the email body now:`;
 
-    const draft = await base44.integrations.Core.InvokeLLM({ model: "claude_haiku_4_5", prompt });
+    const draft = await base44.integrations.Core.InvokeLLM({ model: "claude_sonnet_4_6", prompt });
 
     return Response.json({ draft });
   } catch (error) {
