@@ -1,4 +1,4 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
 Deno.serve(async (req) => {
   try {
@@ -37,15 +37,50 @@ Deno.serve(async (req) => {
         return { clientEmail: client?.email || null, clientName: client?.name || 'Client' };
       };
 
+      // Helper: generate a Sonnet follow-up for this CO
+      const generateFollowUp = async (clientName, followUpNumber, daysSinceSent) => {
+        const isFirst = followUpNumber === 1;
+        const prompt = `You are writing a follow-up email on behalf of a freelancer. The client has not responded to a change order.
+
+CONTEXT:
+- Change order title: "${co.title}"
+- Amount: $${(co.amount || 0).toLocaleString()}
+- Days since sent: ${daysSinceSent}
+- Follow-up number: ${followUpNumber} of 2
+- Client name: ${clientName}
+${co.description ? `- Change order description: ${co.description}` : ''}
+
+TONE: ${isFirst
+  ? 'Warm and curious. Light check-in. Assume they got busy, not that they are ignoring you. Offer to answer questions or hop on a call. No pressure.'
+  : 'Calm and firm. This is the final reminder. Acknowledge that if you don\'t hear back, you\'ll pause the additional work. Not aggressive — just honest about the business reality. Professional close.'}
+
+RULES:
+- Under 120 words
+- Do NOT use hollow phrases like "I hope this finds you well" or "Just circling back"
+- Do NOT be passive-aggressive
+- Reference the change order title naturally — don't just paste "$${(co.amount || 0).toLocaleString()}" coldly
+- Use [Your Name] as placeholder for the freelancer's sign-off
+- Body only, no subject line
+- Sound like a real human freelancer, not a SaaS notification
+
+Write the email body now:`;
+
+        const draft = await base44.asServiceRole.integrations.Core.InvokeLLM({
+          model: "claude_sonnet_4_6",
+          prompt,
+        });
+        return typeof draft === 'string' ? draft : (draft?.draft || draft?.content || String(draft));
+      };
+
       // Follow-up 1: due when followup_1_at has passed AND not yet sent
       if (!co.followup_1_sent && co.followup_1_at && new Date(co.followup_1_at) <= now) {
         const { clientEmail, clientName } = await getClientInfo(co.project_id);
         if (clientEmail) {
-          const sentDate = new Date(co.sent_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+          const body = await generateFollowUp(clientName, 1, daysSinceSent);
           await base44.asServiceRole.integrations.Core.SendEmail({
             to: clientEmail,
             subject: `Following up: ${co.title}`,
-            body: `Hi ${clientName},\n\nJust following up on the change order I sent on ${sentDate}.\n\n"${co.title}" — $${(co.amount || 0).toLocaleString()}\n\nPlease let me know if you have any questions or would like to discuss further. Happy to hop on a quick call if that helps.\n\nBest,`,
+            body,
             from_name: 'Term1nus',
           });
           await base44.asServiceRole.entities.ChangeOrder.update(co.id, { followup_1_sent: true });
@@ -57,10 +92,11 @@ Deno.serve(async (req) => {
       if (!co.followup_2_sent && co.followup_2_at && new Date(co.followup_2_at) <= now) {
         const { clientEmail, clientName } = await getClientInfo(co.project_id);
         if (clientEmail) {
+          const body = await generateFollowUp(clientName, 2, daysSinceSent);
           await base44.asServiceRole.integrations.Core.SendEmail({
             to: clientEmail,
             subject: `Final reminder: ${co.title}`,
-            body: `Hi ${clientName},\n\nThis is a final reminder regarding the change order for "${co.title}" ($${(co.amount || 0).toLocaleString()}).\n\nIf I don't hear back by end of week, I'll assume this additional work is on hold and pause accordingly.\n\nPlease don't hesitate to reach out with any questions.\n\nBest,`,
+            body,
             from_name: 'Term1nus',
           });
           await base44.asServiceRole.entities.ChangeOrder.update(co.id, { followup_2_sent: true });

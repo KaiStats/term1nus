@@ -33,11 +33,16 @@ Return only JSON. No preamble.`,
       }
     });
 
+    const confidence = result.confidence || 0;
+
     return Response.json({
       extracted_text: result.extracted_text || "",
       sender_name: result.sender_name || null,
       request_summary: result.request_summary || "",
-      confidence: result.confidence || 0,
+      confidence,
+      // Downstream callers should check this flag before auto-classifying.
+      // A misread screenshot producing a wrong change order is product-destroying.
+      requires_manual_review: confidence < 0.7,
     });
   } catch (error) {
     console.error("extractScreenshot error:", error);
