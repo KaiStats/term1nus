@@ -102,27 +102,34 @@ Deno.serve(async (req) => {
         active_projects: userProjects.filter(p => p.status === 'active').length,
       };
 
+      // Build prompt-aligned data shape
+      const promptData = {
+        open_requests: todayRequests.map(r => ({ text: (r.raw_text || '').slice(0, 100), classification: r.ai_classification })),
+        pending_change_orders: agingCOs.map(co => ({ title: co.title, amount: co.amount, days_since_sent: Math.floor((now - new Date(co.sent_at)) / (1000 * 60 * 60 * 24)) })),
+        aging_items: agingCOs.filter(co => Math.floor((now - new Date(co.sent_at)) / (1000 * 60 * 60 * 24)) > 7).map(co => ({ title: co.title, amount: co.amount })),
+        revenue_protected_this_month: totalCreepValue,
+        projects_at_risk: unprotectedProjects.map(p => p.name),
+      };
+
       const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
-        model: "gemini_3_flash",
-        prompt: `You are writing a daily digest email for a freelancer using Term1nus, a scope protection tool.
+        model: "claude_haiku_4_5",
+        prompt: `You are a project intelligence assistant for a freelance scope management tool. Generate a daily digest email for a freelancer.
 
-DATA FOR TODAY:
-${JSON.stringify(brief, null, 2)}
+Data:
+${JSON.stringify(promptData)}
 
-Write a concise, intelligent daily digest that:
-1. Opens with a one-sentence read on the day — not "Here's your update", something that actually reflects the data (e.g. "Quiet day, one flag worth watching." or "Three out-of-scope requests today — two are exposed.")
-2. Surfaces the 2-3 things that actually matter. Ignore metrics that are zero or unremarkable. Lead with risks.
-3. If there are aging change orders, name them and the dollar amount — these are money sitting uncollected.
-4. If there are unprotected active projects, name them — one client dispute without a snapshot is a disaster.
-5. If pending acknowledgments exist, mention it briefly.
-6. Close with one sharp, specific action item — not generic advice.
-7. Tone: senior colleague, not SaaS notification. Plain text, no emoji, no bullet headers with ALL CAPS.
-8. Maximum 180 words total.
+Write a digest that:
+1. Opens with one sentence on the most urgent item today
+2. Lists 2-3 items that need action, ranked by urgency
+3. Closes with one positive metric (revenue protected, change orders approved)
+4. Total length: under 150 words
+5. Tone: direct, professional, like a trusted advisor — not a newsletter
 
 Return JSON:
 {
-  "subject": "email subject line (specific, not generic — reference something real from the data)",
-  "body": "email body plain text"
+  "subject": "email subject line with today's date",
+  "body": "email body plain text",
+  "urgent_count": number
 }
 Return only JSON.`,
         response_json_schema: {
@@ -130,6 +137,7 @@ Return only JSON.`,
           properties: {
             subject: { type: "string" },
             body: { type: "string" },
+            urgent_count: { type: "number" },
           },
           required: ["subject", "body"],
         },
