@@ -9,10 +9,19 @@ Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN || "",
   environment: import.meta.env.MODE || "production",
   tracesSampleRate: 0.1,
+  replaysSessionSampleRate: 0.05,
+  replaysOnErrorSampleRate: 1.0,
   beforeSend(event) {
     if (import.meta.env.MODE === "development") return null;
     return event;
-  }
+  },
+  integrations: [
+    new Sentry.BrowserTracing(),
+    new Sentry.Replay({
+      maskAllText: false,
+      blockAllMedia: false,
+    }),
+  ],
 });
 
 ReactDOM.createRoot(document.getElementById('root')).render(
