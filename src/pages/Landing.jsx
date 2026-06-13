@@ -242,16 +242,16 @@ export default function Landing() {
               <div className="rounded-xl p-8 border h-full flex flex-col" style={{ background: "#1e2133", borderColor: "#2d3252" }}>
                 <div className="text-3xl mb-4">♟</div>
                 <h3 className="text-2xl font-bold mb-2">Pawn</h3>
-                <p className="text-sm mb-6" style={{ color: "#8b90a8" }}>Testing the waters</p>
-                <div className="text-4xl font-bold mb-1" style={{ color: "#d4af37" }}>$12</div>
-                <p className="text-sm mb-8" style={{ color: "#8b90a8" }}>/ Month · $10/mo annual</p>
+                <p className="text-sm mb-6" style={{ color: "#8b90a8" }}>For solo freelancers just starting out</p>
+                <div className="text-4xl font-bold mb-1" style={{ color: "#d4af37" }}>$0</div>
+                <p className="text-sm mb-8" style={{ color: "#8b90a8" }}>/ Forever</p>
                 <button onClick={handleCTA}
                   className="w-full py-2 rounded-lg font-semibold transition-all hover:opacity-80 mb-8"
                   style={{ border: "1px solid #d4af37", color: "#d4af37", background: "transparent" }}>
                   Start Free
                 </button>
                 <ul className="space-y-3 text-sm flex-1">
-                  {["5 classifications/mo", "1 project"].map((f, i) => (
+                  {["1 project", "Scope Snapshot™", "Basic revision log", "PDF export (watermarked)"].map((f, i) => (
                     <li key={i} className="flex gap-2" style={{ color: "#8b90a8" }}><span style={{ color: "#6ba39e" }}>✓</span>{f}</li>
                   ))}
                 </ul>
@@ -265,16 +265,16 @@ export default function Landing() {
                   style={{ background: "#6ba39e", color: "#1a1d29" }}>Most Popular</div>
                 <div className="text-3xl mb-4">♞</div>
                 <h3 className="text-2xl font-bold mb-2">Knight</h3>
-                <p className="text-sm mb-6" style={{ color: "#8b90a8" }}>Working freelancers</p>
-                <div className="text-4xl font-bold mb-1" style={{ color: "#6ba39e" }}>$29</div>
-                <p className="text-sm mb-8" style={{ color: "#8b90a8" }}>/ Month · $23/mo annual</p>
+                <p className="text-sm mb-6" style={{ color: "#8b90a8" }}>For freelancers running multiple clients</p>
+                <div className="text-4xl font-bold mb-1" style={{ color: "#6ba39e" }}>$49</div>
+                <p className="text-sm mb-8" style={{ color: "#8b90a8" }}>/ Month · $39/mo annual</p>
                 <button onClick={handleCTA}
                   className="w-full py-2 rounded-lg font-semibold transition-all hover:opacity-90 mb-8"
                   style={{ background: "#6ba39e", color: "#1a1d29" }}>
-                  Start Free — Most pick Knight
+                  Start Knight Trial
                 </button>
                 <ul className="space-y-3 text-sm flex-1">
-                  {["50 classifications", "5 projects", "Snapshots", "Stripe", "Follow-ups"].map((f, i) => (
+                  {["Unlimited projects", "Full change order automation", "Client approval portal", "Revenue protection dashboard"].map((f, i) => (
                     <li key={i} className="flex gap-2" style={{ color: "#8b90a8" }}><span style={{ color: "#6ba39e" }}>✓</span>{f}</li>
                   ))}
                 </ul>
@@ -288,16 +288,16 @@ export default function Landing() {
                   style={{ background: "#d4af37", color: "#1a1d29" }}>Most Powerful</div>
                 <div className="text-3xl mb-4">♛</div>
                 <h3 className="text-2xl font-bold mb-2">Queen</h3>
-                <p className="text-sm mb-6" style={{ color: "#8b90a8" }}>Agencies &amp; power users</p>
-                <div className="text-4xl font-bold mb-1" style={{ color: "#d4af37" }}>$79</div>
-                <p className="text-sm mb-8" style={{ color: "#8b90a8" }}>/ Month · $63/mo annual</p>
+                <p className="text-sm mb-6" style={{ color: "#8b90a8" }}>For serious freelancers and agencies</p>
+                <div className="text-4xl font-bold mb-1" style={{ color: "#d4af37" }}>$99</div>
+                <p className="text-sm mb-8" style={{ color: "#8b90a8" }}>/ Month · $79/mo annual</p>
                 <button onClick={handleCTA}
                   className="w-full py-2 rounded-lg font-semibold transition-all hover:opacity-90 mb-8"
                   style={{ background: "#d4af37", color: "#1a1d29" }}>
-                  Get Started
+                  Go Queen
                 </button>
                 <ul className="space-y-3 text-sm flex-1">
-                  {["Unlimited everything", "Priority support", "Unlimited clients"].map((f, i) => (
+                  {["Everything in Knight +", "Legal contract templates", "3 team seats", "API access", "Priority support"].map((f, i) => (
                     <li key={i} className="flex gap-2" style={{ color: "#8b90a8" }}><span style={{ color: "#6ba39e" }}>✓</span>{f}</li>
                   ))}
                 </ul>
