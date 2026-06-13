@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield, AlertTriangle, FileText, Eye, DollarSign, Clock, ArrowRight, ChevronRight, Lock, Zap, Check, X } from "lucide-react";
+import * as THREE from "three";
 
 // ─── Scroll Reveal ───────────────────────────────────────────────────────────
 function useScrollReveal() {
@@ -31,83 +32,73 @@ function Reveal({ children, className = "", delay = 0 }) {
 }
 
 // ─── Three.js Canvas ─────────────────────────────────────────────────────────
+
 function ThreeCanvas() {
   const mountRef = useRef(null);
 
   useEffect(() => {
-    let renderer, scene, camera, animId;
-    let THREE;
+    const mount = mountRef.current;
+    if (!mount) return;
 
-    async function init() {
-      try {
-        THREE = (await import("three")).default || (await import("three"));
-        const mount = mountRef.current;
-        if (!mount) return;
+    const w = mount.clientWidth;
+    const h = mount.clientHeight;
 
-        const w = mount.clientWidth;
-        const h = mount.clientHeight;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 100);
+    camera.position.z = 5;
 
-        scene = new THREE.Scene();
-        camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 100);
-        camera.position.z = 5;
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setSize(w, h);
+    renderer.setPixelRatio(window.devicePixelRatio);
+    mount.appendChild(renderer.domElement);
 
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-        renderer.setSize(w, h);
-        renderer.setPixelRatio(window.devicePixelRatio);
-        mount.appendChild(renderer.domElement);
+    // Wireframe icosahedron
+    const mesh1 = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.6, 1),
+      new THREE.MeshBasicMaterial({ color: 0x6ba39e, wireframe: true, transparent: true, opacity: 0.5 })
+    );
+    scene.add(mesh1);
 
-        // Wireframe icosahedron
-        const geo1 = new THREE.IcosahedronGeometry(1.6, 1);
-        const mat1 = new THREE.MeshBasicMaterial({ color: 0x6ba39e, wireframe: true, transparent: true, opacity: 0.5 });
-        const mesh1 = new THREE.Mesh(geo1, mat1);
-        scene.add(mesh1);
+    // Inner octahedron
+    const mesh2 = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.8),
+      new THREE.MeshBasicMaterial({ color: 0xd4af37, wireframe: true, transparent: true, opacity: 0.6 })
+    );
+    scene.add(mesh2);
 
-        // Inner solid octahedron
-        const geo2 = new THREE.OctahedronGeometry(0.8);
-        const mat2 = new THREE.MeshBasicMaterial({ color: 0xd4af37, wireframe: true, transparent: true, opacity: 0.6 });
-        const mesh2 = new THREE.Mesh(geo2, mat2);
-        scene.add(mesh2);
+    // Outer torus
+    const mesh3 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.4, 0.03, 8, 60),
+      new THREE.MeshBasicMaterial({ color: 0x4a5568, transparent: true, opacity: 0.4 })
+    );
+    mesh3.rotation.x = Math.PI / 3;
+    scene.add(mesh3);
 
-        // Outer ring torus
-        const geo3 = new THREE.TorusGeometry(2.4, 0.03, 8, 60);
-        const mat3 = new THREE.MeshBasicMaterial({ color: 0x4a5568, transparent: true, opacity: 0.4 });
-        const mesh3 = new THREE.Mesh(geo3, mat3);
-        mesh3.rotation.x = Math.PI / 3;
-        scene.add(mesh3);
-
-        function animate() {
-          animId = requestAnimationFrame(animate);
-          mesh1.rotation.x += 0.004;
-          mesh1.rotation.y += 0.006;
-          mesh2.rotation.x -= 0.007;
-          mesh2.rotation.z += 0.005;
-          mesh3.rotation.z += 0.003;
-          renderer.render(scene, camera);
-        }
-        animate();
-
-        const handleResize = () => {
-          if (!mount) return;
-          const nw = mount.clientWidth, nh = mount.clientHeight;
-          camera.aspect = nw / nh;
-          camera.updateProjectionMatrix();
-          renderer.setSize(nw, nh);
-        };
-        window.addEventListener("resize", handleResize);
-        return () => window.removeEventListener("resize", handleResize);
-      } catch (e) {
-        console.error("ThreeCanvas init error:", e);
-      }
+    let animId;
+    function animate() {
+      animId = requestAnimationFrame(animate);
+      mesh1.rotation.x += 0.004;
+      mesh1.rotation.y += 0.006;
+      mesh2.rotation.x -= 0.007;
+      mesh2.rotation.z += 0.005;
+      mesh3.rotation.z += 0.003;
+      renderer.render(scene, camera);
     }
+    animate();
 
-    const cleanup = init();
+    const handleResize = () => {
+      const nw = mount.clientWidth, nh = mount.clientHeight;
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+    };
+    window.addEventListener("resize", handleResize);
+
     return () => {
-      cleanup.then && cleanup.then(fn => fn && fn());
+      window.removeEventListener("resize", handleResize);
       cancelAnimationFrame(animId);
-      if (renderer) renderer.dispose();
-      if (mountRef.current && renderer) {
-        try { mountRef.current.removeChild(renderer.domElement); } catch (_) {}
-      }
+      renderer.dispose();
+      try { mount.removeChild(renderer.domElement); } catch (_) {}
     };
   }, []);
 
