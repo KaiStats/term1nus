@@ -74,6 +74,10 @@
       "type": "boolean",
       "default": false,
       "description": "True once the client has consumed the signing link \u2014 prevents reuse"
+    },
+    "scope_snapshot_signature": {
+      "type": "string",
+      "description": "HMAC-SHA256 signature of the scope content at time of creation \u2014 used to detect unauthorized modifications"
     }
   },
   "required": [

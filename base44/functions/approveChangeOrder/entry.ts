@@ -1,5 +1,15 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+async function computeHmac(data, keyHex) {
+  const enc = new TextEncoder();
+  const keyBytes = Uint8Array.from(keyHex.match(/.{2}/g).map(b => parseInt(b, 16)));
+  const cryptoKey = await crypto.subtle.importKey(
+    'raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', cryptoKey, enc.encode(data));
+  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
@@ -21,6 +31,26 @@ Deno.serve(async (req) => {
 
     // Ownership check — prevent IDOR
     if (co.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
+
+    // Scope integrity verification — if the change order references a snapshot, verify it hasn't been tampered with
+    if (co.scope_snapshot_id) {
+      const signingKey = Deno.env.get('SCOPE_SIGNING_KEY');
+      if (signingKey) {
+        const snaps = await base44.entities.ScopeSnapshot.filter({ id: co.scope_snapshot_id });
+        const snapshot = snaps[0];
+        if (snapshot?.scope_snapshot_signature) {
+          const canonicalScope = JSON.stringify({
+            included: JSON.parse(snapshot.is_included_items || '[]'),
+            excluded: JSON.parse(snapshot.is_not_included_items || '[]'),
+          });
+          const currentSig = await computeHmac(canonicalScope, signingKey);
+          if (currentSig !== snapshot.scope_snapshot_signature) {
+            console.error(`Scope integrity check FAILED for snapshot ${co.scope_snapshot_id}`);
+            return Response.json({ error: 'Scope integrity check failed — snapshot may have been modified after signing.' }, { status: 409 });
+          }
+        }
+      }
+    }
 
     // Approve the change order
     await base44.entities.ChangeOrder.update(change_order_id, {
