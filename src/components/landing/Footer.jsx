@@ -1,106 +1,63 @@
 import React from "react";
-import { base44 } from "@/api/base44Client";
 
 export default function Footer() {
   return (
-    <footer>
-      <div className="wrap">
-        <div className="foot-grid">
-          <div className="fcol">
-            <div className="brand">Term<span style={{ color: "var(--cyan)" }}>1</span>nus</div>
-            <p>Scope protection for freelancers.</p>
-            <p className="punch">You fought to win the client. Now fight to get paid.</p>
+    <footer style={{
+      borderTop: "1px solid rgba(255,255,255,0.05)",
+      padding: "60px 24px 40px",
+      background: "#0f1117",
+      fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+    }}>
+      <div style={{ maxWidth: 960, margin: "0 auto" }}>
+        <div style={{
+          display: "grid", gridTemplateColumns: "1.6fr 1fr 1fr",
+          gap: 40, marginBottom: 42,
+        }} className="foot-grid">
+          <div>
+            <div style={{ fontSize: 22, fontWeight: 900, letterSpacing: "-0.04em", marginBottom: 16 }}>
+              <span style={{ color: "#e0e6ed" }}>Term</span>
+              <span style={{ color: "#6ba39e" }}>1</span>
+              <span style={{ color: "#e0e6ed" }}>nus</span>
+            </div>
+            <p style={{ fontSize: 14, color: "#4a5568", marginBottom: 14 }}>Scope protection for freelancers.</p>
+            <p style={{ color: "#a0aec0", fontWeight: 600, fontSize: 15 }}>You fought to win the client. Now fight to get paid.</p>
           </div>
-          <div className="fcol">
-            <h4>Product</h4>
-            <a href="#pricing">Pricing</a>
-            <a href="/about">About</a>
-            <a href="/contact">Contact</a>
+          <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
+            <h4 style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#4a5568", marginBottom: 16, fontWeight: 700 }}>Product</h4>
+            {[["#pricing", "Pricing"], ["/about", "About"], ["/contact", "Contact"]].map(([href, label]) => (
+              <a key={label} href={href} style={{ display: "block", fontSize: 14.5, color: "#4a5568", marginBottom: 11, textDecoration: "none", transition: "color 0.2s" }}
+                onMouseEnter={e => e.currentTarget.style.color = "#6ba39e"}
+                onMouseLeave={e => e.currentTarget.style.color = "#4a5568"}>
+                {label}
+              </a>
+            ))}
           </div>
-          <div className="fcol">
-            <h4>Company</h4>
-            <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">Twitter</a>
-            <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href="mailto:hello@term1nus.app">hello@term1nus.app</a>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <h4 style={{ fontSize: 12, letterSpacing: "0.08em", textTransform: "uppercase", color: "#4a5568", marginBottom: 16, fontWeight: 700 }}>Company</h4>
+            {[
+              ["https://twitter.com", "Twitter"],
+              ["https://linkedin.com", "LinkedIn"],
+              ["mailto:hello@term1nus.com", "hello@term1nus.com"],
+            ].map(([href, label]) => (
+              <a key={label} href={href} target={href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"
+                style={{ display: "block", fontSize: 14.5, color: "#4a5568", marginBottom: 11, textDecoration: "none", transition: "color 0.2s" }}
+                onMouseEnter={e => e.currentTarget.style.color = "#6ba39e"}
+                onMouseLeave={e => e.currentTarget.style.color = "#4a5568"}>
+                {label}
+              </a>
+            ))}
           </div>
         </div>
-        <div className="foot-disclaimer">
+
+        <div style={{ fontSize: 12, color: "#4a5568", maxWidth: 680, marginBottom: 20, lineHeight: 1.6, opacity: 0.7 }}>
           Term1nus helps document agreed scope and reduce disputes. It is not legal advice. Always consult your own contracts and legal counsel.
         </div>
-        <div className="foot-bot">
+
+        <div style={{ borderTop: "1px solid rgba(255,255,255,0.05)", paddingTop: 26, fontSize: 13, color: "#4a5568", letterSpacing: "0.02em" }}>
           © {new Date().getFullYear()} Term1nus. All rights reserved.
         </div>
       </div>
-      <style>{`
-        footer { 
-          border-top: 1px solid var(--line); 
-          padding: 60px 0 40px; 
-          margin-top: 30px; 
-        }
-        .foot-grid { 
-          display: grid; 
-          grid-template-columns: 1.6fr 1fr 1fr; 
-          gap: 40px; 
-          margin-bottom: 42px; 
-        }
-        .fcol .brand { 
-          font-size: 22px; 
-          font-weight: 800; 
-          letter-spacing: -0.01em; 
-          margin-bottom: 16px; 
-        }
-        .fcol p { 
-          font-size: 14px; 
-          color: var(--muted); 
-          max-width: 340px; 
-          margin-bottom: 14px; 
-        }
-        .fcol .punch { 
-          color: var(--text); 
-          font-family: var(--body); 
-          font-weight: 600; 
-          font-size: 15px; 
-        }
-        .fcol h4 { 
-          font-family: var(--body); 
-          font-size: 12px; 
-          letter-spacing: 0.08em; 
-          text-transform: uppercase; 
-          color: var(--dim); 
-          margin-bottom: 16px; 
-          font-weight: 700; 
-        }
-        .fcol a { 
-          display: block; 
-          font-size: 14.5px; 
-          color: var(--muted); 
-          margin-bottom: 11px; 
-          transition: 0.2s; 
-        }
-        .fcol a:hover { 
-          color: var(--cyan); 
-        }
-        .foot-disclaimer {
-          font-size: 12px;
-          color: var(--dim);
-          font-family: var(--body);
-          max-width: 680px;
-          margin-bottom: 20px;
-          line-height: 1.6;
-          opacity: 0.7;
-        }
-        .foot-bot { 
-          border-top: 1px solid var(--line); 
-          padding-top: 26px; 
-          font-size: 13px; 
-          color: var(--dim); 
-          font-family: var(--body); 
-          letter-spacing: 0.02em; 
-        }
-        @media (max-width: 900px) {
-          .foot-grid { grid-template-columns: 1fr; gap: 32px; }
-        }
-      `}</style>
+      <style>{`@media(max-width:900px){.foot-grid{grid-template-columns:1fr !important}}`}</style>
     </footer>
   );
 }
