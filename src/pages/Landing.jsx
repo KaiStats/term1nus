@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Shield, AlertTriangle, FileText, Eye, DollarSign, Clock, ArrowRight, ChevronRight, Lock, Zap, Check, X } from "lucide-react";
-import * as THREE from "three";
+
 
 // ─── Scroll Reveal ───────────────────────────────────────────────────────────
 function useScrollReveal() {
@@ -31,78 +31,56 @@ function Reveal({ children, className = "", delay = 0 }) {
   );
 }
 
-// ─── Three.js Canvas ─────────────────────────────────────────────────────────
+// ─── Animated Hero Visual ─────────────────────────────────────────────────────
+function HeroVisual() {
+  return (
+    <div style={{ width: "100%", height: "100%", minHeight: 360, display: "flex", alignItems: "center", justifyContent: "center", position: "relative", overflow: "hidden", padding: 32 }}>
+      <style>{`
+        @keyframes spin-cw  { from { transform: rotate(0deg); }   to { transform: rotate(360deg); } }
+        @keyframes spin-ccw { from { transform: rotate(0deg); }   to { transform: rotate(-360deg); } }
+        @keyframes hv-pulse { 0%,100% { opacity:.4; } 50% { opacity:.85; } }
+        .hv-r1 { animation: spin-cw  14s linear infinite; transform-origin: 50% 50%; }
+        .hv-r2 { animation: spin-ccw  9s linear infinite; transform-origin: 50% 50%; }
+        .hv-r3 { animation: spin-cw  22s linear infinite; transform-origin: 50% 50%; }
+        .hv-p  { animation: hv-pulse  3s ease-in-out infinite; }
+      `}</style>
+      <svg viewBox="0 0 400 400" style={{ width: "100%", maxWidth: 400, height: "auto" }} xmlns="http://www.w3.org/2000/svg">
+        {/* Outer dashed ring */}
+        <circle cx="200" cy="200" r="172" fill="none" stroke="#4a5568" strokeWidth="0.6" strokeDasharray="5 9" className="hv-r3" />
 
-function ThreeCanvas() {
-  const mountRef = useRef(null);
+        {/* Hexagon */}
+        <polygon className="hv-r1" points="200,52 332,126 332,274 200,348 68,274 68,126"
+          fill="none" stroke="#6ba39e" strokeWidth="1.2" opacity="0.55" />
 
-  useEffect(() => {
-    const mount = mountRef.current;
-    if (!mount) return;
+        {/* Diamond outer */}
+        <polygon className="hv-r2" points="200,108 292,200 200,292 108,200"
+          fill="none" stroke="#d4af37" strokeWidth="1.6" opacity="0.7" />
 
-    const w = mount.clientWidth;
-    const h = mount.clientHeight;
+        {/* Diamond inner */}
+        <polygon className="hv-r1" points="200,148 252,200 200,252 148,200"
+          fill="none" stroke="#6ba39e" strokeWidth="0.9" opacity="0.4" />
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 100);
-    camera.position.z = 5;
+        {/* Guide lines */}
+        <g className="hv-r2" opacity="0.12">
+          <line x1="200" y1="20" x2="200" y2="380" stroke="#6ba39e" strokeWidth="0.6" />
+          <line x1="20"  y1="200" x2="380" y2="200" stroke="#6ba39e" strokeWidth="0.6" />
+          <line x1="86"  y1="86"  x2="314" y2="314" stroke="#6ba39e" strokeWidth="0.6" />
+          <line x1="314" y1="86"  x2="86"  y2="314" stroke="#6ba39e" strokeWidth="0.6" />
+        </g>
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(w, h);
-    renderer.setPixelRatio(window.devicePixelRatio);
-    mount.appendChild(renderer.domElement);
+        {/* Center glow */}
+        <circle cx="200" cy="200" r="20" fill="#6ba39e" opacity="0.12" className="hv-p" />
+        <circle cx="200" cy="200" r="10" fill="#6ba39e" opacity="0.35" className="hv-p" />
+        <circle cx="200" cy="200" r="4"  fill="#d4af37" opacity="1" />
 
-    // Wireframe icosahedron
-    const mesh1 = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(1.6, 1),
-      new THREE.MeshBasicMaterial({ color: 0x6ba39e, wireframe: true, transparent: true, opacity: 0.5 })
-    );
-    scene.add(mesh1);
-
-    // Inner octahedron
-    const mesh2 = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.8),
-      new THREE.MeshBasicMaterial({ color: 0xd4af37, wireframe: true, transparent: true, opacity: 0.6 })
-    );
-    scene.add(mesh2);
-
-    // Outer torus
-    const mesh3 = new THREE.Mesh(
-      new THREE.TorusGeometry(2.4, 0.03, 8, 60),
-      new THREE.MeshBasicMaterial({ color: 0x4a5568, transparent: true, opacity: 0.4 })
-    );
-    mesh3.rotation.x = Math.PI / 3;
-    scene.add(mesh3);
-
-    let animId;
-    function animate() {
-      animId = requestAnimationFrame(animate);
-      mesh1.rotation.x += 0.004;
-      mesh1.rotation.y += 0.006;
-      mesh2.rotation.x -= 0.007;
-      mesh2.rotation.z += 0.005;
-      mesh3.rotation.z += 0.003;
-      renderer.render(scene, camera);
-    }
-    animate();
-
-    const handleResize = () => {
-      const nw = mount.clientWidth, nh = mount.clientHeight;
-      camera.aspect = nw / nh;
-      camera.updateProjectionMatrix();
-      renderer.setSize(nw, nh);
-    };
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-      cancelAnimationFrame(animId);
-      renderer.dispose();
-      try { mount.removeChild(renderer.domElement); } catch (_) {}
-    };
-  }, []);
-
-  return <div ref={mountRef} className="w-full h-full" />;
+        {/* Orbiting dots */}
+        <circle className="hv-r1" cx="200" cy="52"  r="5" fill="#d4af37" opacity="0.9" />
+        <circle className="hv-r2" cx="200" cy="118" r="3.5" fill="#6ba39e" opacity="0.9" />
+        <circle className="hv-r3" cx="372" cy="200" r="3" fill="#6ba39e" opacity="0.6" />
+        <circle className="hv-r2" cx="28"  cy="200" r="3" fill="#d4af37" opacity="0.5" />
+      </svg>
+    </div>
+  );
 }
 
 // ─── Main Landing ─────────────────────────────────────────────────────────────
@@ -188,7 +166,7 @@ export default function Landing() {
         {/* Right: 3D Canvas */}
         <div className="flex-1 w-full min-h-[360px] lg:min-h-[480px] rounded-2xl overflow-hidden border"
           style={{ borderColor: "rgba(107,163,158,0.15)", background: "rgba(26,29,41,0.5)" }}>
-          <ThreeCanvas />
+          <HeroVisual />
         </div>
       </section>
 
