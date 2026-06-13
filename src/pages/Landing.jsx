@@ -1,14 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Shield, AlertTriangle, FileText, Eye, DollarSign, Clock, ArrowRight, ChevronRight, Star, Lock, Zap } from "lucide-react";
+import { Shield, AlertTriangle, FileText, Eye, DollarSign, Clock, ArrowRight, ChevronRight, Lock, Zap, Check, X } from "lucide-react";
 
+// ─── Scroll Reveal ───────────────────────────────────────────────────────────
 function useScrollReveal() {
   const ref = useRef(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => { if (entry.isIntersecting) { setVisible(true); observer.disconnect(); } },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
     if (ref.current) observer.observe(ref.current);
     return () => observer.disconnect();
@@ -29,10 +30,96 @@ function Reveal({ children, className = "", delay = 0 }) {
   );
 }
 
+// ─── Three.js Canvas ─────────────────────────────────────────────────────────
+function ThreeCanvas() {
+  const mountRef = useRef(null);
+
+  useEffect(() => {
+    let renderer, scene, camera, animId;
+    let THREE;
+
+    async function init() {
+      try {
+        THREE = (await import("three")).default || (await import("three"));
+        const mount = mountRef.current;
+        if (!mount) return;
+
+        const w = mount.clientWidth;
+        const h = mount.clientHeight;
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 100);
+        camera.position.z = 5;
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        mount.appendChild(renderer.domElement);
+
+        // Wireframe icosahedron
+        const geo1 = new THREE.IcosahedronGeometry(1.6, 1);
+        const mat1 = new THREE.MeshBasicMaterial({ color: 0x6ba39e, wireframe: true, transparent: true, opacity: 0.5 });
+        const mesh1 = new THREE.Mesh(geo1, mat1);
+        scene.add(mesh1);
+
+        // Inner solid octahedron
+        const geo2 = new THREE.OctahedronGeometry(0.8);
+        const mat2 = new THREE.MeshBasicMaterial({ color: 0xd4af37, wireframe: true, transparent: true, opacity: 0.6 });
+        const mesh2 = new THREE.Mesh(geo2, mat2);
+        scene.add(mesh2);
+
+        // Outer ring torus
+        const geo3 = new THREE.TorusGeometry(2.4, 0.03, 8, 60);
+        const mat3 = new THREE.MeshBasicMaterial({ color: 0x4a5568, transparent: true, opacity: 0.4 });
+        const mesh3 = new THREE.Mesh(geo3, mat3);
+        mesh3.rotation.x = Math.PI / 3;
+        scene.add(mesh3);
+
+        function animate() {
+          animId = requestAnimationFrame(animate);
+          mesh1.rotation.x += 0.004;
+          mesh1.rotation.y += 0.006;
+          mesh2.rotation.x -= 0.007;
+          mesh2.rotation.z += 0.005;
+          mesh3.rotation.z += 0.003;
+          renderer.render(scene, camera);
+        }
+        animate();
+
+        const handleResize = () => {
+          if (!mount) return;
+          const nw = mount.clientWidth, nh = mount.clientHeight;
+          camera.aspect = nw / nh;
+          camera.updateProjectionMatrix();
+          renderer.setSize(nw, nh);
+        };
+        window.addEventListener("resize", handleResize);
+        return () => window.removeEventListener("resize", handleResize);
+      } catch (e) {
+        console.error("ThreeCanvas init error:", e);
+      }
+    }
+
+    const cleanup = init();
+    return () => {
+      cleanup.then && cleanup.then(fn => fn && fn());
+      cancelAnimationFrame(animId);
+      if (renderer) renderer.dispose();
+      if (mountRef.current && renderer) {
+        try { mountRef.current.removeChild(renderer.domElement); } catch (_) {}
+      }
+    };
+  }, []);
+
+  return <div ref={mountRef} className="w-full h-full" />;
+}
+
+// ─── Main Landing ─────────────────────────────────────────────────────────────
 export default function Landing() {
   const navigate = useNavigate();
   const [dot, setDot] = useState(true);
   const [flagVisible, setFlagVisible] = useState(false);
+  const [selectedTier, setSelectedTier] = useState("knight");
 
   useEffect(() => {
     const t = setInterval(() => setDot((d) => !d), 1500);
@@ -47,154 +134,229 @@ export default function Landing() {
   const handleCTA = () => navigate("/register");
 
   return (
-    <div className="min-h-screen bg-[#05060b] text-white overflow-x-hidden">
-      {/* NAV */}
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 bg-[#09090b]/90 backdrop-blur-md border-b border-white/5">
+    <div style={{ minHeight: "100vh", background: "#0f1117", color: "#e0e6ed", fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}
+      className="overflow-x-hidden">
+
+      {/* ── 1. NAVBAR ── */}
+      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 py-4 border-b border-white/5"
+        style={{ background: "rgba(15,17,23,0.9)", backdropFilter: "blur(12px)" }}>
         <span className="text-xl font-black tracking-tighter">
-          <span className="text-white">Term</span><span className="text-emerald-400">1</span><span className="text-white">nus</span>
+          <span style={{ color: "#e0e6ed" }}>Term</span>
+          <span style={{ color: "#6ba39e" }}>1</span>
+          <span style={{ color: "#e0e6ed" }}>nus</span>
         </span>
         <button
           onClick={handleCTA}
-          className="text-sm font-bold px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-all duration-200 hover:scale-105 active:scale-95"
+          className="text-sm font-bold px-4 py-2 rounded-lg transition-all duration-200 hover:scale-105 active:scale-95"
+          style={{ background: "#6ba39e", color: "#0f1117" }}
         >
           Start Free Trial
         </button>
       </nav>
 
-      {/* HERO */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center px-6 pt-24 pb-16 text-center overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-emerald-700/10 blur-[130px] animate-pulse pointer-events-none" />
-        <div className="absolute top-1/3 left-1/3 w-[350px] h-[350px] rounded-full bg-emerald-900/10 blur-[80px] animate-pulse pointer-events-none" style={{ animationDelay: "1.1s" }} />
+      {/* ── 2. HERO WITH 3D CANVAS ── */}
+      <section className="relative min-h-screen flex flex-col lg:flex-row items-center justify-center px-6 pt-24 pb-16 gap-12 max-w-6xl mx-auto">
+        {/* Left */}
+        <div className="flex-1 text-left z-10">
+          <div className="mb-6 inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm"
+            style={{ background: "rgba(107,163,158,0.08)", borderColor: "rgba(107,163,158,0.25)", color: "#6ba39e" }}>
+            <span className={`w-2 h-2 rounded-full transition-opacity duration-700 ${dot ? "opacity-100" : "opacity-30"}`}
+              style={{ background: "#6ba39e" }} />
+            Protecting freelancers from scope creep
+          </div>
 
-        <div className="relative z-10 mb-8 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-sm text-gray-400">
-          <span className={`w-2 h-2 rounded-full bg-emerald-400 transition-opacity duration-700 ${dot ? "opacity-100" : "opacity-30"}`} />
-          Protecting freelancers who stopped giving work away
+          <h1 className="text-5xl sm:text-6xl font-black tracking-tighter leading-none mb-6">
+            Protect Your Projects
+            <br />
+            <span style={{ color: "#d4af37" }}>From Scope Creep</span>
+          </h1>
+
+          <p className="text-lg mb-10 leading-relaxed max-w-md" style={{ color: "#a0aec0" }}>
+            Term1nus catches out-of-scope client requests the moment they arrive, generates professional change orders instantly, and makes sure every hour gets paid.
+          </p>
+
+          <div className="flex flex-wrap gap-4">
+            <button
+              onClick={handleCTA}
+              className="inline-flex items-center gap-2 px-7 py-4 text-base font-black rounded-xl transition-all duration-200 hover:scale-105 active:scale-95"
+              style={{ background: "#6ba39e", color: "#0f1117" }}
+            >
+              Start Free Trial <ArrowRight className="w-5 h-5" />
+            </button>
+            <button
+              onClick={() => navigate("/contact")}
+              className="inline-flex items-center gap-2 px-7 py-4 text-base font-bold rounded-xl border transition-all duration-200 hover:scale-105 active:scale-95"
+              style={{ borderColor: "rgba(212,175,55,0.4)", color: "#d4af37", background: "rgba(212,175,55,0.06)" }}
+            >
+              Watch Demo
+            </button>
+          </div>
+          <p className="mt-4 text-sm" style={{ color: "#4a5568" }}>No credit card. Cancel anytime.</p>
         </div>
 
-        <h1 className="relative z-10 text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black tracking-tighter leading-none mb-6 max-w-4xl">
-          Stop Working{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-br from-emerald-400 via-green-300 to-emerald-600 animate-pulse">
-            for Free.
-          </span>
-        </h1>
-
-        <p className="relative z-10 text-lg sm:text-xl text-gray-400 max-w-xl mb-10 leading-relaxed">
-          Term1nus catches out-of-scope client requests the moment they arrive, generates professional change orders instantly, and makes sure every hour you work gets paid.
-        </p>
-
-        <button
-          onClick={handleCTA}
-          className="relative z-10 group inline-flex items-center gap-3 px-8 py-5 text-lg font-black rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all duration-200 hover:scale-105 hover:shadow-2xl active:scale-95"
-        >
-          Start Free Trial
-          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" />
-        </button>
-        <p className="relative z-10 mt-4 text-sm text-gray-600">No credit card. Cancel anytime.</p>
-
-        {/* Animated product mock */}
-        <div className="relative z-10 mt-16 w-full max-w-lg mx-auto">
-          <div className="rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden text-left">
-            <div className="px-4 py-3 border-b border-white/5 flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
-              <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
-              <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
-              <span className="text-xs text-gray-600 ml-2 font-mono">client-thread — Slack</span>
-            </div>
-            <div className="p-5 space-y-4">
-              <div className="flex gap-3 items-start">
-                <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold text-gray-400 shrink-0">C</div>
-                <div className="bg-white/[0.04] rounded-lg rounded-tl-none px-4 py-3 text-sm text-gray-300">
-                  Hey — can you also add dark mode to the dashboard? Should only take an hour or two, right?
-                </div>
-              </div>
-              <div className={`transition-all duration-700 ${flagVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"}`}>
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center shrink-0">
-                    <Shield className="w-4 h-4 text-emerald-400" />
-                  </div>
-                  <div className="flex-1 rounded-lg bg-emerald-950/70 border border-emerald-500/30 px-4 py-3">
-                    <div className="flex items-center gap-2 mb-1">
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-400" />
-                      <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">Out of Scope Detected</span>
-                    </div>
-                    <p className="text-sm text-gray-300">"Dark mode" is not in your current contract. A change order has been prepared.</p>
-                    <button className="mt-3 text-xs font-bold text-emerald-300 hover:text-emerald-200 flex items-center gap-1 transition-colors">
-                      Review Change Order <ChevronRight className="w-3 h-3" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+        {/* Right: 3D Canvas */}
+        <div className="flex-1 w-full min-h-[360px] lg:min-h-[480px] rounded-2xl overflow-hidden border"
+          style={{ borderColor: "rgba(107,163,158,0.15)", background: "rgba(26,29,41,0.5)" }}>
+          <ThreeCanvas />
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
-      <section className="py-24 px-6 max-w-5xl mx-auto">
-        <Reveal>
-          <p className="text-center text-emerald-400 text-sm font-bold uppercase tracking-widest mb-3">How It Works</p>
-          <h2 className="text-center text-3xl sm:text-4xl font-black mb-16 tracking-tight">
-            From "quick addition" to paid work order
-          </h2>
-        </Reveal>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {/* ── 3. TRUST SIGNALS ── */}
+      <section className="py-16 px-6 border-y" style={{ borderColor: "rgba(255,255,255,0.05)", background: "rgba(26,29,41,0.4)" }}>
+        <div className="max-w-4xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6">
           {[
-            {
-              num: "01",
-              icon: <FileText className="w-6 h-6" />,
-              title: "Load Your Scope",
-              desc: "Paste your contract, brief, or project agreement. Term1nus builds an exact model of what you agreed to deliver.",
-            },
-            {
-              num: "02",
-              icon: <Eye className="w-6 h-6" />,
-              title: "AI Monitors Every Request",
-              desc: "Every client message is compared to your scope in real time. Anything out of bounds gets flagged the moment it arrives.",
-            },
-            {
-              num: "03",
-              icon: <DollarSign className="w-6 h-6" />,
-              title: "Generate and Get Paid",
-              desc: "One click creates a professional change order with pricing. You review, send, and collect — without the awkward conversation.",
-            },
-          ].map((step, i) => (
-            <Reveal key={i} delay={i * 150}>
-              <div className="relative p-6 rounded-xl bg-white/[0.03] border border-white/10 hover:border-violet-500/30 transition-all duration-300 h-full group">
-                <div className="text-5xl font-black text-white/[0.04] mb-4 leading-none">{step.num}</div>
-                <div className="flex items-center gap-3 mb-3">
-                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 group-hover:bg-emerald-500/20 transition-colors duration-300">{step.icon}</div>
-                  <h3 className="font-bold text-white text-lg">{step.title}</h3>
-                </div>
-                <p className="text-gray-400 text-sm leading-relaxed">{step.desc}</p>
+            { label: "Security Score", value: "9/10", sub: "Zero known vulnerabilities", icon: <Shield className="w-6 h-6" />, color: "#6ba39e" },
+            { label: "Vulnerabilities", value: "0", sub: "In current build", icon: <Lock className="w-6 h-6" />, color: "#d4af37" },
+            { label: "Status", value: "Live", sub: "Launching today", icon: <Zap className="w-6 h-6" />, color: "#6ba39e" },
+          ].map((item, i) => (
+            <Reveal key={i} delay={i * 120}>
+              <div className="p-6 rounded-xl border text-center"
+                style={{ background: "rgba(26,29,41,0.6)", borderColor: "rgba(107,163,158,0.2)" }}>
+                <div className="flex justify-center mb-3" style={{ color: item.color }}>{item.icon}</div>
+                <div className="text-3xl font-black mb-1" style={{ color: item.color }}>{item.value}</div>
+                <div className="text-sm font-bold mb-1" style={{ color: "#e0e6ed" }}>{item.label}</div>
+                <div className="text-xs" style={{ color: "#4a5568" }}>{item.sub}</div>
               </div>
             </Reveal>
           ))}
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section className="py-24 px-6 bg-white/[0.015] border-y border-white/5">
+      {/* ── 4. PROBLEM / SOLUTION ── */}
+      <section className="py-24 px-6 max-w-5xl mx-auto">
+        <Reveal>
+          <h2 className="text-center text-3xl sm:text-4xl font-black mb-16 tracking-tight" style={{ color: "#e0e6ed" }}>
+            The Scope Creep Problem
+          </h2>
+        </Reveal>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {/* Without */}
+          <Reveal delay={0}>
+            <div className="p-8 rounded-2xl border h-full" style={{ background: "rgba(74,85,104,0.1)", borderColor: "rgba(74,85,104,0.3)" }}>
+              <h3 className="text-xl font-black mb-6 flex items-center gap-2" style={{ color: "#fc8181" }}>
+                <X className="w-5 h-5" /> Without Protection
+              </h3>
+              <ul className="space-y-4">
+                {[
+                  "Client asks for 'one small thing' weekly",
+                  "You do the work to avoid awkwardness",
+                  "Hours disappear — no paper trail",
+                  "Contract scope is forgotten",
+                  "You finish the project underpaid",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm" style={{ color: "#a0aec0" }}>
+                    <X className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#fc8181" }} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+          {/* With */}
+          <Reveal delay={150}>
+            <div className="p-8 rounded-2xl border h-full" style={{ background: "rgba(107,163,158,0.06)", borderColor: "rgba(107,163,158,0.3)" }}>
+              <h3 className="text-xl font-black mb-6 flex items-center gap-2" style={{ color: "#6ba39e" }}>
+                <Check className="w-5 h-5" /> With Term1nus
+              </h3>
+              <ul className="space-y-4">
+                {[
+                  "Every request checked against your scope instantly",
+                  "Out-of-scope flagged before you respond",
+                  "Change order generated in one click",
+                  "Client receives professional documentation",
+                  "You get paid for every hour you work",
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm" style={{ color: "#a0aec0" }}>
+                    <Check className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#6ba39e" }} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── 5. PRICING ── */}
+      <section className="py-24 px-6 border-y" style={{ borderColor: "rgba(255,255,255,0.05)", background: "rgba(26,29,41,0.3)" }}>
         <div className="max-w-5xl mx-auto">
           <Reveal>
-            <p className="text-center text-emerald-400 text-sm font-bold uppercase tracking-widest mb-3">What You Get</p>
-            <h2 className="text-center text-3xl sm:text-4xl font-black mb-16 tracking-tight">
-              Everything between you and unpaid work
+            <p className="text-center text-sm font-bold uppercase tracking-widest mb-3" style={{ color: "#6ba39e" }}>Pricing</p>
+            <h2 className="text-center text-3xl sm:text-4xl font-black mb-16 tracking-tight" style={{ color: "#e0e6ed" }}>
+              One recovered change order pays for a year
             </h2>
           </Reveal>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
-              { icon: <Shield className="w-5 h-5" />, title: "Scope Intelligence", desc: "AI reads your contract and maintains a precise understanding of what is and isn't in scope." },
-              { icon: <Eye className="w-5 h-5" />, title: "Request Monitoring", desc: "Every client message analyzed against your agreement — automatically, with no manual review." },
-              { icon: <Zap className="w-5 h-5" />, title: "Instant Change Orders", desc: "Professional, ready-to-send change order documents generated in seconds, not hours." },
-              { icon: <AlertTriangle className="w-5 h-5" />, title: "Escalation Detection", desc: "Spot patterns of creep early — before a small ask becomes a project-killing commitment." },
-              { icon: <Lock className="w-5 h-5" />, title: "Client-Safe Language", desc: "Change orders written to be firm and professional — without making the relationship awkward." },
-              { icon: <Clock className="w-5 h-5" />, title: "Full Audit Trail", desc: "Every request, flag, change order, and approval logged and timestamped for your protection." },
-            ].map((feat, i) => (
-              <Reveal key={i} delay={i * 70}>
-                <div className="p-6 rounded-xl bg-white/[0.03] border border-white/10 hover:border-violet-500/25 hover:bg-violet-500/[0.03] transition-all duration-300 h-full">
-                  <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 w-fit mb-4">{feat.icon}</div>
-                  <h3 className="font-bold text-white mb-2">{feat.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{feat.desc}</p>
+              {
+                name: "Pawn",
+                price: "$29",
+                period: "/mo",
+                desc: "For solo freelancers just getting started",
+                features: ["5 active projects", "50 AI classifications/mo", "Change order generator", "Scope snapshots", "Email support"],
+                cta: "Start Free Trial",
+                featured: false,
+              },
+              {
+                name: "Knight",
+                price: "$79",
+                period: "/mo",
+                desc: "For freelancers serious about protecting their income",
+                features: ["Unlimited projects", "500 AI classifications/mo", "Diplomat email drafts", "Screenshot capture", "Priority support", "Audit log"],
+                cta: "Start Free Trial",
+                featured: true,
+              },
+              {
+                name: "Queen",
+                price: "Custom",
+                period: "",
+                desc: "For agencies and teams with high volume",
+                features: ["Everything in Knight", "Unlimited AI usage", "Team seats", "Custom integrations", "Dedicated onboarding", "SLA guarantee"],
+                cta: "Contact Sales",
+                featured: false,
+              },
+            ].map((tier, i) => (
+              <Reveal key={i} delay={i * 120}>
+                <div
+                  onClick={() => setSelectedTier(tier.name.toLowerCase())}
+                  className="relative p-8 rounded-2xl border cursor-pointer transition-all duration-300 h-full flex flex-col"
+                  style={{
+                    background: tier.featured ? "rgba(107,163,158,0.1)" : "rgba(26,29,41,0.6)",
+                    borderColor: tier.featured ? "#6ba39e" : "rgba(74,85,104,0.4)",
+                    transform: tier.featured ? "scale(1.03)" : "scale(1)",
+                  }}
+                >
+                  {tier.featured && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full text-xs font-black uppercase tracking-wider"
+                      style={{ background: "#d4af37", color: "#0f1117" }}>
+                      Most Popular
+                    </div>
+                  )}
+                  <div className="mb-6">
+                    <h3 className="text-xl font-black mb-1" style={{ color: tier.featured ? "#6ba39e" : "#e0e6ed" }}>{tier.name}</h3>
+                    <div className="flex items-end gap-1 mb-2">
+                      <span className="text-4xl font-black" style={{ color: tier.featured ? "#d4af37" : "#e0e6ed" }}>{tier.price}</span>
+                      <span className="text-sm mb-1" style={{ color: "#4a5568" }}>{tier.period}</span>
+                    </div>
+                    <p className="text-sm" style={{ color: "#a0aec0" }}>{tier.desc}</p>
+                  </div>
+                  <ul className="space-y-3 mb-8 flex-1">
+                    {tier.features.map((f, j) => (
+                      <li key={j} className="flex items-center gap-2 text-sm" style={{ color: "#a0aec0" }}>
+                        <Check className="w-4 h-4 shrink-0" style={{ color: "#6ba39e" }} />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); tier.cta === "Contact Sales" ? navigate("/contact") : handleCTA(); }}
+                    className="w-full py-3 rounded-xl font-bold text-sm transition-all duration-200 hover:scale-105 active:scale-95"
+                    style={tier.featured
+                      ? { background: "#6ba39e", color: "#0f1117" }
+                      : { background: "rgba(107,163,158,0.1)", color: "#6ba39e", border: "1px solid rgba(107,163,158,0.3)" }}
+                  >
+                    {tier.cta}
+                  </button>
                 </div>
               </Reveal>
             ))}
@@ -202,63 +364,81 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* FOUNDER MESSAGE */}
-      <section className="py-24 px-6 max-w-3xl mx-auto text-center">
-        <Reveal>
-          <div className="p-12 rounded-2xl bg-white/[0.03] border border-white/10">
-            <blockquote className="text-2xl sm:text-3xl font-bold leading-relaxed text-white mb-8 text-left">
-              A client once asked for "just one small thing." Forty hours later I was working for free — again — and still afraid to bring up money.
-              <br /><br />
-              I was done choosing between being the nice freelancer and the paid one. Term1nus kills that choice. You get the signed record and an AI that watches the boundary so you don't have to play bad cop.
-              <br /><br />
-              We're in beta. No inflated stats, no invented recovery stories. What we can tell you: one recovered change order at your rate covers a year of Knight. Try it free and run the number yourself.
-            </blockquote>
-            <div className="text-left">
-              <p className="font-bold text-emerald-400 text-lg">— KAI, FOUNDER</p>
-            </div>
+      {/* ── 6. FEATURES GRID ── */}
+      <section className="py-24 px-6">
+        <div className="max-w-5xl mx-auto">
+          <Reveal>
+            <p className="text-center text-sm font-bold uppercase tracking-widest mb-3" style={{ color: "#6ba39e" }}>What You Get</p>
+            <h2 className="text-center text-3xl sm:text-4xl font-black mb-16 tracking-tight" style={{ color: "#e0e6ed" }}>
+              Everything between you and unpaid work
+            </h2>
+          </Reveal>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {[
+              { icon: <FileText className="w-5 h-5" />, title: "Scope Snapshots", desc: "Lock your contract scope into a signed, timestamped snapshot clients can't dispute later." },
+              { icon: <Eye className="w-5 h-5" />, title: "Change Approval", desc: "Every out-of-scope request generates a professional change order in one click." },
+              { icon: <Shield className="w-5 h-5" />, title: "Security First", desc: "HMAC-signed scope integrity, single-use signing tokens, and full audit trail protection." },
+              { icon: <Clock className="w-5 h-5" />, title: "Audit Log", desc: "Every request, flag, and approval logged and timestamped for your legal protection." },
+              { icon: <Zap className="w-5 h-5" />, title: "Fast Setup", desc: "Paste your contract and go live in under 5 minutes. No complicated onboarding." },
+              { icon: <Lock className="w-5 h-5" />, title: "No Lock-in", desc: "Export your data anytime. Your records belong to you, not us." },
+            ].map((feat, i) => (
+              <Reveal key={i} delay={i * 70}>
+                <div className="p-6 rounded-xl border transition-all duration-300 h-full"
+                  style={{ background: "rgba(26,29,41,0.6)", borderColor: "rgba(74,85,104,0.3)" }}>
+                  <div className="p-2 rounded-lg w-fit mb-4" style={{ background: "rgba(107,163,158,0.1)", color: "#6ba39e" }}>{feat.icon}</div>
+                  <h3 className="font-bold mb-2" style={{ color: "#e0e6ed" }}>{feat.title}</h3>
+                  <p className="text-sm leading-relaxed" style={{ color: "#a0aec0" }}>{feat.desc}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
-        </Reveal>
+        </div>
       </section>
 
-      {/* FINAL CTA */}
-      <section className="py-24 px-6 text-center relative overflow-hidden">
-        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] rounded-full bg-emerald-700/10 blur-[130px] animate-pulse pointer-events-none" />
+      {/* ── 7. CTA SECTION ── */}
+      <section className="py-24 px-6 text-center relative overflow-hidden border-t" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[700px] h-[400px] rounded-full blur-[130px] pointer-events-none"
+          style={{ background: "rgba(107,163,158,0.08)" }} />
         <Reveal>
           <div className="relative z-10 max-w-2xl mx-auto">
-            <p className="text-emerald-400 text-sm font-bold uppercase tracking-widest mb-4">Your protection starts now</p>
-            <h2 className="text-4xl sm:text-5xl font-black tracking-tight mb-6 leading-tight">
-              The next "quick addition"<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-300">
-                is already in your inbox.
-              </span>
+            <h2 className="text-4xl sm:text-5xl font-black tracking-tight mb-4 leading-tight" style={{ color: "#e0e6ed" }}>
+              Stop Losing Money to<br />
+              <span style={{ color: "#d4af37" }}>Scope Creep</span>
             </h2>
-            <p className="text-gray-400 text-lg mb-10">
-              Protect your scope, recover your time, and stop working for free.
+            <p className="text-lg mb-3" style={{ color: "#a0aec0" }}>
+              Built with zero-trust security. Launching today.
+            </p>
+            <p className="text-sm mb-10" style={{ color: "#4a5568" }}>
+              No inflated stats. No invented recovery stories. One recovered change order covers a year of Knight.
             </p>
             <button
               onClick={handleCTA}
-              className="group inline-flex items-center gap-3 px-10 py-5 text-xl font-black rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 transition-all duration-200 hover:scale-105 hover:shadow-2xl active:scale-95"
+              className="group inline-flex items-center gap-3 px-10 py-5 text-xl font-black rounded-xl transition-all duration-200 hover:scale-105 active:scale-95"
+              style={{ background: "#6ba39e", color: "#0f1117" }}
             >
               Start Free Trial
               <ChevronRight className="w-6 h-6 group-hover:translate-x-1 transition-transform duration-200" />
             </button>
-            <p className="mt-4 text-sm text-gray-600">No credit card. Full features. Cancel anytime.</p>
+            <p className="mt-4 text-sm" style={{ color: "#4a5568" }}>No credit card. Full features. Cancel anytime.</p>
           </div>
         </Reveal>
       </section>
 
-      {/* FOOTER */}
-      <footer className="border-t border-white/5 py-8 px-6">
+      {/* ── 8. FOOTER ── */}
+      <footer className="border-t py-8 px-6" style={{ borderColor: "rgba(255,255,255,0.05)" }}>
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <span className="text-sm font-black tracking-tighter">
-            <span className="text-white">Term</span><span className="text-emerald-400">1</span><span className="text-white">nus</span>
+            <span style={{ color: "#e0e6ed" }}>Term</span>
+            <span style={{ color: "#6ba39e" }}>1</span>
+            <span style={{ color: "#e0e6ed" }}>nus</span>
           </span>
-          <div className="flex items-center gap-6 text-sm text-gray-600">
+          <div className="flex items-center gap-6 text-sm" style={{ color: "#4a5568" }}>
+            <a href="/about" className="hover:text-gray-400 transition-colors">About</a>
+            <a href="/contact" className="hover:text-gray-400 transition-colors">Contact</a>
             <a href="/privacy" className="hover:text-gray-400 transition-colors">Privacy</a>
             <a href="/terms" className="hover:text-gray-400 transition-colors">Terms</a>
-            <a href="/contact" className="hover:text-gray-400 transition-colors">Contact</a>
           </div>
-          <p className="text-xs text-gray-700">© 2026 Term1nus</p>
+          <p className="text-xs" style={{ color: "#4a5568" }}>© 2026 Term1nus</p>
         </div>
       </footer>
     </div>
