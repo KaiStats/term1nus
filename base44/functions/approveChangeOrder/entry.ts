@@ -1,8 +1,73 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
-async function computeHmac(data, keyHex) {
+// ============= SENTRY HELPER =============
+function captureToSentry(error: Error, context: Record<string, any> = {}) {
+  const dsn = Deno.env.get('VITE_SENTRY_DSN');
+  if (!dsn) return;
+
+  try {
+    const sentryUrl = new URL(dsn);
+    const projectId = sentryUrl.pathname.split('/').pop();
+    const key = sentryUrl.username;
+    
+    const payload = {
+      event_id: crypto.randomUUID(),
+      timestamp: new Date().toISOString(),
+      level: context.level || 'error',
+      message: error.message,
+      exception: {
+        values: [
+          {
+            type: error.constructor.name,
+            value: error.message,
+            stacktrace: { frames: [] },
+          },
+        ],
+      },
+      tags: { product: 'term1nus', function: 'verifyScopeSnapshot', ...context.tags },
+      extra: context.extra || {},
+    };
+
+    fetch(`https://sentry.io/api/${projectId}/store/`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Sentry-Auth': `Sentry key=${key}`,
+      },
+      body: JSON.stringify(payload),
+    }).catch(() => {});
+  } catch (e) {
+    console.error('[SENTRY_INIT_ERROR]', e);
+  }
+}
+
+// ============= RATE LIMITER (In-Memory, Per User) =============
+const rateLimitMap = new Map<string, number[]>();
+
+function checkRateLimit(userId: string, maxPerMinute: number = 5): boolean {
+  const now = Date.now();
+  const oneMinuteAgo = now - 60 * 1000;
+
+  if (!rateLimitMap.has(userId)) {
+    rateLimitMap.set(userId, []);
+  }
+
+  const timestamps = rateLimitMap.get(userId)!;
+  const recentTimestamps = timestamps.filter(ts => ts > oneMinuteAgo);
+
+  if (recentTimestamps.length >= maxPerMinute) {
+    return false; // Rate limited
+  }
+
+  recentTimestamps.push(now);
+  rateLimitMap.set(userId, recentTimestamps);
+  return true; // OK
+}
+
+// ============= HMAC HELPER =============
+async function computeHmac(data: string, keyHex: string): Promise<string> {
   const enc = new TextEncoder();
-  const keyBytes = Uint8Array.from(keyHex.match(/.{2}/g).map(b => parseInt(b, 16)));
+  const keyBytes = Uint8Array.from(keyHex.match(/.{2}/g)!.map(b => parseInt(b, 16)));
   const cryptoKey = await crypto.subtle.importKey(
     'raw', keyBytes, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']
   );
@@ -10,118 +75,144 @@ async function computeHmac(data, keyHex) {
   return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
+// ============= MAIN HANDLER =============
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const { change_order_id, generate_invoice } = await req.json();
-    if (!change_order_id) return Response.json({ error: 'change_order_id required' }, { status: 400 });
-
-    // Fetch change order
-    let cos;
-    try {
-      cos = await base44.entities.ChangeOrder.filter({ id: change_order_id });
-    } catch (_) {
-      return Response.json({ error: 'Change order not found' }, { status: 404 });
-    }
-    const co = cos?.[0];
-    if (!co) return Response.json({ error: 'Change order not found' }, { status: 404 });
-
-    // Ownership check — prevent IDOR
-    if (co.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
-
-    // Scope integrity verification — if the change order references a snapshot, verify it hasn't been tampered with
-    if (co.scope_snapshot_id) {
-      const signingKey = Deno.env.get('SCOPE_SIGNING_KEY');
-      if (signingKey) {
-        const snaps = await base44.entities.ScopeSnapshot.filter({ id: co.scope_snapshot_id });
-        const snapshot = snaps[0];
-        if (snapshot?.scope_snapshot_signature) {
-          const canonicalScope = JSON.stringify({
-            included: JSON.parse(snapshot.is_included_items || '[]'),
-            excluded: JSON.parse(snapshot.is_not_included_items || '[]'),
-          });
-          const currentSig = await computeHmac(canonicalScope, signingKey);
-          if (currentSig !== snapshot.scope_snapshot_signature) {
-            console.error(`Scope integrity check FAILED for snapshot ${co.scope_snapshot_id}`);
-            return Response.json({ error: 'Scope integrity check failed — snapshot may have been modified after signing.' }, { status: 409 });
-          }
-        }
-      }
+    if (!user) {
+      return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Approve the change order
-    await base44.entities.ChangeOrder.update(change_order_id, {
-      status: 'approved',
-      approved_at: new Date().toISOString(),
-    });
-
-    if (!co.recovered_counted) {
-      const coAmount = co.amount || 0;
-      await base44.auth.updateMe({
-        total_recovered: (user.total_recovered || 0) + coAmount,
-        total_creep_recovered: (user.total_creep_recovered || 0) + coAmount,
+    // Rate limit: 5 verifications per minute per user
+    if (!checkRateLimit(user.id, 5)) {
+      const err = new Error('Rate limit exceeded: 5 verifications per minute');
+      captureToSentry(err, {
+        tags: { error_type: 'rate_limit_exceeded', severity: 'warning' },
+        extra: { user_id: user.id },
+        level: 'warning',
       });
-      await base44.entities.ChangeOrder.update(co.id, { recovered_counted: true });
+      return Response.json({ error: 'Too many requests. Maximum 5 verifications per minute.' }, { status: 429 });
     }
 
-    // Audit log — approved
-    await base44.asServiceRole.entities.AuditLog.create({
-      entity_type: 'ChangeOrder',
-      entity_id: change_order_id,
-      user_id: user.id,
-      user_name: user.full_name || user.email || 'Unknown',
-      action: 'approved',
-      detail: `Change order approved for $${coAmount.toLocaleString()}`,
-      project_id: co.project_id || null,
-    });
+    const signingKey = Deno.env.get('SCOPE_SIGNING_KEY');
+    if (!signingKey) {
+      return Response.json({ error: 'SCOPE_SIGNING_KEY not configured' }, { status: 500 });
+    }
 
-    if (!generate_invoice) return Response.json({ success: true });
+    const { snapshot_id } = await req.json();
+    if (!snapshot_id) {
+      const err = new Error('Missing snapshot_id');
+      captureToSentry(err, { tags: { error_type: 'missing_param', severity: 'warning' } });
+      return Response.json({ error: 'snapshot_id required' }, { status: 400 });
+    }
 
-    // Generate unique invoice number for this user (use user-scoped list for accurate count)
-    const userInvoices = await base44.entities.Invoice.list('-created_date', 500);
-    const year = new Date().getFullYear();
-    const num = String(userInvoices.length + 1).padStart(3, '0');
-    const invoice_number = `INV-${year}-${num}`;
-
-    // Calculate due date based on payment_terms
-    const terms = user.payment_terms || 'net_30';
-    const days = terms === 'net_15' ? 15 : terms === 'net_60' ? 60 : 30;
-    const dueDate = new Date();
-    dueDate.setDate(dueDate.getDate() + days);
-
-    const invoice = await base44.entities.Invoice.create({
-      project_id: co.project_id,
-      change_order_id: change_order_id,
-      invoice_number,
-      amount: coAmount,
-      status: 'draft',
-      due_date: dueDate.toISOString().slice(0, 10),
-    });
-
-    // Audit log — invoice created
-    await base44.asServiceRole.entities.AuditLog.create({
-      entity_type: 'ChangeOrder',
-      entity_id: change_order_id,
-      user_id: user.id,
-      user_name: user.full_name || user.email || 'Unknown',
-      action: 'invoice_created',
-      detail: `Invoice ${invoice_number} created for $${coAmount.toLocaleString()}`,
-      project_id: co.project_id || null,
-    });
-
-    // Generate PDF (non-blocking — don't fail if PDF generation fails)
+    // Fetch snapshot
+    let snapshot;
     try {
-      await base44.functions.invoke('generateInvoicePDF', { invoice_id: invoice.id });
-    } catch (pdfErr) {
-      console.warn('PDF generation failed (non-fatal):', pdfErr.message);
+      const snaps = await base44.entities.ScopeSnapshot.filter({ id: snapshot_id });
+      snapshot = snaps[0];
+      if (!snapshot) {
+        const err = new Error(`Snapshot not found: ${snapshot_id}`);
+        captureToSentry(err, {
+          tags: { error_type: 'snapshot_not_found', severity: 'warning' },
+          extra: { snapshot_id, user_id: user.id },
+          level: 'warning',
+        });
+        return Response.json({ error: 'Snapshot not found' }, { status: 404 });
+      }
+    } catch (err) {
+      const error = err as Error;
+      captureToSentry(error, {
+        tags: { error_type: 'snapshot_lookup_failed', severity: 'high' },
+        extra: { snapshot_id, user_id: user.id },
+      });
+      return Response.json({ error: 'Failed to fetch snapshot' }, { status: 500 });
     }
 
-    return Response.json({ success: true, invoice_id: invoice.id, invoice_number });
+    // Ownership check via project
+    let isOwner = false;
+    try {
+      const projects = await base44.entities.Project.filter({ id: snapshot.project_id });
+      if (projects[0] && projects[0].user_id === user.id) {
+        isOwner = true;
+      }
+    } catch (err) {
+      const error = err as Error;
+      captureToSentry(error, {
+        tags: { error_type: 'ownership_check_failed', severity: 'high' },
+        extra: { snapshot_id, user_id: user.id },
+      });
+    }
+
+    if (!isOwner) {
+      const err = new Error(`Unauthorized access: user=${user.id} snapshot=${snapshot_id}`);
+      captureToSentry(err, {
+        tags: { error_type: 'unauthorized_access', severity: 'high' },
+        extra: { snapshot_id, user_id: user.id },
+        level: 'warning',
+      });
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    // Build canonical scope payload
+    let canonicalScope: string;
+    try {
+      canonicalScope = JSON.stringify({
+        included: JSON.parse(snapshot.is_included_items || '[]'),
+        excluded: JSON.parse(snapshot.is_not_included_items || '[]'),
+      });
+    } catch (err) {
+      const error = err as Error;
+      captureToSentry(error, {
+        tags: { error_type: 'scope_parsing_failed', severity: 'high' },
+        extra: { snapshot_id, user_id: user.id },
+      });
+      return Response.json({ error: 'Invalid scope data' }, { status: 422 });
+    }
+
+    // Verify HMAC signature
+    let computedSignature: string;
+    try {
+      computedSignature = await computeHmac(canonicalScope, signingKey);
+    } catch (err) {
+      const error = err as Error;
+      captureToSentry(error, {
+        tags: { error_type: 'hmac_computation_failed', severity: 'high' },
+        extra: { snapshot_id, user_id: user.id },
+      });
+      return Response.json({ error: 'Signature verification failed' }, { status: 500 });
+    }
+
+    const storedSignature = snapshot.scope_snapshot_signature;
+    const isValid = computedSignature === storedSignature;
+
+    if (!isValid) {
+      const err = new Error(`Scope tampering detected: snapshot=${snapshot_id}`);
+      captureToSentry(err, {
+        tags: { error_type: 'scope_tampering_detected', severity: 'critical' },
+        extra: { snapshot_id, user_id: user.id, stored: storedSignature, computed: computedSignature },
+        level: 'error',
+      });
+      console.error('[SCOPE_TAMPERING]', { snapshot_id, user_id: user.id });
+      return Response.json({
+        success: false,
+        error: 'Scope has been modified since signature creation. Change order denied.',
+        reason: 'SCOPE_INTEGRITY_VIOLATION',
+      }, { status: 409 });
+    }
+
+    console.log(`[SCOPE_VERIFIED] snapshot=${snapshot_id} user=${user.id}`);
+    return Response.json({
+      success: true,
+      snapshot_id,
+      verified: true,
+      message: 'Scope signature verified. Change order may proceed.',
+    });
   } catch (error) {
-    console.error('approveChangeOrder error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    const err = error as Error;
+    captureToSentry(err, { tags: { severity: 'high' }, level: 'error' });
+    console.error('[VERIFY_SCOPE_SNAPSHOT_ERROR]', err.message);
+    return Response.json({ error: err.message }, { status: 500 });
   }
 });
