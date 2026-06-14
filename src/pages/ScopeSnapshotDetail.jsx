@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
+import * as Sentry from "@sentry/react";
 import { format } from "date-fns";
 import { ArrowLeft, Shield, CheckCircle2, XCircle, Send, Copy, Check, Loader2, ExternalLink, Edit2, FileDown, Link2 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -68,6 +69,7 @@ export default function ScopeSnapshotDetail() {
       await base44.integrations.Core.SendEmail({ to: clientEmail, subject: emailSubject, body: emailBody });
       await base44.entities.ScopeSnapshot.update(SNAPSHOT_ID, { client_signature_requested: true });
       qc.invalidateQueries({ queryKey: ["snapshot-detail", SNAPSHOT_ID] });
+      Sentry.addBreadcrumb({ category: 'scope', message: 'Scope snapshot sent to client', level: 'info' });
       setSent(true);
     } catch (err) {
       setSendError(err.message || "Failed to send.");

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { X, Download, Send, CheckCircle2, XCircle, RotateCcw, Loader2, FileText, Clock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import * as Sentry from "@sentry/react";
 import { format } from "date-fns";
 import ChangeOrderAuditLog from "./ChangeOrderAuditLog";
 
@@ -73,6 +74,7 @@ export default function ChangeOrderDetail({ co, project, client, onClose, onUpda
     setSending(true);
     try {
       await base44.functions.invoke("sendChangeOrderReminder", { change_order_id: co.id });
+      Sentry.addBreadcrumb({ category: 'changeorder', message: 'Change order sent to client', level: 'info' });
       onUpdated?.();
     } catch (err) {
       console.error(err);
