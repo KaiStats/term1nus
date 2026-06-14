@@ -7,32 +7,35 @@ import '@/index.css'
 
 Sentry.init({
   dsn: import.meta.env.VITE_SENTRY_DSN || "",
-  environment: import.meta.env.MODE || "production",
-  tracesSampleRate: 0.1,
-  replaysSessionSampleRate: 0.05,
+  environment: "production",
+  tracesSampleRate: 1.0,
+  replaysSessionSampleRate: 0.1,
   replaysOnErrorSampleRate: 1.0,
-  beforeSend(event) {
-    if (import.meta.env.MODE === "development") return null;
-    return event;
-  },
   integrations: [
     new Sentry.BrowserTracing(),
-    new Sentry.Replay({
-      maskAllText: false,
-      blockAllMedia: false,
-    }),
+    new Sentry.Replay(),
   ],
+  beforeSend(event) {
+    if (import.meta.env.MODE === "development") return null;
+    const msg = event.exception?.values?.[0]?.value || "";
+    if (msg.includes("ws.base44.com")) return null;
+    if (msg.includes("WebSocket")) return null;
+    return event;
+  },
 });
 
 ReactDOM.createRoot(document.getElementById('root')).render(
-  <Sentry.ErrorBoundary fallback={
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-red-500/20 rounded-2xl p-6 max-w-md">
-        <h2 className="text-white font-bold text-lg mb-2">Something went wrong</h2>
-        <p className="text-white/40 text-sm">Please refresh the page or try again later.</p>
-      </div>
+  <Sentry.ErrorBoundary fallback={({ error }) => (
+    <div style={{ minHeight: "100vh", background: "#0f1117", display: "flex", alignItems: "center", justifyContent: "center", flexDirection: "column", gap: "1rem", color: "#f2f2f4", fontFamily: "Inter, sans-serif", padding: "2rem", textAlign: "center" }}>
+      <div style={{ fontSize: 48 }}>⚠️</div>
+      <h2 style={{ color: "#d4af37", fontSize: 24, fontWeight: 700 }}>Something went wrong</h2>
+      <p style={{ color: "#8b90a8", maxWidth: 400 }}>We've been notified and are looking into it. Please refresh the page.</p>
+      <button onClick={() => window.location.reload()} style={{ background: "#d4af37", color: "#0f1117", border: "none", padding: "0.75rem 1.5rem", borderRadius: 8, fontWeight: 600, cursor: "pointer" }}>
+        Refresh Page
+      </button>
+      <p style={{ color: "#4a5068", fontSize: 12 }}>Error: {error?.message}</p>
     </div>
-  }>
+  )}>
     <ErrorBoundary>
       <App />
     </ErrorBoundary>
