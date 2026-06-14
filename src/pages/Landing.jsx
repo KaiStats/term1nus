@@ -531,7 +531,6 @@ export default function Landing() {
           {/* Trust badges */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))", gap: "1rem" }}>
             {[
-              { title: "SOC 2 Type II",   sub: "Infrastructure certified" },
               { title: "GDPR Ready",      sub: "Data sovereignty enforced" },
               { title: "256-bit AES",     sub: "Bank-grade encryption" },
               { title: "Zero Data Sold",  sub: "Your clients stay yours" },
