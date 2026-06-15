@@ -1,6 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import * as Sentry from "@sentry/react"
+import { onCLS, onFID, onFCP, onLCP, onTTFB } from 'web-vitals'
 import App from '@/App.jsx'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import '@/index.css'
@@ -53,6 +54,12 @@ const reportWebVital = ({ name, value, rating }) => {
     Sentry.captureMessage(`Poor ${name}: ${Math.round(value)}ms`, 'warning');
   }
 };
+
+onCLS(reportWebVital);
+onFID(reportWebVital);
+onFCP(reportWebVital);
+onLCP(reportWebVital);
+onTTFB(reportWebVital);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
