@@ -236,7 +236,7 @@ export default function Landing() {
             {/* Badge */}
             <div className="fade-up-1" style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 24 }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: S.sage, display: "inline-block", animation: "hexPulse 2s ease-in-out infinite" }} />
-              <span style={{ fontSize: 12, color: S.sage, fontWeight: 600 }}>God-Mode Security · 9/10 Audit Score</span>
+              <span style={{ fontSize: 12, color: S.sage, fontWeight: 600 }}>Self-Assessed Security · 9/10 Internal Audit</span>
             </div>
 
             {/* H1 */}
@@ -268,7 +268,7 @@ export default function Landing() {
 
             {/* Launch strip */}
             <div className="fade-up-4" style={{ display: "flex", flexWrap: "wrap", gap: "1rem", fontSize: 12, color: S.sub }}>
-              {["Launching Today", "Built in Public", "9/10 Security Audit"].map((item, i) => (
+              {["Launching Today", "Built in Public", "Self-Assessed Security"].map((item, i) => (
                 <span key={i} style={{ display: "flex", alignItems: "center", gap: 5 }}>
                   <span style={{ color: S.gold }}>★</span> {item}
                 </span>
@@ -398,7 +398,7 @@ export default function Landing() {
                   <span style={{ fontSize: 38, fontWeight: 800, color: S.gold }}>$0</span>
                   <span style={{ fontSize: 14, color: S.sub }}> / forever</span>
                 </div>
-                <button onClick={() => navigate("/register")}
+                <button onClick={() => go("/register")}
                   style={{ border: `1px solid ${S.gold}`, color: S.gold, background: "transparent", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 24, transition: "opacity .2s" }}
                   onMouseEnter={e => e.target.style.opacity = ".7"}
                   onMouseLeave={e => e.target.style.opacity = "1"}>
@@ -437,7 +437,7 @@ export default function Landing() {
                   <span style={{ fontSize: 38, fontWeight: 800, color: S.sage }}>$49</span>
                   <span style={{ fontSize: 14, color: S.sub }}> / month · $39/mo annual</span>
                 </div>
-                <button onClick={() => navigate("/register")}
+                <button onClick={() => go("/register")}
                   style={{ background: S.sage, color: S.bg, border: "none", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 24, transition: "opacity .2s" }}
                   onMouseEnter={e => e.target.style.opacity = ".85"}
                   onMouseLeave={e => e.target.style.opacity = "1"}>
@@ -476,7 +476,7 @@ export default function Landing() {
                   <span style={{ fontSize: 38, fontWeight: 800, color: S.gold }}>$99</span>
                   <span style={{ fontSize: 14, color: S.sub }}> / month · $79/mo annual</span>
                 </div>
-                <button onClick={() => navigate("/register")}
+                <button onClick={() => go("/register")}
                   style={{ background: S.gold, color: S.bg, border: "none", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 24, transition: "opacity .2s" }}
                   onMouseEnter={e => e.target.style.opacity = ".85"}
                   onMouseLeave={e => e.target.style.opacity = "1"}>
@@ -524,7 +524,7 @@ export default function Landing() {
           {/* Stat cards */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(200px,1fr))", gap: "1rem", marginBottom: "2.5rem" }}>
             {[
-              { value: "9/10",  label: "God-Mode Security Score" },
+              { value: "9/10",  label: "Self-Assessed Security Score (Internal)" },
               { value: "0",     label: "Active Vulnerabilities" },
               { value: "4",     label: "Core Features Built" },
               { value: "Today", label: "Launched in Public" },
@@ -533,6 +533,7 @@ export default function Landing() {
                 <div className="card-lift" style={{ background: S.surface, border: `1px solid ${S.border}`, borderRadius: 14, padding: "1.5rem", textAlign: "center" }}>
                   <p style={{ fontSize: 38, fontWeight: 800, color: S.gold, marginBottom: 4 }}>{s.value}</p>
                   <p style={{ fontSize: 12, color: S.sub }}>{s.label}</p>
+                  {s.sub && <p style={{ fontSize: 10, color: S.sub, opacity: 0.6, marginTop: 2 }}>{s.sub}</p>}
                 </div>
               </Reveal>
             ))}
