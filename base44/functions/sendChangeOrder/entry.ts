@@ -1,13 +1,35 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'X-XSS-Protection': '1; mode=block',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+  'Pragma': 'no-cache',
+  'Expires': '0',
+};
+
+const secJson = (body, init = {}) =>
+  Response.json(body, { ...init, headers: { ...(init.headers || {}), ...SEC_HEADERS } });
+
+const ALLOWED_ORIGINS = ['https://term1nus.com', 'https://www.term1nus.com'];
+
 Deno.serve(async (req) => {
   try {
+    const origin = req.headers.get('origin') || '';
+    if (origin && !ALLOWED_ORIGINS.includes(origin) && !origin.includes('base44.app')) {
+      return secJson({ error: 'Forbidden' }, { status: 403 });
+    }
+
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!user) return secJson({ error: 'Unauthorized' }, { status: 401 });
 
     const { change_order_id } = await req.json();
-    if (!change_order_id) return Response.json({ error: 'change_order_id required' }, { status: 400 });
+    if (!change_order_id || typeof change_order_id !== 'string') return secJson({ error: 'change_order_id required' }, { status: 400 });
 
     // Validate change order exists
     let cos;
@@ -18,10 +40,10 @@ Deno.serve(async (req) => {
     }
     
     const co = cos[0];
-    if (!co) return Response.json({ error: 'Change order not found', change_order_id }, { status: 404 });
+    if (!co) return secJson({ error: 'Change order not found' }, { status: 404 });
 
     // Ownership check — prevent IDOR
-    if (co.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (co.created_by_id !== user.id) return secJson({ error: 'Forbidden' }, { status: 403 });
 
     // Resolve client email
     let clientEmail = null, clientName = 'Client';
@@ -37,10 +59,10 @@ Deno.serve(async (req) => {
         }
       }
     } catch (err) {
-      return Response.json({ error: 'Failed to resolve client information', detail: err.message }, { status: 500 });
+      return secJson({ error: 'Failed to resolve client information' }, { status: 500 });
     }
 
-    if (!clientEmail) return Response.json({ error: 'No client email found for this change order', change_order_id }, { status: 400 });
+    if (!clientEmail) return secJson({ error: 'No client email found for this change order' }, { status: 400 });
 
     // Create a Stripe Payment Link directly for the change order amount
     let paymentLinkUrl = null;
@@ -69,8 +91,8 @@ Deno.serve(async (req) => {
         paymentLinkUrl = paymentLink.url;
         await base44.entities.ChangeOrder.update(change_order_id, { pdf_url: co.pdf_url || null });
       }
-    } catch (stripeErr) {
-      console.warn('Stripe payment link creation failed (non-fatal):', stripeErr.message);
+    } catch (_stripeErr) {
+      // non-fatal — proceed without payment link
     }
 
     const paymentSection = paymentLinkUrl
@@ -132,9 +154,9 @@ Deno.serve(async (req) => {
       from_name: 'Term1nus',
     });
 
-    return Response.json({ success: true, sent_at: sentAt, follow_ups_scheduled: [followUp1Date, followUp2Date] });
+    return secJson({ success: true, sent_at: sentAt, follow_ups_scheduled: [followUp1Date, followUp2Date] });
   } catch (error) {
-    console.error('sendChangeOrder error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('sendChangeOrder error:', error.message);
+    return secJson({ error: 'An error occurred sending the change order' }, { status: 500 });
   }
 });

@@ -1,14 +1,28 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.25';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { jsPDF } from 'npm:jspdf@4.0.0';
+
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'X-XSS-Protection': '1; mode=block',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+  'Pragma': 'no-cache',
+  'Expires': '0',
+};
+const secJson = (body, init = {}) =>
+  Response.json(body, { ...init, headers: { ...(init.headers || {}), ...SEC_HEADERS } });
 
 Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!user) return secJson({ error: 'Unauthorized' }, { status: 401 });
 
     const { change_order_id } = await req.json();
-    if (!change_order_id) return Response.json({ error: 'change_order_id required' }, { status: 400 });
+    if (!change_order_id || typeof change_order_id !== 'string') return secJson({ error: 'change_order_id required' }, { status: 400 });
 
     let cos;
     try {
@@ -18,10 +32,10 @@ Deno.serve(async (req) => {
     }
     
     const co = cos[0];
-    if (!co) return Response.json({ error: 'Change order not found', change_order_id }, { status: 404 });
+    if (!co) return secJson({ error: 'Change order not found' }, { status: 404 });
 
     // Ownership check — prevent IDOR
-    if (co.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    if (co.created_by_id !== user.id) return secJson({ error: 'Forbidden' }, { status: 403 });
 
     let project = null, client = null, linkedSnapshot = null, triggeringRequest = null;
 
@@ -252,9 +266,9 @@ Deno.serve(async (req) => {
     const { file_url } = await base44.integrations.Core.UploadFile({ file: pdfFile });
     await base44.entities.ChangeOrder.update(change_order_id, { pdf_url: file_url });
 
-    return Response.json({ pdf_url: file_url });
+    return secJson({ pdf_url: file_url });
   } catch (error) {
-    console.error('generateChangeOrderPDF error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('generateChangeOrderPDF error:', error.message);
+    return secJson({ error: 'PDF generation failed' }, { status: 500 });
   }
 });

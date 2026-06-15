@@ -1,6 +1,20 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import { jsPDF } from 'npm:jspdf@4.0.0';
 
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'X-XSS-Protection': '1; mode=block',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+  'Pragma': 'no-cache',
+  'Expires': '0',
+};
+const secJson = (body, init = {}) =>
+  Response.json(body, { ...init, headers: { ...(init.headers || {}), ...SEC_HEADERS } });
+
 // Helper: wrap text and return new Y position
 function drawWrappedText(doc, text, x, y, maxWidth, lineHeight = 13) {
   const lines = doc.splitTextToSize(text, maxWidth);
@@ -23,17 +37,19 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!user) return secJson({ error: 'Unauthorized' }, { status: 401 });
 
     const { snapshot_id } = await req.json();
-    if (!snapshot_id) return Response.json({ error: 'snapshot_id required' }, { status: 400 });
+    if (!snapshot_id || typeof snapshot_id !== 'string') return secJson({ error: 'snapshot_id required' }, { status: 400 });
 
     const snaps = await base44.entities.ScopeSnapshot.filter({ id: snapshot_id });
     const snapshot = snaps[0];
-    if (!snapshot) return Response.json({ error: 'Snapshot not found' }, { status: 404 });
+    if (!snapshot) return secJson({ error: 'Snapshot not found' }, { status: 404 });
 
-    // Ownership check — prevent IDOR
-    if (snapshot.created_by_id !== user.id) return Response.json({ error: 'Forbidden' }, { status: 403 });
+    // Ownership check via project chain (consistent with verifyScopeSnapshot)
+    const ownerProjects = await base44.entities.Project.filter({ id: snapshot.project_id });
+    const isOwner = ownerProjects[0]?.user_id === user.id;
+    if (!isOwner) return secJson({ error: 'Forbidden' }, { status: 403 });
 
     // Increment version number on each regeneration
     const newVersion = (snapshot.pdf_version || 0) + 1;
@@ -315,9 +331,9 @@ Deno.serve(async (req) => {
     const { file_url } = await base44.integrations.Core.UploadFile({ file: pdfFile });
     await base44.entities.ScopeSnapshot.update(snapshot_id, { pdf_url: file_url });
 
-    return Response.json({ pdf_url: file_url, version: newVersion });
+    return secJson({ pdf_url: file_url, version: newVersion });
   } catch (error) {
-    console.error('generateSnapshotPDF error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('generateSnapshotPDF error:', error.message);
+    return secJson({ error: 'PDF generation failed' }, { status: 500 });
   }
 });

@@ -57,7 +57,6 @@ Deno.serve(async (req) => {
     const cacheKey = await hashKey(`${raw_text}::${project_id || ''}`);
     const cached = classifyCache.get(cacheKey);
     if (cached && cached.expiresAt > Date.now()) {
-      console.log(`Cache hit for key ${cacheKey.slice(0, 8)}…`);
       return Response.json({ ...cached.result, cached: true });
     }
 
@@ -217,7 +216,7 @@ Return ONLY valid JSON, no text outside the JSON object.`;
     return Response.json(payload);
 
   } catch (error) {
-    console.error("classifyRequest error:", error);
+    console.error("classifyRequest error:", error.message);
     return Response.json({
       classification: "needs_review",
       confidence: 0.5,

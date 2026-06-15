@@ -1,3 +1,4 @@
+import React, { Suspense } from 'react';
 import { Toaster } from "@/components/ui/toaster"
 import { Toaster as SonnerToaster } from "sonner"
 import { QueryClientProvider } from '@tanstack/react-query'
@@ -101,7 +102,15 @@ function App() {
       <QueryClientProvider client={queryClientInstance}>
         <Router>
           <ErrorBoundary>
-            <AuthenticatedApp />
+            <Suspense fallback={
+              <div style={{ minHeight: '100vh', background: '#1a1d29', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '1rem' }}>
+                <style>{`@keyframes t1spin{to{transform:rotate(360deg)}}`}</style>
+                <div style={{ width: 40, height: 40, border: '3px solid #d4af37', borderTopColor: 'transparent', borderRadius: '50%', animation: 't1spin 1s linear infinite' }} />
+                <p style={{ color: '#8b90a8', fontSize: 14 }}>Loading Term1nus...</p>
+              </div>
+            }>
+              <AuthenticatedApp />
+            </Suspense>
           </ErrorBoundary>
         </Router>
         <Toaster />

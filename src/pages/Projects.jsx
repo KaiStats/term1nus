@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Link } from "react-router-dom";
@@ -21,17 +21,21 @@ export default function Projects() {
 
   const { data: projects, isLoading, refetch } = useQuery({
     queryKey: ["all-projects"],
-    queryFn: () => base44.entities.Project.list("-created_date", 100),
+    queryFn: () => base44.entities.Project.list("-created_date", 50),
+    staleTime: 30000,
   });
 
   const { data: clients } = useQuery({
     queryKey: ["clients"],
     queryFn: () => base44.entities.Client.list(),
+    staleTime: 60000,
   });
 
-  const clientMap = Object.fromEntries((clients || []).map(c => [c.id, c]));
+  const clientMap = React.useMemo(() =>
+    Object.fromEntries((clients || []).map(c => [c.id, c])), [clients]);
 
-  const activeProjects = (projects || []).filter(p => p.status === "active").length;
+  const activeProjects = React.useMemo(() =>
+    (projects || []).filter(p => p.status === "active").length, [projects]);
   const planLimits = { pawn: 1, knight: 5, queen: Infinity, free: 1 };
   const userPlan = user?.plan_tier || "free";
   const projectLimit = planLimits[userPlan] || 1;

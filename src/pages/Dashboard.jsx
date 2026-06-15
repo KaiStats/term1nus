@@ -81,37 +81,46 @@ export default function Dashboard() {
   const monthStart = React.useMemo(() => startOfMonth(now), [now]);
   const monthEnd = React.useMemo(() => endOfMonth(now), [now]);
 
-  // --- Metric calculations ---
-  const activeProjects = (projects || []).filter(p => p.status === "active");
+  // --- Metric calculations (memoized) ---
+  const activeProjects = React.useMemo(() =>
+    (projects || []).filter(p => p.status === "active"), [projects]);
 
-  // Card 1: projects with scope snapshots
-  const snapshotProjectIds = new Set((snapshots || []).map(s => s.project_id));
-  const projectsWithSnapshot = activeProjects.filter(p => snapshotProjectIds.has(p.id));
-  const snapshotsSentThisMonth = (snapshots || []).filter(s => {
-    if (!s.created_date) return false;
-    const d = new Date(s.created_date);
-    return d >= monthStart && d <= monthEnd;
-  }).length;
-  const allProtected = activeProjects.length > 0 && projectsWithSnapshot.length === activeProjects.length;
+  const snapshotProjectIds = React.useMemo(() =>
+    new Set((snapshots || []).map(s => s.project_id)), [snapshots]);
 
-  // Card 2: acknowledged snapshots
-  const acknowledgedCount = (snapshots || []).filter(s => s.client_acknowledged).length;
+  const projectsWithSnapshot = React.useMemo(() =>
+    activeProjects.filter(p => snapshotProjectIds.has(p.id)), [activeProjects, snapshotProjectIds]);
+
+  const snapshotsSentThisMonth = React.useMemo(() =>
+    (snapshots || []).filter(s => {
+      if (!s.created_date) return false;
+      const d = new Date(s.created_date);
+      return d >= monthStart && d <= monthEnd;
+    }).length, [snapshots, monthStart, monthEnd]);
+
+  const allProtected = React.useMemo(() =>
+    activeProjects.length > 0 && projectsWithSnapshot.length === activeProjects.length,
+    [activeProjects, projectsWithSnapshot]);
+
+  const acknowledgedCount = React.useMemo(() =>
+    (snapshots || []).filter(s => s.client_acknowledged).length, [snapshots]);
+
   const totalSnapshots = (snapshots || []).length;
   const ackPct = totalSnapshots > 0 ? Math.round((acknowledgedCount / totalSnapshots) * 100) : 0;
 
-  // Card 3: out-of-scope requests this month
-  const outOfScopeThisMonth = (requests || []).filter(r => {
-    if (r.ai_classification !== "out_of_scope") return false;
-    if (!r.created_date) return false;
-    const d = new Date(r.created_date);
-    return d >= monthStart && d <= monthEnd;
-  }).length;
+  const outOfScopeThisMonth = React.useMemo(() =>
+    (requests || []).filter(r => {
+      if (r.ai_classification !== "out_of_scope") return false;
+      if (!r.created_date) return false;
+      const d = new Date(r.created_date);
+      return d >= monthStart && d <= monthEnd;
+    }).length, [requests, monthStart, monthEnd]);
 
-  // Card 4: total recovered
   const lifetimeRecovered = user?.total_recovered || user?.total_creep_recovered || 0;
 
-  // Unprotected projects (active, no snapshot)
-  const unprotectedCount = activeProjects.filter(p => !snapshotProjectIds.has(p.id)).length;
+  const unprotectedCount = React.useMemo(() =>
+    activeProjects.filter(p => !snapshotProjectIds.has(p.id)).length,
+    [activeProjects, snapshotProjectIds]);
 
   // Milestone confetti
   useEffect(() => {
@@ -133,9 +142,9 @@ export default function Dashboard() {
 
   const isLoading = loadingProjects || loadingSnapshots || loadingRequests;
 
-  const handleRefresh = async () => {
+  const handleRefresh = React.useCallback(async () => {
     await Promise.all([refetchProjects(), refetchRequests()]);
-  };
+  }, [refetchProjects, refetchRequests]);
 
   return (
     <>

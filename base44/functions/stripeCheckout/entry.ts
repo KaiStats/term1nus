@@ -1,6 +1,20 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.31';
 import Stripe from 'npm:stripe@14.21.0';
 
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'X-XSS-Protection': '1; mode=block',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+  'Pragma': 'no-cache',
+  'Expires': '0',
+};
+const secJson = (body, init = {}) =>
+  Response.json(body, { ...init, headers: { ...(init.headers || {}), ...SEC_HEADERS } });
+
 const MONTHLY_AMOUNTS = { pawn: 0, knight: 4900, queen: 9900 };
 const ANNUAL_AMOUNTS  = { pawn: 0, knight: 46800, queen: 94800 };
 
@@ -18,12 +32,12 @@ Deno.serve(async (req) => {
   try {
     const base44 = createClientFromRequest(req);
     const user = await base44.auth.me();
-    if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
+    if (!user) return secJson({ error: 'Unauthorized' }, { status: 401 });
 
     const { plan, billing } = await req.json();
     const validPlans = ['pawn', 'knight', 'queen'];
     if (!plan || !validPlans.includes(plan)) {
-      return Response.json({ error: 'Invalid plan. Must be one of: pawn, knight, queen' }, { status: 400 });
+      return secJson({ error: 'Invalid plan. Must be one of: pawn, knight, queen' }, { status: 400 });
     }
 
     const isAnnual = billing === 'annual';
@@ -90,9 +104,9 @@ Deno.serve(async (req) => {
       metadata: { base44_user_id: user.id, plan, billing: isAnnual ? 'annual' : 'monthly' },
     });
 
-    return Response.json({ url: session.url });
+    return secJson({ url: session.url });
   } catch (error) {
-    console.error('stripeCheckout error:', error);
-    return Response.json({ error: error.message }, { status: 500 });
+    console.error('stripeCheckout error:', error.message);
+    return secJson({ error: 'Checkout session creation failed' }, { status: 500 });
   }
 });

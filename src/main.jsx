@@ -42,6 +42,18 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </Sentry.ErrorBoundary>
 )
 
+const reportWebVital = ({ name, value, rating }) => {
+  Sentry.addBreadcrumb({
+    category: 'web-vitals',
+    message: `${name}: ${Math.round(value)}ms`,
+    level: rating === 'good' ? 'info' : rating === 'needs-improvement' ? 'warning' : 'error',
+    data: { name, value, rating },
+  });
+  if (rating === 'poor') {
+    Sentry.captureMessage(`Poor ${name}: ${Math.round(value)}ms`, 'warning');
+  }
+};
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/service-worker.js');
