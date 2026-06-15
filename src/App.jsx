@@ -9,31 +9,31 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
-// Public pages
-import Landing from './pages/Landing';
-import About from './pages/About';
-import Contact from './pages/Contact';
-import ClientSign from './pages/ClientSign';
+// Public pages — lazy loaded for performance
+const Landing = React.lazy(() => import('./pages/Landing'));
+const About = React.lazy(() => import('./pages/About'));
+const Contact = React.lazy(() => import('./pages/Contact'));
+const ClientSign = React.lazy(() => import('./pages/ClientSign'));
 
-// Auth pages
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
+// Auth pages — lazy loaded
+const Login = React.lazy(() => import('./pages/Login'));
+const Register = React.lazy(() => import('./pages/Register'));
+const ForgotPassword = React.lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword = React.lazy(() => import('./pages/ResetPassword'));
 
-// Auth pages
-import Onboarding from './pages/Onboarding';
-import Dashboard from './pages/Dashboard.jsx';
-import Projects from './pages/Projects.jsx';
-import ScopeSnapshots from './pages/ScopeSnapshots.jsx';
-import ScopeSnapshotDetail from './pages/ScopeSnapshotDetail.jsx';
-import ProjectDetail from './pages/ProjectDetail';
-import Requests from './pages/Requests';
-import ChangeOrders from './pages/ChangeOrders';
-import Invoices from './pages/Invoices';
-import Settings from './pages/Settings';
-import Billing from './pages/Billing';
-import Analytics from './pages/Analytics';
+// App pages — lazy loaded
+const Onboarding = React.lazy(() => import('./pages/Onboarding'));
+const Dashboard = React.lazy(() => import('./pages/Dashboard.jsx'));
+const Projects = React.lazy(() => import('./pages/Projects.jsx'));
+const ScopeSnapshots = React.lazy(() => import('./pages/ScopeSnapshots.jsx'));
+const ScopeSnapshotDetail = React.lazy(() => import('./pages/ScopeSnapshotDetail.jsx'));
+const ProjectDetail = React.lazy(() => import('./pages/ProjectDetail'));
+const Requests = React.lazy(() => import('./pages/Requests'));
+const ChangeOrders = React.lazy(() => import('./pages/ChangeOrders'));
+const Invoices = React.lazy(() => import('./pages/Invoices'));
+const Settings = React.lazy(() => import('./pages/Settings'));
+const Billing = React.lazy(() => import('./pages/Billing'));
+const Analytics = React.lazy(() => import('./pages/Analytics'));
 
 // Layout
 import AppLayout from './components/layout/AppLayout';

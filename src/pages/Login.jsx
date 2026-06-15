@@ -27,7 +27,8 @@ export default function Login() {
     base44.auth.loginWithProvider("google", "/dashboard");
   };
 
-  const inputCls = "w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-primary/50 placeholder-white/20 transition-colors";
+  // text-base (16px) prevents iOS Safari auto-zoom on input focus
+  const inputCls = "w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 text-white text-base outline-none focus:border-primary/50 placeholder-white/20 transition-colors";
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4 py-12">
@@ -48,7 +49,7 @@ export default function Login() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
             <label htmlFor="email" className="text-white/40 text-xs font-medium block mb-1.5">Email</label>
             <input

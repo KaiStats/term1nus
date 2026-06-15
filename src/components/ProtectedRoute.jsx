@@ -19,6 +19,18 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
     }
   }, [authChecked, isLoadingAuth, checkUserAuth]);
 
+  // bfcache guard: if browser restores page from back-forward cache while
+  // the user is no longer authenticated, force a hard reload to clear state.
+  useEffect(() => {
+    const handlePageShow = (e) => {
+      if (e.persisted && authChecked && !isAuthenticated) {
+        window.location.replace('/login');
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, [authChecked, isAuthenticated]);
+
   // Back-button protection: if auth resolves as unauthenticated, hard-replace
   // history so the user can't navigate back to a protected page.
   useEffect(() => {

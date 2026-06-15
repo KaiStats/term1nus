@@ -66,7 +66,8 @@ export default function Register() {
     base44.auth.loginWithProvider("google", "/onboarding");
   };
 
-  const inputCls = "w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 text-white text-sm outline-none focus:border-primary/50 placeholder-white/20 transition-colors";
+  // text-base (16px) prevents iOS Safari auto-zoom on input focus
+  const inputCls = "w-full bg-slate-800 border border-white/10 rounded-xl px-4 py-3 text-white text-base outline-none focus:border-primary/50 placeholder-white/20 transition-colors";
 
   return (
     <div className="min-h-screen bg-slate-950 flex flex-col items-center justify-center px-4 py-12">
@@ -89,7 +90,7 @@ export default function Register() {
               </div>
             )}
 
-            <form onSubmit={handleRegister} className="space-y-4">
+            <form onSubmit={handleRegister} noValidate className="space-y-4">
               <div>
                 <label htmlFor="email" className="text-white/40 text-xs font-medium block mb-1.5">Email</label>
                 <input id="email" name="email" type="email" required autoComplete="email"
@@ -149,10 +150,11 @@ export default function Register() {
               </div>
             )}
 
-            <form onSubmit={handleVerify} className="space-y-4">
+            <form onSubmit={handleVerify} noValidate className="space-y-4">
               <div>
                 <label htmlFor="otp" className="text-white/40 text-xs font-medium block mb-1.5">Verification code</label>
                 <input id="otp" name="otp" type="text" required maxLength={6} autoComplete="one-time-code"
+                  inputMode="numeric" pattern="[0-9]*"
                   value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ""))}
                   placeholder="123456" className={`${inputCls} text-center text-2xl tracking-widest font-bold`} autoFocus />
               </div>

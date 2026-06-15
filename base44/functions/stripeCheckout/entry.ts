@@ -90,6 +90,7 @@ Deno.serve(async (req) => {
 
     const origin = req.headers.get('origin') || 'https://app.term1nus.com';
 
+    const idempotencyKey = `checkout-${user.id}-${plan}-${isAnnual ? 'annual' : 'monthly'}`;
     const session = await stripe.checkout.sessions.create({
       customer: customerId,
       mode: 'subscription',
@@ -102,7 +103,7 @@ Deno.serve(async (req) => {
         metadata: { base44_user_id: user.id, plan, billing: isAnnual ? 'annual' : 'monthly' },
       },
       metadata: { base44_user_id: user.id, plan, billing: isAnnual ? 'annual' : 'monthly' },
-    });
+    }, { idempotencyKey });
 
     return secJson({ url: session.url });
   } catch (error) {
