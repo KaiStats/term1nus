@@ -43,17 +43,20 @@ export default function Login() {
         <p className="text-white/40 text-sm mb-6">Sign in to your account</p>
 
         {error && (
-          <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+          <div role="alert" className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-white/40 text-xs font-medium block mb-1.5">Email</label>
+            <label htmlFor="email" className="text-white/40 text-xs font-medium block mb-1.5">Email</label>
             <input
+              id="email"
+              name="email"
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
               placeholder="you@example.com"
@@ -62,14 +65,17 @@ export default function Login() {
           </div>
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-white/40 text-xs font-medium">Password</label>
+              <label htmlFor="password" className="text-white/40 text-xs font-medium">Password</label>
               <Link to="/forgot-password" className="text-primary/70 text-xs hover:text-primary transition-colors">
                 Forgot password?
               </Link>
             </div>
             <input
+              id="password"
+              name="password"
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={e => setPassword(e.target.value)}
               placeholder="••••••••"

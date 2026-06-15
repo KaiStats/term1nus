@@ -84,6 +84,7 @@ Deno.serve(async (req) => {
       success_url: `${origin}/billing?success=true`,
       cancel_url: `${origin}/billing?cancelled=true`,
       subscription_data: {
+        trial_period_days: 14,
         metadata: { base44_user_id: user.id, plan, billing: isAnnual ? 'annual' : 'monthly' },
       },
       metadata: { base44_user_id: user.id, plan, billing: isAnnual ? 'annual' : 'monthly' },

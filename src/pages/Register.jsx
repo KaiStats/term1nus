@@ -84,25 +84,28 @@ export default function Register() {
             <p className="text-white/40 text-sm mb-6">Protect your scope. Get paid for every change.</p>
 
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+              <div role="alert" className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleRegister} className="space-y-4">
               <div>
-                <label className="text-white/40 text-xs font-medium block mb-1.5">Email</label>
-                <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
+                <label htmlFor="email" className="text-white/40 text-xs font-medium block mb-1.5">Email</label>
+                <input id="email" name="email" type="email" required autoComplete="email"
+                  value={email} onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com" className={inputCls} />
               </div>
               <div>
-                <label className="text-white/40 text-xs font-medium block mb-1.5">Password</label>
-                <input type="password" required value={password} onChange={e => setPassword(e.target.value)}
+                <label htmlFor="password" className="text-white/40 text-xs font-medium block mb-1.5">Password</label>
+                <input id="password" name="password" type="password" required autoComplete="new-password"
+                  value={password} onChange={e => setPassword(e.target.value)}
                   placeholder="Min. 8 characters" className={inputCls} />
               </div>
               <div>
-                <label className="text-white/40 text-xs font-medium block mb-1.5">Confirm password</label>
-                <input type="password" required value={confirm} onChange={e => setConfirm(e.target.value)}
+                <label htmlFor="confirm" className="text-white/40 text-xs font-medium block mb-1.5">Confirm password</label>
+                <input id="confirm" name="confirm" type="password" required autoComplete="new-password"
+                  value={confirm} onChange={e => setConfirm(e.target.value)}
                   placeholder="••••••••" className={inputCls} />
               </div>
               <button type="submit" disabled={loading}
@@ -141,15 +144,16 @@ export default function Register() {
             </p>
 
             {error && (
-              <div className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
+              <div role="alert" className="mb-4 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">
                 {error}
               </div>
             )}
 
             <form onSubmit={handleVerify} className="space-y-4">
               <div>
-                <label className="text-white/40 text-xs font-medium block mb-1.5">Verification code</label>
-                <input type="text" required maxLength={6} value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ""))}
+                <label htmlFor="otp" className="text-white/40 text-xs font-medium block mb-1.5">Verification code</label>
+                <input id="otp" name="otp" type="text" required maxLength={6} autoComplete="one-time-code"
+                  value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, ""))}
                   placeholder="123456" className={`${inputCls} text-center text-2xl tracking-widest font-bold`} autoFocus />
               </div>
               <button type="submit" disabled={loading || otp.length < 6}
