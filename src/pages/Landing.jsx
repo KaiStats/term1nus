@@ -200,7 +200,7 @@ export default function Landing() {
       </nav>
 
       {/* ── HERO ───────────────────────────────────────────────────────────── */}
-      <section style={{ minHeight: "100vh", background: S.bg, position: "relative", overflow: "hidden", display: "flex", alignItems: "center" }}>
+      <section style={{ minHeight: "100dvh", background: S.bg, position: "relative", overflow: "hidden", display: "flex", alignItems: "center" }}>
         {/* Hex ring background */}
         <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", opacity: 0.25 }} viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
           <defs>

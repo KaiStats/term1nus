@@ -35,9 +35,9 @@ export default function AppLayout() {
   const hasNotifications = (pendingRequests?.length ?? 0) > 0;
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col">
+    <div className="min-h-dvh bg-slate-950 flex flex-col">
       {/* Top Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 h-14 bg-slate-900/80 backdrop-blur-sm border-b border-white/5 flex items-center px-4 gap-4">
+      <header className="fixed top-0 left-0 right-0 z-50 h-14 bg-slate-900/80 backdrop-blur-sm border-b border-white/5 flex items-center px-4 gap-4" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
         {/* Mobile menu toggle */}
         <button className="md:hidden text-white/50 hover:text-white" onClick={() => setSidebarOpen(!sidebarOpen)}>
           {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

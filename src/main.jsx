@@ -55,6 +55,21 @@ const reportWebVital = ({ name, value, rating }) => {
   }
 };
 
+Sentry.setContext("device", {
+  is_mobile: /Mobi|Android/i.test(navigator.userAgent),
+  screen_width: window.screen.width,
+  screen_height: window.screen.height,
+  pixel_ratio: window.devicePixelRatio,
+  viewport_width: window.innerWidth,
+  viewport_height: window.innerHeight,
+  connection: navigator.connection?.effectiveType || 'unknown',
+});
+Sentry.setTag('is_mobile', /Mobi|Android/i.test(navigator.userAgent));
+Sentry.setTag('browser',
+  navigator.userAgent.includes('Safari') && !navigator.userAgent.includes('Chrome')
+    ? 'ios_safari' : 'other'
+);
+
 onCLS(reportWebVital);
 onFID(reportWebVital);
 onFCP(reportWebVital);

@@ -94,9 +94,43 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    box-sizing: border-box;
+  }
+
+  html, body {
+    height: 100dvh;
+    overflow-x: hidden;
+    overscroll-behavior-y: none;
   }
 
   body {
     @apply bg-background text-foreground font-inter;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  button, a, [role="button"] {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  .scrollable {
+    overscroll-behavior: contain;
+  }
+
+  @media (hover: none) {
+    button:hover {
+      opacity: 1 !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

@@ -54,7 +54,7 @@ export default function ClientSign() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex items-center justify-center px-4 py-16">
+    <div className="min-h-dvh bg-slate-950 flex items-center justify-center px-4 py-16" style={{ paddingBottom: 'calc(4rem + env(safe-area-inset-bottom))' }}>
       <div className="w-full max-w-2xl">
         {/* Brand */}
         <div className="text-center mb-10">
@@ -149,7 +149,8 @@ export default function ClientSign() {
                     type="checkbox"
                     checked={agreed}
                     onChange={e => setAgreed(e.target.checked)}
-                    className="mt-1 accent-emerald-500 w-4 h-4 flex-shrink-0"
+                    className="mt-1 accent-emerald-500 flex-shrink-0"
+                    style={{ width: 20, height: 20, minHeight: 'unset' }}
                   />
                   <span className="text-white/60 text-sm leading-relaxed">
                     I have read and understood the scope of work above. I agree that any work <strong className="text-white/80">not explicitly listed</strong> in the "Included" section is out of scope and subject to a separate change order.
@@ -160,7 +161,8 @@ export default function ClientSign() {
               <button
                 onClick={handleSign}
                 disabled={!agreed || status === "signing"}
-                className="w-full flex items-center justify-center gap-2 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 text-white font-bold text-sm transition-all"
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-30 text-white font-bold text-sm transition-all"
+                style={{ minHeight: 56, fontSize: 16 }}
               >
                 {status === "signing" ? (
                   <><Loader2 className="w-4 h-4 animate-spin" /> Signing…</>

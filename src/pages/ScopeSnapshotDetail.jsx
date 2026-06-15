@@ -136,7 +136,7 @@ export default function ScopeSnapshotDetail() {
   const isSent = snapshot.client_signature_requested;
 
   return (
-    <div className="p-4 md:p-6 pb-24 md:pb-6 max-w-3xl mx-auto">
+    <div className="p-4 md:p-6 pb-24 md:pb-6 max-w-3xl mx-auto overflow-x-hidden">
       {/* Back */}
       <Link to="/scope-snapshots" className="flex items-center gap-1 text-white/30 hover:text-white/60 text-sm mb-6 transition-colors w-fit">
         <ArrowLeft className="w-4 h-4" /> All snapshots
@@ -305,7 +305,7 @@ export default function ScopeSnapshotDetail() {
         )}
 
         {/* Manual status updates */}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           {!isAcknowledged && !isSigned && (
             <button onClick={handleMarkAcknowledged}
               className="py-2.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/20 text-blue-400 text-sm font-semibold transition-all">
