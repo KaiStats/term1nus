@@ -630,8 +630,8 @@ export default function Landing() {
             {/* Legal */}
             <div>
               <p style={{ fontWeight: 700, fontSize: 13, color: S.text, marginBottom: 14 }}>Legal</p>
-              {["Terms","Privacy","Data DPA"].map(label => (
-                <a key={label} href="#" style={{ display: "block", color: S.sub, fontSize: 13, padding: "4px 0", textDecoration: "none", transition: "color .2s" }}
+              {[["Terms","/terms"],["Privacy","/privacy"],["Data DPA","/privacy#data-rights"]].map(([label,path]) => (
+                <a key={label} href={path} style={{ display: "block", color: S.sub, fontSize: 13, padding: "4px 0", textDecoration: "none", transition: "color .2s" }}
                   onMouseEnter={e => e.target.style.color = S.text}
                   onMouseLeave={e => e.target.style.color = S.sub}>
                   {label}
