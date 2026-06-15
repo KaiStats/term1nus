@@ -360,7 +360,7 @@ export default function Landing() {
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(240px,1fr))", gap: "1.25rem" }}>
             {[
-              { title: "Scope Snapshot™",      body: "Immutable, timestamped record of exactly what was agreed. Client-signed. Legally binding. Permanent." },
+              { title: "Scope Snapshot™",      body: "Immutable, timestamped record of exactly what was agreed. Client-signed. Legally-grounded. Permanent." },
               { title: "Instant Change Orders", body: "Client requests anything outside scope? Term1nus generates a change order with pricing. They approve or it stops." },
               { title: "Revision Registry",     body: "Every request. Every decision. All on record with timestamps and approval status." },
               { title: "Audit Log",             body: "Full chronological history of every project action. Exportable as a legal document." },
@@ -399,11 +399,12 @@ export default function Landing() {
                   <span style={{ fontSize: 14, color: S.sub }}> / forever</span>
                 </div>
                 <button onClick={() => go("/register")}
-                  style={{ border: `1px solid ${S.gold}`, color: S.gold, background: "transparent", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 24, transition: "opacity .2s" }}
+                  style={{ border: `1px solid ${S.gold}`, color: S.gold, background: "transparent", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 8, transition: "opacity .2s" }}
                   onMouseEnter={e => e.target.style.opacity = ".7"}
                   onMouseLeave={e => e.target.style.opacity = "1"}>
                   Start Free
                 </button>
+                <p style={{ fontSize: 11, color: S.sub, textAlign: "center" }}>14-day free trial · No credit card</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                   {[
                     [true,  "1 active project"],
@@ -438,11 +439,12 @@ export default function Landing() {
                   <span style={{ fontSize: 14, color: S.sub }}> / month · $39/mo annual</span>
                 </div>
                 <button onClick={() => go("/register")}
-                  style={{ background: S.sage, color: S.bg, border: "none", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 24, transition: "opacity .2s" }}
+                  style={{ background: S.sage, color: S.bg, border: "none", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 8, transition: "opacity .2s" }}
                   onMouseEnter={e => e.target.style.opacity = ".85"}
                   onMouseLeave={e => e.target.style.opacity = "1"}>
                   Start Knight Trial
                 </button>
+                <p style={{ fontSize: 11, color: S.sub, textAlign: "center" }}>14-day free trial · Then $49/mo</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                   {[
                     [true,  "Unlimited projects"],
@@ -477,15 +479,16 @@ export default function Landing() {
                   <span style={{ fontSize: 14, color: S.sub }}> / month · $79/mo annual</span>
                 </div>
                 <button onClick={() => go("/register")}
-                  style={{ background: S.gold, color: S.bg, border: "none", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 24, transition: "opacity .2s" }}
+                  style={{ background: S.gold, color: S.bg, border: "none", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 8, transition: "opacity .2s" }}
                   onMouseEnter={e => e.target.style.opacity = ".85"}
                   onMouseLeave={e => e.target.style.opacity = "1"}>
                   Go Queen
                 </button>
+                <p style={{ fontSize: 11, color: S.sub, textAlign: "center" }}>14-day free trial · Then $99/mo</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                   {[
                     "Everything in Knight",
-                    "Legal contract templates",
+                    "Professionally drafted contract templates",
                     "White-label client portal",
                     "3 team seats",
                     "API access",
