@@ -65,8 +65,28 @@ export default function Privacy() {
             <p>We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the "Last updated" date.</p>
           </div>
 
+          <div id="cookies">
+            <h2 className="text-xl font-semibold text-white mb-3">6. Cookies and Tracking</h2>
+            <p>We use cookies and similar tracking technologies to collect information about your browsing activities. You can control cookies through your browser settings, but disabling cookies may limit your ability to use certain features of our service.</p>
+          </div>
+
+          <div id="data-rights">
+            <h2 className="text-xl font-semibold text-white mb-3">7. Your Rights (DPA)</h2>
+            <p>You have the right to: access your personal data; correct inaccurate data; delete your data (subject to legal obligations); export your data in a portable format; and opt out of marketing communications. To exercise these rights, contact us at privacy@term1nus.com.</p>
+          </div>
+
           <div>
-            <h2 className="text-xl font-semibold text-white mb-3">9. Contact Us</h2>
+            <h2 className="text-xl font-semibold text-white mb-3">8. Children's Privacy</h2>
+            <p>Our service is not intended for children under 18 years of age. We do not knowingly collect personal information from children under 18. If we learn we have collected such information, we will delete it promptly.</p>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-semibold text-white mb-3">9. Changes to This Policy</h2>
+            <p>We may update this privacy policy from time to time. We will notify you of any changes by posting the new policy on this page and updating the "Last updated" date.</p>
+          </div>
+
+          <div>
+            <h2 className="text-xl font-semibold text-white mb-3">10. Contact Us</h2>
             <p>For questions about this privacy policy or our data practices, contact us at privacy@term1nus.com.</p>
           </div>
         </section>

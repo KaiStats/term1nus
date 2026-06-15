@@ -96,6 +96,7 @@ function HeroGeometric() {
 export default function Landing() {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+  const [billingAnnual, setBillingAnnual] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -183,7 +184,7 @@ export default function Landing() {
 
         {/* Center links */}
         <div style={{ display: "flex", gap: "2rem", fontSize: 14, color: S.sub }} className="hidden md:flex">
-          {[["How It Works","how-it-works"],["Pricing","pricing"],["Security","security"]].map(([label,id]) => (
+          {[["How It Works","how-it-works"],["Pricing","pricing"],["FAQ","faq"],["Security","security"]].map(([label,id]) => (
             <button key={id} onClick={() => scrollTo(id)}
               style={{ background: "none", border: "none", color: S.sub, cursor: "pointer", fontSize: 14, transition: "color .2s" }}
               onMouseEnter={e => e.target.style.color = S.text}
@@ -381,9 +382,24 @@ export default function Landing() {
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
           <Reveal>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: S.gold, textTransform: "uppercase", marginBottom: 12, textAlign: "center" }}>Pricing</p>
-            <h2 style={{ fontFamily: '"Space Grotesk", Inter', fontSize: "clamp(1.8rem,3.5vw,2.5rem)", fontWeight: 700, textAlign: "center", marginBottom: "3.5rem" }}>
+            <h2 style={{ fontFamily: '"Space Grotesk", Inter', fontSize: "clamp(1.8rem,3.5vw,2.5rem)", fontWeight: 700, textAlign: "center", marginBottom: 12 }}>
               Choose your protection tier.
             </h2>
+          </Reveal>
+
+          {/* Billing toggle */}
+          <Reveal>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 12, marginBottom: "3rem" }}>
+              <span style={{ fontSize: 14, color: billingAnnual ? S.sub : S.text, fontWeight: 600 }}>Monthly</span>
+              <button
+                onClick={() => setBillingAnnual(!billingAnnual)}
+                style={{ position: "relative", width: 52, height: 28, borderRadius: 100, background: billingAnnual ? S.sage : S.border, border: "none", cursor: "pointer", transition: "background .2s" }}
+                aria-label="Toggle annual billing">
+                <span style={{ position: "absolute", top: 3, left: billingAnnual ? 27 : 3, width: 22, height: 22, borderRadius: "50%", background: "#fff", transition: "left .2s" }} />
+              </button>
+              <span style={{ fontSize: 14, color: billingAnnual ? S.text : S.sub, fontWeight: 600 }}>Annual</span>
+              <span style={{ fontSize: 11, color: S.gold, fontWeight: 700, background: "rgba(212,175,55,0.1)", padding: "2px 8px", borderRadius: 100 }}>Save 20%</span>
+            </div>
           </Reveal>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: "1.5rem", alignItems: "start" }}>
@@ -434,17 +450,18 @@ export default function Landing() {
                 <span className="piece-icon" style={{ fontSize: 36, marginBottom: 12, color: S.sage, display: "inline-block" }}>♞</span>
                 <h3 style={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, color: S.text, marginBottom: 4 }}>Knight</h3>
                 <p style={{ fontSize: 13, color: S.sub, marginBottom: 16 }}>For freelancers running multiple clients.</p>
-                <div style={{ marginBottom: 20 }}>
-                  <span style={{ fontSize: 38, fontWeight: 800, color: S.sage }}>$49</span>
-                  <span style={{ fontSize: 14, color: S.sub }}> / month · $39/mo annual</span>
+                <div style={{ marginBottom: 8 }}>
+                  <span style={{ fontSize: 38, fontWeight: 800, color: S.sage }}>${billingAnnual ? "39" : "49"}</span>
+                  <span style={{ fontSize: 14, color: S.sub }}> / month</span>
                 </div>
+                {billingAnnual && <p style={{ fontSize: 11, color: S.gold, textAlign: "center", marginBottom: 12 }}>$470/year (save $118)</p>}
                 <button onClick={() => go("/register")}
                   style={{ background: S.sage, color: S.bg, border: "none", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 8, transition: "opacity .2s" }}
                   onMouseEnter={e => e.target.style.opacity = ".85"}
                   onMouseLeave={e => e.target.style.opacity = "1"}>
                   Start Knight Trial
                 </button>
-                <p style={{ fontSize: 11, color: S.sub, textAlign: "center" }}>14-day free trial · Then $49/mo</p>
+                <p style={{ fontSize: 11, color: S.sub, textAlign: "center" }}>14-day free trial · Then ${billingAnnual ? "$39/mo" : "$49/mo"}</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                   {[
                     [true,  "Unlimited projects"],
@@ -474,17 +491,18 @@ export default function Landing() {
                 <span className="piece-icon" style={{ fontSize: 36, marginBottom: 12, color: S.gold, display: "inline-block" }}>♛</span>
                 <h3 style={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, color: S.text, marginBottom: 4 }}>Queen</h3>
                 <p style={{ fontSize: 13, color: S.sub, marginBottom: 16 }}>For serious freelancers and agencies.</p>
-                <div style={{ marginBottom: 20 }}>
-                  <span style={{ fontSize: 38, fontWeight: 800, color: S.gold }}>$99</span>
-                  <span style={{ fontSize: 14, color: S.sub }}> / month · $79/mo annual</span>
+                <div style={{ marginBottom: 8 }}>
+                  <span style={{ fontSize: 38, fontWeight: 800, color: S.gold }}>${billingAnnual ? "79" : "99"}</span>
+                  <span style={{ fontSize: 14, color: S.sub }}> / month</span>
                 </div>
+                {billingAnnual && <p style={{ fontSize: 11, color: S.gold, textAlign: "center", marginBottom: 12 }}>$950/year (save $238)</p>}
                 <button onClick={() => go("/register")}
                   style={{ background: S.gold, color: S.bg, border: "none", borderRadius: 10, padding: "10px", fontWeight: 700, fontSize: 14, cursor: "pointer", marginBottom: 8, transition: "opacity .2s" }}
                   onMouseEnter={e => e.target.style.opacity = ".85"}
                   onMouseLeave={e => e.target.style.opacity = "1"}>
                   Go Queen
                 </button>
-                <p style={{ fontSize: 11, color: S.sub, textAlign: "center" }}>14-day free trial · Then $99/mo</p>
+                <p style={{ fontSize: 11, color: S.sub, textAlign: "center" }}>14-day free trial · Then ${billingAnnual ? "$79/mo" : "$99/mo"}</p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
                   {[
                     "Everything in Knight",
@@ -508,9 +526,44 @@ export default function Landing() {
 
           <Reveal>
             <p style={{ textAlign: "center", fontSize: 13, color: S.sub, marginTop: "2.5rem" }}>
-              All plans include a 14-day free trial. Annual plans save 20%. Cancel anytime.
+              All plans include a 14-day free trial. Cancel anytime.
             </p>
           </Reveal>
+        </div>
+      </section>
+
+      {/* ── FAQ ────────────────────────────────────────────────────────────── */}
+      <section id="faq" style={{ padding: "6rem 2rem", background: S.bg, borderTop: `1px solid ${S.border}` }}>
+        <div style={{ maxWidth: 800, margin: "0 auto" }}>
+          <Reveal>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: S.gold, textTransform: "uppercase", marginBottom: 12, textAlign: "center" }}>FAQ</p>
+            <h2 style={{ fontFamily: '"Space Grotesk", Inter', fontSize: "clamp(1.8rem,3.5vw,2.5rem)", fontWeight: 700, textAlign: "center", marginBottom: "3rem" }}>
+              Common questions.
+            </h2>
+          </Reveal>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {[
+              { q: "What happens during the 14-day trial?", a: "You get full access to all features of your chosen plan. No credit card required. If you upgrade, you keep all your projects and scope snapshots." },
+              { q: "Can I cancel anytime?", a: "Yes. Cancel from your billing settings with one click. Your subscription remains active until the end of the billing period, then downgrades to the free Pawn plan." },
+              { q: "Are Scope Snapshots legally binding?", a: "They're legally-grounded documentation of what was agreed, with timestamped client signatures. While not a substitute for a full contract, they provide strong evidence in disputes." },
+              { q: "What if my client refuses to sign?", a: "That's valuable information. A client unwilling to acknowledge scope is likely to request scope creep later. Use it as a screening tool." },
+              { q: "Do I need a lawyer to use Term1nus?", a: "No. But we recommend having a lawyer review your full contract terms. Term1nus handles scope enforcement; your contract handles broader legal terms." },
+              { q: "Can I export my data if I leave?", a: "Yes. Export all your projects, scope snapshots, change orders, and audit logs as PDFs or CSVs at any time. Your data belongs to you." },
+            ].map((item, i) => (
+              <Reveal key={i} delay={i * 50}>
+                <details style={{ background: S.surface, border: `1px solid ${S.border}`, borderRadius: 12, padding: "1.25rem 1.5rem", cursor: "pointer", transition: "border-color .2s" }}
+                  onMouseEnter={e => e.currentTarget.style.borderColor = S.gold}
+                  onMouseLeave={e => e.currentTarget.style.borderColor = S.border}>
+                  <summary style={{ fontWeight: 700, color: S.text, fontSize: 15, listStyle: "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    {item.q}
+                    <span style={{ color: S.gold, fontSize: 18 }}>+</span>
+                  </summary>
+                  <p style={{ color: S.sub, fontSize: 14, lineHeight: 1.7, marginTop: 12 }}>{item.a}</p>
+                </details>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -598,6 +651,36 @@ export default function Landing() {
         </Reveal>
       </section>
 
+      {/* ── FAQ ─────────────────────────────────────────────────────────── */}
+      <section id="faq" style={{ padding: "6rem 2rem", background: S.bg, borderTop: `1px solid ${S.border}` }}>
+        <div style={{ maxWidth: 800, margin: "0 auto" }}>
+          <Reveal>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", color: S.gold, textTransform: "uppercase", marginBottom: 12, textAlign: "center" }}>FAQ</p>
+            <h2 style={{ fontFamily: '"Space Grotesk", Inter', fontSize: "clamp(1.8rem,3.5vw,2.5rem)", fontWeight: 700, textAlign: "center", marginBottom: "3rem" }}>
+              Common questions.
+            </h2>
+          </Reveal>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+            {[
+              { q: "What happens if a client refuses to sign the Scope Snapshot?", a: "They can still review it, but unsigned snapshots are flagged in your dashboard. We recommend not starting work until acknowledgment is received. The snapshot serves as your protection if disputes arise later." },
+              { q: "Can I use Term1nus with existing contracts?", a: "Yes. Term1nus complements your existing contracts by enforcing the specific scope boundary. Use our templates or upload your own terms — the Snapshot locks in what was agreed." },
+              { q: "How does the 14-day trial work?", a: "Full access to all features. No credit card required. At day 15, you choose a plan or continue on the free Pawn tier (1 project limit). Cancel anytime during trial with no charge." },
+              { q: "What if my client pushes back on change orders?", a: "Term1nus gives you the documentation to show exactly what was agreed. The change order references the signed snapshot. Most clients respect the boundary when it's clear and documented." },
+              { q: "Is my data secure?", a: "Yes. 256-bit AES encryption, GDPR-compliant data handling, zero data sold to third parties. We store only what's needed to run the service. Export all your data anytime." },
+              { q: "Can I upgrade or downgrade later?", a: "Yes. Upgrade instantly. Downgrade takes effect at your next billing cycle. Annual plans can be prorated if needed — contact support." },
+            ].map((item, i) => (
+              <Reveal key={i} delay={i * 60}>
+                <div style={{ background: S.surface, border: `1px solid ${S.border}`, borderRadius: 12, padding: "1.5rem" }}>
+                  <p style={{ fontWeight: 700, color: S.text, marginBottom: 8 }}>{item.q}</p>
+                  <p style={{ fontSize: 14, color: S.sub, lineHeight: 1.7 }}>{item.a}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── FOOTER ─────────────────────────────────────────────────────────── */}
       <footer style={{ padding: "4rem 2rem 2rem", background: S.bg, borderTop: `1px solid ${S.border}` }}>
         <div style={{ maxWidth: 1100, margin: "0 auto" }}>
@@ -618,7 +701,7 @@ export default function Landing() {
             {/* Product */}
             <div>
               <p style={{ fontWeight: 700, fontSize: 13, color: S.text, marginBottom: 14 }}>Product</p>
-              {[["How It Works","how-it-works"],["Pricing","pricing"],["Security","security"]].map(([label,id]) => (
+              {[["How It Works","how-it-works"],["Pricing","pricing"],["FAQ","faq"],["Security","security"]].map(([label,id]) => (
                 <button key={id} onClick={() => scrollTo(id)} style={{ display: "block", background: "none", border: "none", color: S.sub, cursor: "pointer", fontSize: 13, padding: "4px 0", transition: "color .2s" }}
                   onMouseEnter={e => e.target.style.color = S.text}
                   onMouseLeave={e => e.target.style.color = S.sub}>
@@ -630,7 +713,7 @@ export default function Landing() {
             {/* Legal */}
             <div>
               <p style={{ fontWeight: 700, fontSize: 13, color: S.text, marginBottom: 14 }}>Legal</p>
-              {[["Terms","/terms"],["Privacy","/privacy"],["Data DPA","/privacy#data-rights"]].map(([label,path]) => (
+              {[["Terms","/terms"],["Privacy","/privacy"],["Cookie Policy","/privacy#cookies"],["DPA","/privacy#data-rights"]].map(([label,path]) => (
                 <a key={label} href={path} style={{ display: "block", color: S.sub, fontSize: 13, padding: "4px 0", textDecoration: "none", transition: "color .2s" }}
                   onMouseEnter={e => e.target.style.color = S.text}
                   onMouseLeave={e => e.target.style.color = S.sub}>
