@@ -3,6 +3,7 @@ import { Link, useLocation, Outlet } from "react-router-dom";
 import { Shield, LayoutDashboard, FolderOpen, Bell, FileText, Receipt, Settings, ChevronDown, LogOut, User, Menu, X, Plus, Camera } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/lib/AuthContext";
 import QuickLogModal from "@/components/requests/QuickLogModal";
 
 const NAV_ITEMS = [
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
 
 export default function AppLayout() {
   const location = useLocation();
+  const { logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [quickLogOpen, setQuickLogOpen] = useState(false);
@@ -89,7 +91,7 @@ export default function AppLayout() {
                   Settings
                 </Link>
                 <button
-                  onClick={() => base44.auth.logout("/")}
+                  onClick={() => logout('/')}
                   className="w-full flex items-center gap-2 px-4 py-2.5 text-red-400 hover:bg-white/5 text-sm transition-colors"
                 >
                   <LogOut className="w-4 h-4" />

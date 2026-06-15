@@ -19,6 +19,14 @@ export default function ProtectedRoute({ fallback = <DefaultFallback />, unauthe
     }
   }, [authChecked, isLoadingAuth, checkUserAuth]);
 
+  // Back-button protection: if auth resolves as unauthenticated, hard-replace
+  // history so the user can't navigate back to a protected page.
+  useEffect(() => {
+    if (authChecked && !isLoadingAuth && !isAuthenticated && !authError) {
+      window.location.replace('/login');
+    }
+  }, [authChecked, isLoadingAuth, isAuthenticated, authError]);
+
   if (isLoadingAuth || !authChecked) {
     return fallback;
   }

@@ -4,6 +4,25 @@ import { base44 } from '@/api/base44Client';
 import { appParams } from '@/lib/app-params';
 import { createAxiosClient } from '@base44/sdk/dist/utils/axios-client';
 
+// Keys that must be cleared on logout
+const AUTH_STORAGE_KEYS = [
+  'auth_token', 'refresh_token', 'user', 'subscription',
+  'projects-cache', 'plan', 'subscription_status', 'stripe_customer',
+];
+
+function clearAllAuthStorage() {
+  AUTH_STORAGE_KEYS.forEach(key => {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  });
+  sessionStorage.removeItem('dashboard-cache');
+  // Belt-and-suspenders: clear everything auth-related
+  try {
+    localStorage.clear();
+    sessionStorage.clear();
+  } catch (_) {}
+}
+
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -124,20 +143,21 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  const logout = (shouldRedirect = true) => {
+  const logout = (redirectTo = '/') => {
+    // 1. Clear React state immediately
     setUser(null);
     setIsAuthenticated(false);
-    
-    // Clear Sentry user context
+    setAuthChecked(false);
+
+    // 2. Clear Sentry user context
     Sentry.setUser(null);
-    
-    if (shouldRedirect) {
-      // Use the SDK's logout method which handles token cleanup and redirect
-      base44.auth.logout(window.location.href);
-    } else {
-      // Just remove the token without redirect
-      base44.auth.logout();
-    }
+
+    // 3. Clear all client-side storage (tokens, plan cache, project cache)
+    clearAllAuthStorage();
+
+    // 4. Call SDK logout — invalidates JWT + refresh token server-side,
+    //    then does a hard redirect (full page reload clears React Query cache)
+    base44.auth.logout(redirectTo);
   };
 
   const navigateToLogin = () => {
