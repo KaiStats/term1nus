@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { differenceInDays } from "date-fns";
 import { base44 } from "@/api/base44Client";
+import { timeAgo } from "@/lib/timeAgo";
 
 const SNAP_STATUS = {
   unprotected: {
@@ -243,11 +244,14 @@ export default function ProjectsGrid({ projects, clients, snapshots, requests })
                     {project.name}
                   </p>
                 </div>
-                {client && (
-                  <p className="text-white/35 text-xs mt-0.5 ml-4 truncate">
-                    {client.company || client.name}
-                  </p>
-                )}
+                <div className="ml-4 flex items-center gap-2 mt-0.5">
+                  {client && (
+                    <p className="text-white/35 text-xs truncate">{client.company || client.name}</p>
+                  )}
+                  {project.created_date && (
+                    <p className="text-white/20 text-xs flex-shrink-0">{timeAgo(project.created_date)}</p>
+                  )}
+                </div>
                 {/* Mobile: status pill inline */}
                 <div className="sm:hidden mt-2 ml-4 flex items-center gap-2 flex-wrap">
                   <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border font-medium ${status.pill}`}>

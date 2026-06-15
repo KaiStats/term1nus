@@ -21,6 +21,7 @@ import SnapshotReminderBanner from "@/components/dashboard/SnapshotReminderBanne
 import NewUserChecklist from "@/components/dashboard/NewUserChecklist";
 import PullToRefresh from "@/components/ui/PullToRefresh";
 import InstallBanner from "@/components/pwa/InstallBanner";
+import ScopeHealthScore from "@/components/dashboard/ScopeHealthScore";
 
 const MILESTONE = 1000;
 
@@ -232,6 +233,16 @@ export default function Dashboard() {
         onNewProject={() => setNewProjectOpen(true)}
         onSendChangeOrder={() => window.location.assign("/change-orders")}
       />
+
+      {/* Scope Health Score */}
+      {!isLoading && (projects || []).length > 0 && (
+        <ScopeHealthScore
+          projects={projects}
+          snapshots={snapshots}
+          changeOrders={changeOrders}
+          requests={requests}
+        />
+      )}
 
       {/* Middle panels: Scope Snapshots + Incoming Requests */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

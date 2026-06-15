@@ -121,6 +121,16 @@ export default function Landing() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
+        @keyframes pieceFloat {
+          0%,100% { transform: translateY(0) rotate(0deg); }
+          50%      { transform: translateY(-6px) rotate(2deg); }
+        }
+        @keyframes queenGlow {
+          0%,100% { text-shadow: 0 0 8px rgba(212,175,55,0.4); }
+          50%      { text-shadow: 0 0 22px rgba(212,175,55,0.9), 0 0 40px rgba(212,175,55,0.3); }
+        }
+        .piece-hover:hover .piece-icon { animation: pieceFloat 1.2s ease-in-out infinite; }
+        .piece-queen:hover .piece-icon  { animation: pieceFloat 1.2s ease-in-out infinite, queenGlow 1.2s ease-in-out infinite; }
         @keyframes shimmer {
           0%   { background-position: -200% center; }
           100% { background-position:  200% center; }
@@ -380,8 +390,8 @@ export default function Landing() {
 
             {/* PAWN */}
             <Reveal delay={0}>
-              <div className="card-lift" style={{ background: S.bg, border: `1px solid ${S.border}`, borderRadius: 16, padding: "2rem", display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: 36, marginBottom: 12 }}>♟</span>
+              <div className="card-lift piece-hover" style={{ background: S.bg, border: `1px solid ${S.border}`, borderRadius: 16, padding: "2rem", display: "flex", flexDirection: "column" }}>
+                <span className="piece-icon" style={{ fontSize: 36, marginBottom: 12, display: "inline-block" }}>♟</span>
                 <h3 style={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, color: S.text, marginBottom: 4 }}>Pawn</h3>
                 <p style={{ fontSize: 13, color: S.sub, marginBottom: 16 }}>For solo freelancers just starting out.</p>
                 <div style={{ marginBottom: 20 }}>
@@ -416,11 +426,11 @@ export default function Landing() {
 
             {/* KNIGHT */}
             <Reveal delay={100}>
-              <div className="card-lift" style={{ background: S.bg, border: `2px solid ${S.sage}`, boxShadow: `0 0 40px rgba(107,163,158,.12)`, borderRadius: 16, padding: "2rem", display: "flex", flexDirection: "column", position: "relative", transform: "translateY(-4px)" }}>
+              <div className="card-lift piece-hover" style={{ background: S.bg, border: `2px solid ${S.sage}`, boxShadow: `0 0 40px rgba(107,163,158,.12)`, borderRadius: 16, padding: "2rem", display: "flex", flexDirection: "column", position: "relative", transform: "translateY(-4px)" }}>
                 <span style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", background: S.sage, color: S.bg, fontSize: 11, fontWeight: 800, padding: "4px 14px", borderRadius: 100, whiteSpace: "nowrap" }}>
                   Most Popular
                 </span>
-                <span style={{ fontSize: 36, marginBottom: 12, color: S.sage }}>♞</span>
+                <span className="piece-icon" style={{ fontSize: 36, marginBottom: 12, color: S.sage, display: "inline-block" }}>♞</span>
                 <h3 style={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, color: S.text, marginBottom: 4 }}>Knight</h3>
                 <p style={{ fontSize: 13, color: S.sub, marginBottom: 16 }}>For freelancers running multiple clients.</p>
                 <div style={{ marginBottom: 20 }}>
@@ -455,11 +465,11 @@ export default function Landing() {
 
             {/* QUEEN */}
             <Reveal delay={200}>
-              <div className="card-lift" style={{ background: S.bg, border: `2px solid ${S.gold}`, boxShadow: `0 0 40px rgba(212,175,55,.1)`, borderRadius: 16, padding: "2rem", display: "flex", flexDirection: "column", position: "relative" }}>
+              <div className="card-lift piece-queen" style={{ background: S.bg, border: `2px solid ${S.gold}`, boxShadow: `0 0 40px rgba(212,175,55,.1)`, borderRadius: 16, padding: "2rem", display: "flex", flexDirection: "column", position: "relative" }}>
                 <span style={{ position: "absolute", top: -14, left: "50%", transform: "translateX(-50%)", background: S.gold, color: S.bg, fontSize: 11, fontWeight: 800, padding: "4px 14px", borderRadius: 100, whiteSpace: "nowrap" }}>
                   Most Powerful
                 </span>
-                <span style={{ fontSize: 36, marginBottom: 12, color: S.gold }}>♛</span>
+                <span className="piece-icon" style={{ fontSize: 36, marginBottom: 12, color: S.gold, display: "inline-block" }}>♛</span>
                 <h3 style={{ fontFamily: '"Space Grotesk"', fontWeight: 700, fontSize: 22, color: S.text, marginBottom: 4 }}>Queen</h3>
                 <p style={{ fontSize: 13, color: S.sub, marginBottom: 16 }}>For serious freelancers and agencies.</p>
                 <div style={{ marginBottom: 20 }}>
