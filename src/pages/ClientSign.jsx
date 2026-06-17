@@ -12,10 +12,16 @@ export default function ClientSign() {
   const [errorMsg, setErrorMsg] = useState("");
   const [agreed, setAgreed] = useState(false);
 
+  const isDemoMode = !snapshotId && !token;
+
   useEffect(() => {
+    if (isDemoMode) {
+      setStatus("demo");
+      return;
+    }
     if (!snapshotId || !token) {
       setStatus("error");
-      setErrorMsg("This signing link is invalid.");
+      setErrorMsg("This signing link is incomplete. Please use the full link sent to your client.");
       return;
     }
     loadPreview();
@@ -65,6 +71,22 @@ export default function ClientSign() {
           </span>
           <p className="text-white/30 text-sm mt-1">Scope Protection for Freelancers</p>
         </div>
+
+        {/* Demo / no-params mode */}
+        {status === "demo" && (
+          <div className="bg-slate-900 border border-white/10 rounded-2xl p-10 text-center space-y-4">
+            <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto">
+              <Shield className="w-7 h-7 text-primary" />
+            </div>
+            <h1 className="text-white font-bold text-xl">Client Signing Page</h1>
+            <p className="text-white/50 text-sm max-w-sm mx-auto">
+              This page is where your clients review and sign their Scope Snapshot. Generate a signing link from the Scope Snapshot detail page, then share it with your client.
+            </p>
+            <a href="/scope-snapshots" className="inline-flex items-center gap-2 mt-2 px-5 py-2.5 rounded-xl bg-primary/20 border border-primary/30 text-primary text-sm font-bold hover:bg-primary/30 transition-all">
+              Go to Scope Snapshots →
+            </a>
+          </div>
+        )}
 
         {/* Loading */}
         {status === "loading" && (
