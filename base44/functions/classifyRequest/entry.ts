@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
 
     // --- Monthly AI classification limit enforcement ---
     // Plan limits: Pawn=5, Knight=50, Queen=Unlimited
-    const PLAN_LIMITS = { pawn: 5, knight: 50, queen: Infinity, free: 5 };
+    const PLAN_LIMITS = { pawn: 5, knight: 100, queen: Infinity, free: 5 };
     const rawPlan = user.plan_tier || 'free';
     const limit = PLAN_LIMITS[rawPlan] ?? 5;
 

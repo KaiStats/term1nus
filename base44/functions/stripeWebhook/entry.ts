@@ -22,14 +22,14 @@ function getPlanFromSubscription(subscription) {
     if (combined.includes('core')) return 'knight';
 
     // Amount-based matching (fallback)
-    // Monthly: pawn=$9, knight=$19, queen=$39
-    if (amount === 900 || amount === 10800) return 'pawn';
-    if (amount === 1900 || amount === 22800) return 'knight';
-    if (amount === 3900 || amount === 46800) return 'queen';
-    // Legacy fallback
-    if (amount === 4900 || amount === 39200 || amount === 58800) return 'queen';
+    // Monthly: knight=$49 (4900), queen=$99 (9900)
+    // Annual:  knight=$39/mo billed $468/yr (46800), queen=$79/mo billed $948/yr (94800)
+    if (amount === 9900 || amount === 94800) return 'queen';
+    if (amount === 4900 || amount === 46800) return 'knight';
+    if (amount === 0) return 'pawn';
+    // Legacy fallbacks (old price points)
+    if (amount === 3900 || amount === 39200 || amount === 58800) return 'queen';
     if (amount === 2400 || amount === 19200 || amount === 28800) return 'knight';
-    if (amount === 1200 || amount === 9600 || amount === 14400) return 'pawn';
   }
   // Default to knight for any unknown paid subscription (safe — don't downgrade to free/pawn)
   return 'knight';
@@ -82,11 +82,19 @@ Deno.serve(async (req) => {
 
         const users = await base44.asServiceRole.entities.User.filter({ id: userId });
         if (users.length > 0) {
+          // Fetch the actual subscription to get its real status (may be 'trialing')
+          let subscriptionStatus = 'active';
+          if (session.subscription) {
+            try {
+              const sub = await stripe.subscriptions.retrieve(session.subscription);
+              subscriptionStatus = sub.status || 'active';
+            } catch (_) {}
+          }
           await base44.asServiceRole.entities.User.update(users[0].id, {
             plan_tier: plan,
             stripe_customer_id: customerId,
             stripe_subscription_id: session.subscription,
-            stripe_subscription_status: 'active',
+            stripe_subscription_status: subscriptionStatus,
           });
           console.log(`Updated user ${userId} to plan: ${plan}`);
         } else {
@@ -104,7 +112,7 @@ Deno.serve(async (req) => {
         if (users.length > 0) {
           const plan = status === 'active' || status === 'trialing'
             ? getPlanFromSubscription(subscription)
-            : 'free';
+            : 'pawn';
 
           await base44.asServiceRole.entities.User.update(users[0].id, {
             plan_tier: plan,
@@ -123,7 +131,7 @@ Deno.serve(async (req) => {
         const users = await base44.asServiceRole.entities.User.filter({ stripe_customer_id: customerId });
         if (users.length > 0) {
           await base44.asServiceRole.entities.User.update(users[0].id, {
-            plan_tier: 'free',
+            plan_tier: 'pawn',
             stripe_subscription_id: null,
             stripe_subscription_status: 'cancelled',
           });

@@ -217,7 +217,7 @@ export default function QuickLogModal({ onClose }) {
     return (
       <ChangeOrderWizard
         projectId={projectId || undefined}
-        requestId={result?.id}
+        requestIds={result?.id ? [result.id] : []}
         onClose={() => { setShowChangeOrderWizard(false); onClose(); }}
         onCreated={() => { setShowChangeOrderWizard(false); onClose(); }}
       />

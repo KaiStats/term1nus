@@ -38,9 +38,9 @@ export default function Dashboard() {
     queryFn: () => base44.auth.me(),
   });
 
-  // Redirect to onboarding if not completed
+  // Redirect to onboarding if not completed — only once user is fully loaded
   React.useEffect(() => {
-    if (user && !user.onboarding_complete) {
+    if (user !== undefined && user !== null && !user.onboarding_complete) {
       window.location.href = "/onboarding";
     }
   }, [user]);

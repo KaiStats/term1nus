@@ -250,9 +250,9 @@ export default function ScopeSnapshotDetail() {
       <div className="bg-slate-900 border border-white/5 rounded-2xl p-5 space-y-4">
         <p className="text-white font-semibold text-sm">Client status</p>
 
-        {!isSigned && !isAcknowledged && (
+        {!isSigned && (
           <div className="space-y-2">
-            {!isSent ? (
+            {!isAcknowledged && !isSent ? (
               <>
                 <button onClick={handleSend} disabled={sending || !clientEmail}
                   className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-40 text-white font-semibold rounded-xl py-3 text-sm transition-all">
@@ -265,7 +265,7 @@ export default function ScopeSnapshotDetail() {
                   {copied ? "Copied!" : "Copy email template"}
                 </button>
               </>
-            ) : (
+            ) : !isAcknowledged ? (
               <div className="flex items-center gap-3 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
                 <Send className="w-4 h-4 text-amber-400 flex-shrink-0" />
                 <p className="text-amber-400 text-sm flex-1">Sent — waiting for client response</p>
@@ -273,9 +273,9 @@ export default function ScopeSnapshotDetail() {
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
-            )}
-            {sendError && <p className="text-red-400 text-xs">{sendError}</p>}
-            {sent && <p className="text-emerald-400 text-xs">✓ Email sent to {clientEmail}</p>}
+            ) : null}
+            {!isAcknowledged && sendError && <p className="text-red-400 text-xs">{sendError}</p>}
+            {!isAcknowledged && sent && <p className="text-emerald-400 text-xs">✓ Email sent to {clientEmail}</p>}
 
             {/* Signing link */}
             <div className="pt-1 border-t border-white/5">
