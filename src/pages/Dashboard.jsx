@@ -22,6 +22,7 @@ import NewUserChecklist from "@/components/dashboard/NewUserChecklist";
 import PullToRefresh from "@/components/ui/PullToRefresh";
 import InstallBanner from "@/components/pwa/InstallBanner";
 import ScopeHealthScore from "@/components/dashboard/ScopeHealthScore";
+import GithubPRsPanel from "@/components/dashboard/GithubPRsPanel";
 
 const MILESTONE = 1000;
 
@@ -256,6 +257,9 @@ export default function Dashboard() {
           projects={projects}
         />
       </div>
+
+      {/* GitHub Pull Requests */}
+      <GithubPRsPanel />
 
       {/* Active projects grid */}
       {!isLoading && (
