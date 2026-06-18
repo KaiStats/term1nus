@@ -107,11 +107,15 @@ Return only JSON.`,
             },
           });
 
-          await base44.asServiceRole.integrations.Core.SendEmail({
-            to: clientEmail,
-            subject: result?.subject || `Following up: ${co.title}`,
-            body: result?.body || `Hi ${clientName},\n\nJust following up on the change order for "${co.title}" ($${(co.amount || 0).toLocaleString()}). Please let me know if you have any questions.\n\nBest,\n${freelancerName}`,
-            from_name: freelancerName,
+          await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              from: `${freelancerName} <noreply@term1nus.com>`,
+              to: [clientEmail],
+              subject: result?.subject || `Following up: ${co.title}`,
+              text: result?.body || `Hi ${clientName},\n\nJust following up on the change order for "${co.title}" ($${(co.amount || 0).toLocaleString()}). Please let me know if you have any questions.\n\nBest,\n${freelancerName}`,
+            }),
           });
           await base44.asServiceRole.entities.ChangeOrder.update(co.id, { followup_1_sent: true });
           followUpsSent++;
@@ -166,11 +170,15 @@ Return only JSON.`,
             },
           });
 
-          await base44.asServiceRole.integrations.Core.SendEmail({
-            to: clientEmail,
-            subject: result?.subject || `Final reminder: ${co.title}`,
-            body: result?.body || `Hi ${clientName},\n\nThis is a final reminder regarding the change order for "${co.title}" ($${(co.amount || 0).toLocaleString()}). Please approve or let me know to remove it from scope.\n\nBest,\n${freelancerName}`,
-            from_name: freelancerName,
+          await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              from: `${freelancerName} <noreply@term1nus.com>`,
+              to: [clientEmail],
+              subject: result?.subject || `Final reminder: ${co.title}`,
+              text: result?.body || `Hi ${clientName},\n\nThis is a final reminder regarding the change order for "${co.title}" ($${(co.amount || 0).toLocaleString()}). Please approve or let me know to remove it from scope.\n\nBest,\n${freelancerName}`,
+            }),
           });
           await base44.asServiceRole.entities.ChangeOrder.update(co.id, { followup_2_sent: true });
           followUpsSent++;

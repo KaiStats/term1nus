@@ -99,20 +99,21 @@ Deno.serve(async (req) => {
       ? `\n\n💳 Pay online now:\n${paymentLinkUrl}`
       : '';
 
-    // Send the main email with retry logic (3 attempts, 2s delay)
-    const sendWithRetry = async (params, attempts = 3) => {
-      for (let i = 0; i < attempts; i++) {
-        try {
-          await base44.integrations.Core.SendEmail(params);
-          return;
-        } catch (err) {
-          if (i === attempts - 1) throw err;
-          await new Promise(r => setTimeout(r, 2000));
-        }
-      }
+    const sendEmail = async ({ to, subject, body, from_name }) => {
+      const res = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          from: `${from_name || 'Term1nus'} <noreply@term1nus.com>`,
+          to: [to],
+          subject,
+          text: body,
+        }),
+      });
+      if (!res.ok) throw new Error(`Resend error: ${await res.text()}`);
     };
 
-    await sendWithRetry({
+    await sendEmail({
       to: clientEmail,
       subject: co.email_subject || `Change Order: ${co.title}`,
       body: (co.email_body || `Hi ${clientName},\n\nPlease review the attached change order.\n\nTotal: $${co.amount || co.additional_amount}\n\nBest,\n${user.full_name || 'Your Freelancer'}`) + paymentSection,
@@ -146,8 +147,8 @@ Deno.serve(async (req) => {
 
     const sentDateStr = new Date(sentAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 
-    // Send one confirmation to the freelancer noting follow-ups will come via the changeOrderFollowup automation
-    await sendWithRetry({
+    // Send one confirmation to the freelancer
+    await sendEmail({
       to: user.email,
       subject: `✅ Change order sent to ${clientName}`,
       body: `Hi ${user.full_name || 'there'},\n\nYour change order for $${(co.amount || 0).toLocaleString()} was sent to ${clientName} on ${sentDateStr}.\n\nYou'll receive follow-up reminders at day 5 and day 12 if they haven't responded. You can also log in to Term1nus to track status and send a manual reminder.\n\n— Term1nus`,

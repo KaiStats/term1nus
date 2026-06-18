@@ -47,13 +47,18 @@ Deno.serve(async (req) => {
     // For now, we don't create a new one — just send the reminder text
     const sentDate = co.sent_at ? format(new Date(co.sent_at), 'MMMM d, yyyy') : 'recently';
 
-    // Send lightweight reminder email (3 sentences max)
-    await base44.integrations.Core.SendEmail({
-      to: clientEmail,
-      subject: `Following up: ${co.title}`,
-      body: `Hi ${clientName},\n\nJust following up on the change order I sent for ${projectName} on ${sentDate}. You can review and approve it at your convenience.\n\nLet me know if you have any questions.\n\nBest,\n${user.full_name || 'Your Freelancer'}`,
-      from_name: user.full_name || 'Term1nus',
+    // Send lightweight reminder email via Resend
+    const resendRes = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: `${user.full_name || 'Term1nus'} <noreply@term1nus.com>`,
+        to: [clientEmail],
+        subject: `Following up: ${co.title}`,
+        text: `Hi ${clientName},\n\nJust following up on the change order I sent for ${projectName} on ${sentDate}. You can review and approve it at your convenience.\n\nLet me know if you have any questions.\n\nBest,\n${user.full_name || 'Your Freelancer'}`,
+      }),
     });
+    if (!resendRes.ok) throw new Error(`Resend error: ${await resendRes.text()}`);
 
     // Audit log — reminder sent
     await base44.asServiceRole.entities.AuditLog.create({

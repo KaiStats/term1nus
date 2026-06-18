@@ -42,12 +42,17 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'No client email found for this invoice. Please link a client with an email address to this project.' }, { status: 400 });
     }
 
-    await base44.integrations.Core.SendEmail({
-      to: clientEmail,
-      from_name: businessName,
-      subject: `Invoice #${invoice.invoice_number} from ${businessName}`,
-      body: `Hi ${clientName || 'there'},\n\nPlease find your invoice #${invoice.invoice_number} for $${invoice.amount}${projectName ? ` (${projectName})` : ''}${dueStr}.\n\n${invoice.pdf_url ? `Download PDF: ${invoice.pdf_url}\n\n` : ''}Thank you for your business!\n\n${businessName}`,
+    const resendRes = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: `${businessName} <noreply@term1nus.com>`,
+        to: [clientEmail],
+        subject: `Invoice #${invoice.invoice_number} from ${businessName}`,
+        text: `Hi ${clientName || 'there'},\n\nPlease find your invoice #${invoice.invoice_number} for $${invoice.amount}${projectName ? ` (${projectName})` : ''}${dueStr}.\n\n${invoice.pdf_url ? `Download PDF: ${invoice.pdf_url}\n\n` : ''}Thank you for your business!\n\n${businessName}`,
+      }),
     });
+    if (!resendRes.ok) throw new Error(`Resend error: ${await resendRes.text()}`);
 
     await base44.entities.Invoice.update(invoice_id, { status: 'sent' });
 

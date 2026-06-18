@@ -37,18 +37,21 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'No client email found for this invoice.' }, { status: 400 });
     }
 
-    await base44.integrations.Core.SendEmail({
-      to: clientEmail,
-      subject: `Reminder: Invoice #${invoice.invoice_number} is outstanding`,
-      body: `Hi ${clientName || 'there'},\n\nThis is a friendly reminder that Invoice #${invoice.invoice_number} for $${invoice.amount} is currently outstanding${invoice.due_date ? ` (due ${invoice.due_date})` : ''}.\n\nPlease remit payment at your earliest convenience.\n\nThank you!`,
-    });
+    const sendEmail = async (to, subject, text) => {
+      const r = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${Deno.env.get('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: 'Term1nus <noreply@term1nus.com>', to: [to], subject, text }),
+      });
+      if (!r.ok) throw new Error(`Resend error: ${await r.text()}`);
+    };
+
+    await sendEmail(clientEmail, `Reminder: Invoice #${invoice.invoice_number} is outstanding`,
+      `Hi ${clientName || 'there'},\n\nThis is a friendly reminder that Invoice #${invoice.invoice_number} for $${invoice.amount} is currently outstanding${invoice.due_date ? ` (due ${invoice.due_date})` : ''}.\n\nPlease remit payment at your earliest convenience.\n\nThank you!`);
 
     // Also notify the user
-    await base44.integrations.Core.SendEmail({
-      to: user.email,
-      subject: `Reminder sent for Invoice #${invoice.invoice_number}`,
-      body: `A payment reminder has been sent to ${clientEmail || 'the client'} for Invoice #${invoice.invoice_number} ($${invoice.amount}).`,
-    });
+    await sendEmail(user.email, `Reminder sent for Invoice #${invoice.invoice_number}`,
+      `A payment reminder has been sent to ${clientEmail || 'the client'} for Invoice #${invoice.invoice_number} ($${invoice.amount}).`);
 
     return Response.json({ success: true });
   } catch (error) {
